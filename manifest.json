@@ -1,8 +1,8 @@
 {
-  "display_name": "Reverie · Megumin Companion",
+  "display_name": "Reverie \u00b7 Megumin Companion",
   "loading_order": 180,
   "author": "Reverie",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "js": "index.js",
   "requires": [],
   "optional": []
