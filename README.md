@@ -1,8 +1,8 @@
-# Reverie 0.6.1 • Megumin Companion
+# Reverie 0.7.0 • Megumin Companion
 
 Back up chats, settings and custom profiles before upgrading. Install manifest.json, index.js, panel.html and README.md together in the existing Reverie extension directory, or put the four files at the root of your own extension repository. Avoid a second copy. Reload SillyTavern. Enable Megumin Suite V11 and Reverie. Keep Megumin in its standard Megumin-Suite directory for native integration.
 
-Import the separate Reverie × Megumin Universal.json under Chat Completion Presets. Select the new preset and leave the original installed. Keep the merged preset private. The preview HTML is a standalone demo only. Use the original preset for comparison.
+Import the separate Reverie × Megumin Universal v0.7.json under Chat Completion Presets. Select the new preset and leave the original installed. Keep the merged preset private. The preview HTML is a standalone demo only. Use the original preset for comparison.
 
 Open Reverie, select a profile and check Active settings. Start with one or two blocks. Choose the Megumin destination and enable World State or Bonds in Megumin for nested cards. If a target is missing, check separate tabs. Meanwhile can summarize off-screen events or show a separate scene. It does not grant knowledge to the cast. Blur only conceals text visually. Avoid sharing raw prompts, chats or logs.
 
