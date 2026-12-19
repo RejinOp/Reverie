@@ -1,0 +1,37 @@
+PASS 804 internal import references
+PASS single native bridge, English source and runtime file references
+PASS all seven depths and four optional foundations
+PASS old studio selections migrate to merged settings
+PASS new dark guidance only selected as explicit themes
+PASS custom group guidance independently active
+PASS model classifier avoids hosted Llama=Local and all Kimi=reasoning
+PASS custom category definitions compile, export and import
+PASS native tools cover all tabs
+PASS depth levels increase selected relationship guidance
+PASS all main pages and settings produce markup
+PASS no invalid foundation choices and no hidden row selected
+PASS no default budget omission
+PASS captured text escaping preserves names in any script
+PASS block frequency instructions do not conflict
+PASS legacy records read in consolidated group
+PASS surname and first-name identity candidates
+PASS unconfirmed names do not merge
+PASS carried record snapshot edits remove deleted fields
+PASS blank snapshot clears inherited record
+PASS revert returns preceding state
+PASS notebook stripping and opt-in memory
+PASS pins are included only when marked for context
+PASS paired preset slots and English defaults valid
+PASS regexes compile and handle truncated notes and notebooks
+23 regression checks passed
+PASS prompt hook sends selected dark guidance and one record envelope
+PASS native fields have a single owning record
+PASS unframed V11 exact anchors become paired frames
+PASS non-Megumin preset receives one integrated record envelope
+PASS quiet and impersonate ignore story injection
+PASS dry-run request unchanged
+Total checks: 29
+
+Syntax: root entry, Reverie bridge, iframe script, and 181 original data/src JavaScript modules passed Node syntax checks.
+Browser integration: not tested; Chromium launcher present but binary unavailable.
+No actual API provider, ComfyUI service or physical phone was connected.
