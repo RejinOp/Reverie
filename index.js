@@ -1,10 +1,12 @@
-// Reverie 0.9. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 1.1.0. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
-dot.type='button';dot.title='Reverie · Open settings';dot.textContent='☾';
-dot.style.cssText='position:fixed;bottom:110px;right:9px;z-index:2147483600;border-radius:50%;color:#e9d9ff;background:#302444;border:1px solid #c1a2fb;width:42px;height:42px;font:26px Georgia;cursor:pointer;box-shadow:0 4px 18px #0006';
-panel.title='Reverie';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,1290px);height:min(100dvh,980px);z-index:2147483601;border:0;background:#101017;border-radius:14px;display:none;box-shadow:0 0 0 100vmax #05050abb';
+dot.type='button';dot.title='Reverie · Open settings';dot.setAttribute('aria-label','Open Reverie settings');dot.textContent='☾';
+dot.style.cssText='display:block!important;visibility:visible;opacity:1;pointer-events:auto;position:fixed;bottom:110px;right:9px;z-index:2147483600;border-radius:50%;color:#e9d9ff;background:#302444;border:1px solid #c1a2fb;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;font:26px Georgia;cursor:pointer;box-shadow:0 4px 18px #0006';
+panel.title='Reverie';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,1290px);height:min(100dvh,980px);max-width:100vw;max-height:100dvh;z-index:2147483601;border:0;background:#101017;border-radius:14px;display:none;box-shadow:0 0 0 100vmax #05050abb';
+function fitPanelViewport(){const mobile=window.matchMedia('(max-width:700px)').matches;panel.style.width=mobile?'100vw':'min(100vw,1290px)';panel.style.height=mobile?'100dvh':'min(100dvh,980px)';panel.style.maxWidth=mobile?'100vw':'1290px';panel.style.maxHeight=mobile?'100dvh':'980px';panel.style.borderRadius=mobile?'0':'14px';panel.style.boxShadow=mobile?'none':'0 0 0 100vmax #05050abb'}
+fitPanelViewport();window.addEventListener('resize',fitPanelViewport);window.visualViewport?.addEventListener('resize',fitPanelViewport);
 const ui=()=>panel.contentWindow?.RV;
 let pending=null,kind='',seq=0,status='Waiting for a V11 chat completion',cache='';
 const key=c=>JSON.stringify([c.groupId!=null?'group:'+c.groupId:c.characters?.[c.characterId]?.avatar,c.getCurrentChatId?.()||c.chatId]);
@@ -12,31 +14,31 @@ const character=c=>'card:'+JSON.parse(key(c))[0];
 function load(){
  const c=ctx(),db=c.extensionSettings.reverieV2||{},meta=c.chatMetadata?.reverieV2||{},id=key(c);
  cache=id;
- return {id,settings:{...db.ui,layers:{Global:db.global||{},Character:db.cards?.[character(c)]||{},Chat:meta.chat||{},Scene:meta.scene||{},'Next Reply':meta.once||{}},blockPrefs:meta.blockPrefs||{},notes:meta.notes||{},pins:meta.pins||[],scope:'Chat'},chat:!!JSON.parse(id)[1],status,meg:!!c.extensionSettings['Megumin-Suite']&&c.extensionSettings['Megumin-Suite'].globalSettings?.suiteEnabled!==false};
+ return {id,settings:{...db.ui,layers:{Global:db.global||{},Character:db.cards?.[character(c)]||{},Chat:meta.chat||{},Scene:meta.scene||{},'Next Reply':meta.once||{}},blockPrefs:meta.blockPrefs||{},notes:meta.notes||{},pins:meta.pins||[],aliases:meta.aliases||{},identityDecisions:meta.identityDecisions||{},scope:'Chat'},chat:!!JSON.parse(id)[1],status,meg:!!c.extensionSettings['Megumin-Suite']&&c.extensionSettings['Megumin-Suite'].globalSettings?.suiteEnabled!==false};
 }
 function save(id,state){
  const c=ctx();if(id!==key(c))return false;
- const {layers,scope,messages,pins,notes,blockPrefs,bg,branch, ...prefs}=state;
+ const {layers,scope,messages,pins,notes,blockPrefs,aliases,identityDecisions,bg,branch, ...prefs}=state;
  const db=c.extensionSettings.reverieV2??={};db.ui=structuredClone(prefs);db.global=structuredClone(layers.Global||{});
  if(JSON.parse(id)[0]){db.cards??={};db.cards[character(c)]=structuredClone(layers.Character||{})}
  if(JSON.parse(id)[1]&&c.chatMetadata){
- const data=structuredClone({chat:layers.Chat||{},scene:layers.Scene||{},once:layers['Next Reply']||{},notes,pins,blockPrefs:blockPrefs||{}});
+ const data=structuredClone({chat:layers.Chat||{},scene:layers.Scene||{},once:layers['Next Reply']||{},notes,pins,blockPrefs:blockPrefs||{},aliases:aliases||{},identityDecisions:identityDecisions||{}});
  if(JSON.stringify(data)!==JSON.stringify(c.chatMetadata.reverieV2||{chat:{},scene:{},once:{},notes:{},pins:[],blockPrefs:{}})){c.chatMetadata.reverieV2=data;c.saveMetadataDebounced()}
  }
  c.saveSettingsDebounced();return true
 }
-function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({who:m.name||'Narrator',text:m.mes.split('<Blocks>')[0].slice(0,6000)}))}
-function closePanel(){panel.style.display='none';dot.style.display='block'}
+function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({user:!!m.is_user,who:m.name||'Narrator',text:m.mes.split('<Blocks>')[0].slice(0,6000)}))}
+function closePanel(){panel.style.display='none';dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
-dot.onclick=()=>{dot.style.display='none';panel.style.display='block';ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=0.9.0',import.meta.url).href;document.body.append(dot,panel);
+dot.onclick=()=>{dot.style.setProperty('display','none','important');panel.style.display='block';ui()?.refresh();ui()?.openModel()};
+panel.src=new URL('panel.html?v=1.1.0',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
-bus.on(E.CHAT_CHANGED,()=>{auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
-bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;auditText='';kind=type||'normal';pending=null;seq++});
-// 0.9 uses an explicit, paired frame. Work on copies, commit only after validation.
+bus.on(E.CHAT_CHANGED,()=>{clear10();dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
+bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
+// 1.1 uses an explicit, paired frame. Work on copies, commit only after validation.
 // Never look for instructions in character lore, ordinary user prose or an unrelated V11 preset.
-const frameTurn=/<rv9_turn>([\s\S]*?)<\/rv9_turn>\s*<rv9_format>([\s\S]*?)<\/rv9_format>/
-const frameSettings=/<rv9_config>([\s\S]*?)<\/rv9_config>/
+const frameTurn=/<rv10_turn>([\s\S]*?)<\/rv10_turn>\s*<rv10_format>([\s\S]*?)<\/rv10_format>/
+const frameSettings=/<rv10_config>([\s\S]*?)<\/rv10_config>/
 const caretRule=/^[ \t]*- The UI rendering engine requires you to prefix every single word in your reply with \^\. Keep normal spaces between words, and do not add \^ inside HTML tags\. Example: \^he \^went \^to \^play[ \t]*\r?$/gm
 const storyKinds=new Set(['normal','continue','swipe','regenerate','group_chat'])
 function addRecords(notes,slots){
@@ -59,10 +61,10 @@ function apply(data,type){
  if(!Array.isArray(chat)||data?.dryRun||data?.dry||['count','dry','dryRun'].includes(type))return
  if(!storyKinds.has(kind)||['quiet','impersonate'].includes(type))return
  const list=chat.filter(m=>typeof m?.content==='string')
- const turns=list.filter(m=>m.role==='user'&&frameTurn.test(m.content)&&m.content.includes('<rv9_write/>'))
+ const turns=list.filter(m=>m.role==='user'&&frameTurn.test(m.content)&&m.content.includes('<rv10_write/>'))
  if(turns.length!==1)return
  const turn=turns[0],system=list.filter(m=>m.role==='system')
- const settings=system.filter(m=>frameSettings.test(m.content)),casts=system.filter(m=>m.content.includes('<rv9_cast/>'))
+ const settings=system.filter(m=>frameSettings.test(m.content)),casts=system.filter(m=>m.content.includes('<rv10_cast/>'))
  if(!megOn()||/\[\[(this_turn|formatting|Language|reminder|MVU)\]\]/.test(turn.content)){
   update('Not expanded · check Megumin and reload both extensions')
   globalThis.toastr?.warning('Megumin did not expand the story prompt. Enable it and reload before retrying.','Reverie')
@@ -71,11 +73,12 @@ function apply(data,type){
  const app=ui(),active=!!(app?.isActiveRV?.()&&cache===key(ctx())&&JSON.parse(cache)[1])
  const cfg=settings.length===1?settings[0]:null,cast=casts.length===1?casts[0]:null
  const original=cfg?.content.match(frameSettings)?.[1]?.trim()||''
- const plan=active?app.compile(original):{cast:'',turn:'',config:original,decisions:[],count:0}
+ const plan=active?app.compile(original,turn.content.match(frameTurn)[2]):{cast:'',turn:'',config:original,decisions:[],count:0}
  const working=new Map()
  const get=m=>working.get(m)??m.content
+ for(const m of system)if(m.content.includes('<rv10_engine>'))working.set(m,reconcile10(m.content,plan.flags,plan.decisions))
  if(cfg)working.set(cfg,get(cfg).replace(frameSettings,()=>plan.config))
- if(cast)working.set(cast,get(cast).replace('<rv9_cast/>',()=>plan.cast))
+ if(cast)working.set(cast,get(cast).replace('<rv10_cast/>',()=>plan.cast))
  const match=turn.content.match(frameTurn)
  let notes=match[1].trim(),format=match[2].trim(),prior='',rules='',inserted=false
  const cleaned=active?format.replace(caretRule,'').replace(/<formatting>\s*<\/formatting>/g,'').trim():format
@@ -89,22 +92,23 @@ function apply(data,type){
   }
  }
  const added=[cast?'':plan.cast,plan.turn,rules].filter(Boolean).join('\n')
- const newTurn=turn.content.replace(frameTurn,()=>[added,notes,cleaned].filter(Boolean).join('\n\n')).replace('<rv9_write/>','').replace(/\n{3,}/g,'\n\n').trim()
+ const newTurn=turn.content.replace(frameTurn,()=>[added,notes,cleaned].filter(Boolean).join('\n\n')).replace('<rv10_write/>','').replace(/\n{3,}/g,'\n\n').trim()
  working.set(turn,newTurn)
  // Clean only historical assistant text. Inline code, fences and legal powers are untouched.
  if(active)for(const m of list)if(m.role==='assistant'&&(/\^|<RV_/i.test(m.content))){
-  const text=m.content.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((t,i)=>i%2?t:cleanRVWords(t).replace(/<RV_(Growth|Knowledge|Meanwhile|Timeline|Ripple|Perception|Intentions|Threads|Scene|Secrets)\s*>[\s\S]*?<\/RV_\1\s*>/gi,'').replace(/<Blocks>\s*<\/Blocks>/gi,'')).join('')
+  const text=m.content.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((t,i)=>i%2?t:cleanRVWords(t).replace(/<RV_(Cast|World|Continuity|Notebook|Growth|Knowledge|Meanwhile|Timeline|Ripple|Perception|Intentions|Threads|Scene|Secrets|Psyche|BondsLog|Objects|Debts|Talk|Reputation|Health|Canon|Calendar|Anchors)\s*>[\s\S]*?<\/RV_\1\s*>/gi,'').replace(/<Blocks>\s*<\/Blocks>/gi,'')).join('')
   if(text!==m.content)working.set(m,text)
  }
  for(const [m,t] of working)m.content=t
  for(let j=chat.length-1;j>=0;j--)if(working.has(chat[j])&&!chat[j].content.trim()&&chat[j].role==='system')chat.splice(j,1)
- if(!active){update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
+ if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+liveBlocks().filter(p=>p.mode==='Integrated').length+' records':'Records paused · check the registry or native format'
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 0.9 · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 1.1.0 · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ keep10(plan,chat,rules,slots,inserted)
  app.keepContext(original,auditText)
- pending={id:cache,seq,once:plan.once}
- update('Reverie 0.9 · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
+ update('Reverie 1.1.0 · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check both versions');console.warn('Reverie could not complete this turn',e)}
 }
 function attach(){
@@ -116,21 +120,22 @@ function attach(){
 attach()
 if(E.APP_READY)bus.on(E.APP_READY,attach)
 bus.on(E.MESSAGE_RECEIVED,(i,type)=>{
+ if(type!=='quiet')watch=null
  const msg=ctx().chat[i]
  if(!pending||type==='quiet'||!msg||msg.is_user||msg.is_system||!String(msg.mes||'').trim())return
- if(pending.id===key(ctx())&&pending.seq===seq)ui()?.consume(pending.once)
+ if(pending.id===key(ctx())&&pending.seq===seq)ui()?.consume(pending.once,pending.timer,pending.kind)
  pending=null;kind=''
 })
-if(E.GENERATION_STOPPED)bus.on(E.GENERATION_STOPPED,()=>{pending=null;kind=''})
+if(E.GENERATION_STOPPED)bus.on(E.GENERATION_STOPPED,()=>{watch=null;pending=null;kind=''})
 
 
 // Temporary renderer definitions. No writes to Megumin profiles or source files.
-let makeCard=null,bridge=null,loading=false,connected=false,blockState=[],paintTimer,observer,manualBusy=false
+let makeCard=null,bridge=null,stateBridge=null,nameBridge=null,loading=false,connected=false,blockState=[],paintTimer,observer,manualBusy=false
 const generated=new WeakMap()
 const megOn=()=>!!ctx().extensionSettings['Megumin-Suite']&&ctx().extensionSettings['Megumin-Suite'].globalSettings?.suiteEnabled!==false
 const liveBlocks=()=>cache===key(ctx())&&megOn()&&ui()?.blockState?.()||[]
 const profiles=()=> (ctx().extensionSettings.connectionManager?.profiles||[]).filter(p=>p.id&&p.model).map(p=>({id:p.id,name:p.name+' · '+p.model}))
-function blockInfo(){return {status:!megOn()?'Megumin paused':connected?'Megumin linked · Native tabs':'No compatible registry · Integrated paused',profiles:profiles()}}
+function blockInfo(){const local=ctx().chatMetadata?.reverieV2?.aliases||{};const world=stateBridge?.getWorldState?.()?.cast||{};const native=Object.values(world).flatMap(x=>x?.aliases||[]);return {status:!megOn()?'Megumin paused':connected?'Megumin linked · Native tabs':'No compatible registry · Integrated paused',profiles:profiles(),aliasCount:new Set([...Object.keys(local),...native.map(nameKey)]).size}}
 const latest=()=>ctx().chat.findLast(m=>m&&!m.is_user&&!m.is_system&&m.mes)
 function read(m,d){
  if(!m||!d)return ''
@@ -139,7 +144,7 @@ function read(m,d){
  const text=String(m.mes).match(new RegExp('<'+d.tag+'\\s*>([\\s\\S]*?)</'+d.tag+'\\s*>','i'))?.[1].trim()||''
  if(text||d.mode!=='Display Only')return text
  const world=String(m.mes).match(/<World_(?:State|Update)>([\s\S]*?)<\/World_(?:State|Update)>/i)?.[1]||''
- const label=({Growth:'Development|Growth',Knowledge:'Knowledge|Known facts',Meanwhile:'Meanwhile|Offscreen',Timeline:'Timeline|Date|Time|Day',Ripple:'Consequences|Impact',Perception:'Impression|Perception',Intentions:'Intentions?|Agenda|Goals?',Threads:'Threads?|Open tasks',Scene:'Location|Date|Time|Weather|Present|NPCs Present|Place',Secrets:'Secrets?'})[d.key]
+ const label=({Cast:'Character|Characters|NPCs|Cast|People',World:'Location|Date|Time|Weather|Present|NPCs Present|Place|Positions|Objects|Event|Cause|Consequence',Continuity:'Knowledge|Known facts|Threads|Open threads|Promises|Rumors|Unknown',Notebook:'Secrets?',Growth:'Development|Growth',Knowledge:'Knowledge|Known facts',Meanwhile:'Meanwhile|Offscreen',Timeline:'Timeline|Date|Time|Day',Ripple:'Consequences|Impact',Perception:'Impression|Perception',Intentions:'Intentions?|Agenda|Goals?',Threads:'Threads?|Open tasks',Scene:'Location|Date|Time|Weather|Present|NPCs Present|Place',Secrets:'Secrets?',Psyche:'Psychology|Motive',BondsLog:'Relationships?|Bonds?',Objects:'Inventory|Objects?|Items?',Debts:'Promises?|Debts?',Talk:'Conversations?|Topics?',Reputation:'Reputation',Health:'Health|Injuries|Condition',Canon:'Canon|Divergence',Calendar:'Date|Appointments?|Calendar',Anchors:'Anchors?|Memories'})[d.key]
  return world.split('\n').filter(line=>new RegExp('^[-*#\\s]*(?:'+label+')\\s*[*]*\\s*[:|]','i').test(line)).join('\n')
 }
 function result(k){
@@ -175,6 +180,7 @@ async function connect(){
  try{
  const base=new URL('src/features/blocks/',script?.src||new URL('../Megumin-Suite/index.js',import.meta.url))
  const [reg,chat]=await Promise.all(['registry.js','chat.js'].map(f=>import(new URL(f,base).href)))
+ try{[stateBridge,nameBridge]=await Promise.all([import(new URL('../../state/index.js',base).href),import(new URL('../../state/names.js',base).href)])}catch(e){stateBridge=null;nameBridge=null;console.warn('Reverie identity bridge unavailable; block-level aliases remain available.',e)}
  const bank=reg.MEGUMIN_BLOCK_REGISTRY,defs=ui().allDefs()
  if(!Array.isArray(bank)||typeof chat.meguminRefreshBlocksInChat!=='function'||!reg.meguminRenderRegistry||defs.some(d=>reg.meguminRenderRegistry().some(b=>b.id===d.id||b.tag.toLowerCase()===d.tag.toLowerCase())))return
  bank.push(...defs.map(d=>({id:d.id,label:d.label,emoji:d.emoji,tag:d.tag,builtin:true,system:true,requires:()=>false,visibility:'hidden',color:'#b8a4ff',icon:'fa-moon'})))
@@ -194,12 +200,12 @@ function el(tag,cls,t){const node=document.createElement(tag);node.className=cls
 function groupedPairs(pairs){
  const groups=new Map()
  for(const [d,t] of pairs){
- let label=['Growth','Knowledge','Perception','Intentions'].includes(d.key)?'Character Insights':d.key==='Secrets'||d.key==='Meanwhile'?d.label:'Story Continuity'
- if(d.layout==='Custom')label=d.bundle||label
- if(d.layout==='Individual'||d.layout==='Integrated')label=d.label
- const key=d.place+'|'+label
- if(!groups.has(key))groups.set(key,[{...d,label,id:'rv_group_'+d.key,emoji:label==='Character Insights'?'🧠':label==='Story Continuity'?'⏳':d.emoji,children:[]},''])
- groups.get(key)[0].children.push([d,t])
+  let label=({Cast:'Cast & Relationships',World:'World & Timeline',Continuity:'Knowledge & Open Threads',Notebook:'Private Notebook'})[d.key]||'Story Continuity'
+  if(d.layout==='Custom')label=d.bundle||label
+  if(d.layout==='Individual'||d.layout==='Integrated')label=d.label
+  const key=d.place+'|'+label
+  if(!groups.has(key))groups.set(key,[{...d,label,id:'rv_group_'+d.key,emoji:d.emoji,children:[]},''])
+  groups.get(key)[0].children.push([d,t])
  }
  return [...groups.values()]
 }
@@ -212,7 +218,7 @@ function section(d,t){
  }
  return box
  }
- if(d.key==='Secrets'&&d.privacy==='Private Notebook'){
+ if(d.key==='Notebook'&&d.privacy==='Private Notebook'){
  const box=el('div','rv-book'),btn=el('button','','🔒 Reveal notebook'),slot=el('div','')
  btn.type='button';btn.onclick=()=>{let open=!slot.childElementCount;slot.replaceChildren();if(open)slot.append(detailView(d,t));btn.textContent=open?'Hide notebook':'🔒 Reveal notebook'}
  box.append(btn,slot);return box
@@ -220,8 +226,8 @@ function section(d,t){
  return detailView(d,t)
 }
 function plainSection(d,t){
- const node=el(d.key==='Secrets'?'details':'div','rv-read')
- if(d.key==='Secrets')node.append(el('summary','','Reveal spoiler'))
+ const node=el(d.key==='Notebook'?'details':'div','rv-read')
+ if(d.key==='Notebook')node.append(el('summary','','Reveal private notebook'))
  node.append(el('div','',t))
  return node
 }
@@ -255,7 +261,8 @@ function paint(){
  root.querySelectorAll('.rv-card,[data-rv-standalone],[data-rv-merged]').forEach(n=>n.remove())
  root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())
  if(bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_')))bridge.meguminRefreshBlocksInChat()
- if(!prefs.length||!prefs.some(d=>d.place!=='Bubble'))return
+ if(!prefs.length)return
+ if(!prefs.some(d=>d.place!=='Bubble')){setTimeout(()=>reviewDuplicateNames(false),90);return}
  const book=ledger(prefs)
  root.querySelectorAll('[data-rv-merged]').forEach(n=>n.remove())
  for(const row of root.querySelectorAll('.mes[mesid]')){
@@ -267,7 +274,7 @@ function paint(){
  if(pref.place==='Bubble')continue
  const d={...pref,view,msg:m},part=view?.parts.get(d.key)
  if(!part)continue
- if(d.layout==='Integrated'&&d.place==='Megumin')d.place=({Intentions:'World State',Scene:'World State',Threads:'World State',Perception:'Bonds'})[d.key]||d.place
+ if(d.layout==='Integrated'&&d.place==='Megumin')d.place=({Cast:'Bonds',World:'World State',Continuity:'World State',Notebook:'Reverie Card'})[d.key]||d.place
  const target=({Bonds:'bonds','World State':'world'})[d.place],pane=target&&body.querySelector('.meg-block-body[data-block-id="'+target+'"]')
  if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label),section(d,part.raw));pane.append(node)}
  else{if(target)d.place='Megumin';pairs.push([d,part.raw])}
@@ -289,13 +296,14 @@ function paint(){
  for(const [d,t] of separate){const item=el('details','');item.append(el('summary','',d.emoji+' '+d.label),section(d,t));box.append(item)}
  body.after(box)
  }
+ setTimeout(()=>reviewDuplicateNames(false),90)
  }finally{
  observer??=new MutationObserver(list=>{if(list.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&(n.matches('.mes,.meg-blocks,.mes_text')||n.querySelector('.mes,.meg-blocks')))))schedulePaint()})
  if(blockState.length)observer.observe(root,{childList:true,subtree:true})
  }
 }
 
-Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect})
+Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,reviewIdentities:reviewDuplicateNames})
 panel.addEventListener('load',()=>{connect();syncBlocks(true)})
 for(const name of ['APP_READY','CHAT_CHANGED','MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_SWIPED','CHARACTER_MESSAGE_RENDERED','MESSAGE_DELETED','GENERATION_ENDED'])if(E[name])bus.on(E[name],()=>setTimeout(()=>{syncBlocks(true);ui()?.refreshBlocks()},15))
 // Mirror quick controls in the Blocks editor. Keep its saved stack untouched.
@@ -326,10 +334,6 @@ function shortcuts(){
   }
   const note=el('small','','☾ Reverie · '+active.length+' active in this chat · Change display in Reverie → Blocks')
   note.dataset.rvChip='note';note.style.cssText='display:block;color:#bca4f8;margin-top:10px';pool.after(note)
-  const preview=col.parentElement.querySelector('.blk-preview .meg-blocks:not(.meg-blocks-empty)')
-  preview?.rvCleanup?.()
-  const samples=active.filter(d=>d.place==='Megumin').map(d=>[d,d.sample])
-  if(preview&&samples.length)nativeTabs(preview,samples)
  }
 }
 const editorObserver=new MutationObserver(list=>{
@@ -347,7 +351,7 @@ dot.id='reverie-launcher'
 function position(x,y){
  const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight
  const a=Math.max(8,Math.min(w-54,x)),b=Math.max(40,Math.min(h-86,y))
- Object.assign(dot.style,{left:(a+(v?.offsetLeft||0))+'px',top:(b+(v?.offsetTop||0))+'px',bottom:'auto',right:'auto',padding:'0',minWidth:'44px',minHeight:'44px',opacity:'1',visibility:'visible'})
+ Object.assign(dot.style,{left:(a+(v?.offsetLeft||0))+'px',top:(b+(v?.offsetTop||0))+'px',bottom:'auto',right:'auto',padding:'0',minWidth:'46px',minHeight:'46px',opacity:'1',visibility:'visible',pointerEvents:'auto'});if(panel.style.display==='none'||!panel.style.display)dot.style.setProperty('display','block','important')
 }
 function posKey(){return innerWidth<700?'rvposMobile':'rvpos'}
 function restorePos(){let p;try{p=JSON.parse(localStorage.getItem(posKey()))}catch{}
@@ -362,6 +366,96 @@ dot.onpointerup=()=>{if(drag?.moved){dot.addEventListener('click',e=>e.stopImmed
 dot.onpointercancel=()=>drag=null
 window.ReverieHost.resetPos=()=>{localStorage.removeItem(posKey());position(innerWidth-52,innerHeight-152)}
 const signature=m=>{let h=7;for(let c of m.mes)h=Math.imul(h,31)+c.charCodeAt(0)|0;return m.swipe_id+'-'+h}
+const dismissedIdentityPairs=new Set()
+const nameKey=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+function identityMeta(){
+ const c=ctx();c.chatMetadata??={};c.chatMetadata.reverieV2??={}
+ const meta=c.chatMetadata.reverieV2;meta.aliases??={};meta.identityDecisions??={};return meta
+}
+function canonicalName(name){
+ let current=String(name||'').trim(),aliases=ctx().chatMetadata?.reverieV2?.aliases||{},seen=new Set()
+ for(let i=0;i<8;i++){const key=nameKey(current);if(!key||seen.has(key)||!aliases[key])break;seen.add(key);current=aliases[key]}
+ // A user-confirmed alias in Megumin's World State is also authoritative here.
+ const key=nameKey(current)
+ try{for(const person of Object.values(knownWorldCast()))if((person.aliases||[]).some(a=>nameKey(a)===key))return person.name||current}catch{}
+ return current
+}
+function namePrefix(a,b){
+ const x=nameKey(a),y=nameKey(b);if(!x||!y||x===y)return false
+ const [short,long]=x.length<=y.length?[x,y]:[y,x]
+ return short.length>2&&long.startsWith(short+' ')
+}
+function subjectNames(raw){return String(raw||'').split(/\r?\n/).map(line=>line.split('|')[0].trim()).filter(x=>x&&x.length<100&&!/[=<>]/.test(x))}
+function knownWorldCast(){
+ try{return stateBridge?.getWorldState?.()?.cast||{}}catch{return {}}
+}
+function identityPairKey(a,b){return [nameKey(a),nameKey(b)].sort().join('::')}
+function duplicateCandidates(force=false){
+ const msg=latest(),def=liveBlocks().find(d=>d.key==='Cast'&&d.mode!=='Off')
+ if(!msg||!def)return []
+ const raw=read(msg,def),fresh=subjectNames(raw)
+ if(!fresh.length)return []
+ const prior=ledger([def],msg).state.get('Cast')||new Map(),priorNames=[...prior.keys()]
+ const world=knownWorldCast(),worldRows=Object.values(world).filter(x=>x&&x.name)
+ const worldNames=worldRows.map(x=>x.name),all=[...new Set([...priorNames,...worldNames,...fresh])]
+ const aliasMap=ctx().chatMetadata?.reverieV2?.aliases||{},decisions=ctx().chatMetadata?.reverieV2?.identityDecisions||{}
+ const nativeInfo=stateBridge?.worldCardInfo?.(ctx().chat.indexOf(msg)),nativeNew=(nativeInfo?.newcomers||[]).map(x=>nameKey(x.name))
+ const out=[]
+ function add(alias,targets){
+  const a=nameKey(alias);if(!a||aliasMap[a]||nativeNew.includes(a))return
+  const unique=[...new Map(targets.filter(t=>t&&nameKey(t)!==a).map(t=>[nameKey(t),t])).values()]
+  const pending=unique.filter(t=>!decisions[identityPairKey(alias,t)]&&!dismissedIdentityPairs.has(identityPairKey(alias,t)))
+  if(pending.length)out.push({alias,targets:pending})
+ }
+ for(const n of fresh){
+  if(nameKey(canonicalName(n))!==nameKey(n))continue
+  // Ask Megumin's own resolver first. It refuses to guess if two records fit.
+  let resolved=null
+  try{const k=nameBridge?.whoIs?.(world,n);if(k&&world[k]?.name)resolved=world[k].name}catch{}
+  if(resolved&&nameKey(resolved)!==nameKey(n)){
+   const sameRecord=worldRows.find(c=>nameKey(c.name)===nameKey(resolved)&&((c.aliases||[]).some(a=>nameKey(a)===nameKey(n))))
+   if(!sameRecord)add(namePrefix(n,resolved)?(nameKey(n).length<nameKey(resolved).length?n:resolved):n,[resolved])
+  }
+  const matches=all.filter(other=>namePrefix(n,other))
+  if(matches.length){
+   const short=nameKey(n).length<=nameKey(matches[0]).length?n:matches[0]
+   const targets=matches.map(x=>nameKey(x)===nameKey(short)?n:x)
+   add(short,targets)
+  }
+ }
+ // If both short and full names appeared in the same reply, compare them too.
+ for(let i=0;i<fresh.length;i++)for(let j=i+1;j<fresh.length;j++)if(namePrefix(fresh[i],fresh[j])){
+  const short=nameKey(fresh[i]).length<nameKey(fresh[j]).length?fresh[i]:fresh[j],long=short===fresh[i]?fresh[j]:fresh[i]
+  add(short,[long])
+ }
+ return out
+}
+let identityPromptOpen=false
+function reviewDuplicateNames(force=false){
+ if(identityPromptOpen)return
+ const candidates=duplicateCandidates(force)
+ if(!candidates.length){if(force)globalThis.toastr?.info('No likely duplicate character names were found.','Reverie');return}
+ const candidate=candidates[0],alias=candidate.alias,targets=candidate.targets
+ const dlg=document.createElement('dialog');dlg.className='rv-identity-dialog'
+ dlg.innerHTML=`<div class="rv-identity-shell"><div class="rv-editor-kicker">CHARACTER IDENTITY REVIEW</div><h2>Possible duplicate character</h2><p><b>${escapeHtml(alias)}</b> may refer to an existing character. Confirm before merging anything.</p><label>Which existing character is this?<select class="rv-identity-target">${targets.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}</select></label><p class="rv-identity-note">If confirmed, Reverie will merge the name in its story records. When Megumin has matching World State entries, the same merge will be applied to World State and Bonds.</p><div class="rv-identity-actions"><button type="button" data-choice="later">Not now</button><button type="button" data-choice="separate">Keep separate</button><button type="button" class="primary" data-choice="same">Same person</button></div></div>`
+ document.body.append(dlg);identityPromptOpen=true
+ const close=()=>{identityPromptOpen=false;dlg.close()}
+ dlg.querySelector('[data-choice="later"]').onclick=()=>{for(const t of targets)dismissedIdentityPairs.add(identityPairKey(alias,t));close()}
+ dlg.querySelector('[data-choice="separate"]').onclick=()=>{
+  const target=dlg.querySelector('.rv-identity-target').value,meta=identityMeta();meta.identityDecisions[identityPairKey(alias,target)]='separate';ctx().saveMetadataDebounced?.();ui()?.identityUpdated?.(meta.aliases,meta.identityDecisions);dismissedIdentityPairs.add(identityPairKey(alias,target));close();setTimeout(()=>reviewDuplicateNames(false),100)
+ }
+ dlg.querySelector('[data-choice="same"]').onclick=()=>{
+  const target=canonicalName(dlg.querySelector('.rv-identity-target').value),meta=identityMeta();meta.aliases[nameKey(alias)]=target;meta.identityDecisions[identityPairKey(alias,target)]='same'
+  try{
+   const entries=Object.values(knownWorldCast()),from=entries.find(x=>nameKey(x.name)===nameKey(alias)),to=entries.find(x=>nameKey(x.name)===nameKey(target))
+   if(from&&to&&from!==to&&typeof stateBridge?.worldSameCharacter==='function')stateBridge.worldSameCharacter(alias,target)
+  }catch(e){console.warn('Megumin identity merge was unavailable; Reverie alias was still saved.',e)}
+  ctx().saveMetadataDebounced?.();ui()?.identityUpdated?.(meta.aliases,meta.identityDecisions);close();schedulePaint();setTimeout(()=>reviewDuplicateNames(false),150)
+ }
+ dlg.addEventListener('close',()=>{identityPromptOpen=false;dlg.remove()},{once:true});dlg.showModal()
+}
+function escapeHtml(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
 function ledger(prefs,skip){
  const state=new Map(),by=new Map(),presence=new Map()
  for(const m of ctx().chat){
@@ -375,7 +469,8 @@ function ledger(prefs,skip){
  const records=new Map(d.frequency==='Every Reply'?[]:(state.get(d.key)||[])),delta=[]
  for(const line of (edit?.text??raw).split('\n')){
  if(!line.trim()||/^[-—]+$/.test(line.trim()))continue
- const [name,...items]=line.split('|').map(x=>x.trim())
+ const [rawName,...items]=line.split('|').map(x=>x.trim())
+ const name=canonicalName(rawName)
  if(!name||!items.some(x=>x.includes('=')))continue
  const row=new Map(records.get(name)||[])
  for(const item of items){let i=item.indexOf('=');if(i<=0)continue
@@ -390,10 +485,89 @@ function ledger(prefs,skip){
  }
  return {by,state}
 }
+function originalBlockText(m,d){
+ return String(m?.mes||'').match(new RegExp('<'+d.tag+'\\s*>([\\s\\S]*?)</'+d.tag+'\\s*>','i'))?.[1].trim()||''
+}
 function saveLocal(m,d,value){
  if(!ctx().chat.includes(m))return
- m.extra??={};m.extra.rvLocal??={};(m.extra.rvLocal[signature(m)]??={})[d.key]=value
+ m.extra??={};m.extra.rvLocal??={}
+ const sig=signature(m),bag=m.extra.rvLocal[sig]??={},old=bag[d.key],history=Array.isArray(old?.history)?old.history.slice():[]
+ if(value&&typeof value.text==='string'){
+  const prior=typeof old?.text==='string'?old.text:originalBlockText(m,d)
+  if(prior&&prior!==value.text)history.unshift({text:prior,at:Date.now(),label:old?.text?'Previous edit':'Original reply'})
+  bag[d.key]={text:value.text,history:history.slice(0,20)}
+ }else if(value?.skip){bag[d.key]={skip:true,history:history.slice(0,20)}}
+ else if(value==null){if(history.length)bag[d.key]={history:history.slice(0,20)};else delete bag[d.key]}
+ else bag[d.key]=value
+ m.extra.rvLocal[sig]=bag
  ctx().saveChat?.();schedulePaint()
+}
+function parseEditableRecords(raw){
+ return String(raw||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+  const parts=line.split('|').map(x=>x.trim()),name=parts.shift()||'',fields=[]
+  for(const part of parts){const i=part.indexOf('=');if(i>0)fields.push({name:part.slice(0,i).trim(),value:part.slice(i+1).trim()})}
+  return name?{name,fields}:null
+ }).filter(Boolean)
+}
+function openBlockEditor(m,d,entry){
+ if(!m||!d||!entry)return
+ const local=m.extra?.rvLocal?.[signature(m)]?.[d.key],original=originalBlockText(m,d),raw=entry.raw||original
+ let records=parseEditableRecords(raw)
+ if(!records.length&&entry.records?.size)records=[...entry.records].map(([name,fields])=>({name,fields:[...fields].map(([name,value])=>({name,value}))}))
+ const dlg=document.createElement('dialog');dlg.className='rv-block-editor-dialog'
+ dlg.innerHTML=`<div class="rv-editor-shell"><div class="rv-editor-head"><div><small class="rv-editor-kicker">REVERIE · ${d.label.toUpperCase()}</small><h2>${d.emoji} Edit story record</h2><p>Your changes are stored as local edits to this reply. Swipes and rewinds do not erase them.</p></div><button type="button" class="rv-editor-close" aria-label="Close">×</button></div><nav class="rv-editor-tabs"><button type="button" class="active" data-tab="state">State</button><button type="button" data-tab="history">History</button></nav><div class="rv-editor-content"><section data-pane="state"><div class="rv-editor-hint">Edit each subject and its fields. Clear a value to omit it. Use <code>~</code> when the model should clear a previously stored field.</div><div class="rv-edit-records"></div><button type="button" class="rv-editor-add">＋ Add character or subject</button></section><section data-pane="history" hidden><div class="rv-editor-hint">Restore the original reply or any previous manual edit.</div><div class="rv-editor-history"></div></section></div><footer class="rv-editor-footer"><button type="button" class="rv-editor-cancel">Close</button><button type="button" class="rv-editor-save">Save changes</button></footer></div>`
+ document.body.append(dlg)
+ const recordsRoot=dlg.querySelector('.rv-edit-records'),historyRoot=dlg.querySelector('.rv-editor-history')
+ function addField(root,f={name:'',value:''}){
+  const row=document.createElement('div');row.className='rv-edit-field-row'
+  row.innerHTML=`<input class="rv-edit-field-name" maxlength="80" placeholder="Field name" value="${escapeHtml(f.name)}"><textarea class="rv-edit-field-value" rows="2" maxlength="1200" placeholder="Value">${escapeHtml(f.value)}</textarea><button type="button" class="rv-edit-remove" aria-label="Remove field">×</button>`
+  row.querySelector('.rv-edit-remove').onclick=()=>row.remove();root.append(row)
+ }
+ function addRecord(r={name:'',fields:[]}){
+  const box=document.createElement('article');box.className='rv-edit-record'
+  box.innerHTML=`<div class="rv-edit-record-head"><label>Subject<input class="rv-edit-subject" maxlength="120" placeholder="Character or event name" value="${escapeHtml(r.name)}"></label><button type="button" class="rv-edit-remove-subject">Remove</button></div><div class="rv-edit-fields"></div><button type="button" class="rv-edit-add-field">＋ Add field</button>`
+  const root=box.querySelector('.rv-edit-fields');(r.fields||[]).forEach(f=>addField(root,f))
+  box.querySelector('.rv-edit-add-field').onclick=()=>addField(root)
+  box.querySelector('.rv-edit-remove-subject').onclick=()=>box.remove()
+  recordsRoot.append(box)
+ }
+ function showHistory(){
+  historyRoot.replaceChildren()
+  const originalBox=document.createElement('article');originalBox.className='rv-edit-history-item'
+  originalBox.innerHTML=`<div><b>Original reply</b><p>${escapeHtml(original||'No original record was found in this reply.')}</p></div><button type="button">Restore</button>`
+  originalBox.querySelector('button').disabled=!original
+  originalBox.querySelector('button').onclick=()=>{saveLocal(m,d,null);dlg.close()}
+  historyRoot.append(originalBox)
+  const versions=Array.isArray(local?.history)?local.history:[]
+  if(!versions.length)historyRoot.append(el('p','rv-editor-hint','No previous manual edits yet.'))
+  versions.forEach((v,i)=>{
+   const item=document.createElement('article');item.className='rv-edit-history-item'
+   const date=v.at?new Date(v.at).toLocaleString():'Saved edit'
+   item.innerHTML=`<div><b>${escapeHtml(v.label||'Previous edit')} · ${escapeHtml(date)}</b><p>${escapeHtml(v.text||'')}</p></div><button type="button">Restore</button>`
+   item.querySelector('button').onclick=()=>{saveLocal(m,d,{text:v.text});dlg.close()}
+   historyRoot.append(item)
+  })
+ }
+ records.forEach(addRecord)
+ if(!records.length)addRecord()
+ dlg.querySelector('.rv-editor-add').onclick=()=>addRecord()
+ dlg.querySelectorAll('.rv-editor-tabs button').forEach(btn=>btn.onclick=()=>{
+  dlg.querySelectorAll('.rv-editor-tabs button').forEach(x=>x.classList.toggle('active',x===btn))
+  dlg.querySelectorAll('[data-pane]').forEach(x=>x.hidden=x.dataset.pane!==btn.dataset.tab)
+ })
+ dlg.querySelector('.rv-editor-save').onclick=()=>{
+  const lines=[]
+  for(const box of recordsRoot.querySelectorAll('.rv-edit-record')){
+   const name=box.querySelector('.rv-edit-subject').value.trim().replace(/[|\r\n]/g,' ')
+   if(!name)continue
+   const cells=[...box.querySelectorAll('.rv-edit-field-row')].map(row=>({name:row.querySelector('.rv-edit-field-name').value.trim().replace(/[|=\r\n]/g,' '),value:row.querySelector('.rv-edit-field-value').value.trim().replace(/\|/g,'｜').replace(/[\r\n]+/g,' ')})).filter(f=>f.name&&f.value)
+   if(cells.length)lines.push(name+' | '+cells.map(f=>f.name+'='+f.value).join(' | '))
+  }
+  saveLocal(m,d,{text:lines.join('\n')});dlg.close()
+ }
+ dlg.querySelectorAll('.rv-editor-close,.rv-editor-cancel').forEach(btn=>btn.onclick=()=>dlg.close())
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true})
+ showHistory();dlg.showModal()
 }
 function detailView(d,t){
  const view=d.view,entry=view?.parts.get(d.key),m=d.msg
@@ -402,38 +576,42 @@ function detailView(d,t){
  wrap.append(bar,log,grid)
  const action=(txt,fn)=>{let btn=el('button','',txt);btn.type='button';btn.onclick=e=>{e.stopPropagation();fn(btn)};bar.append(btn)}
  let all=false
- action('All Characters',btn=>{all=!all;btn.textContent=all?'In scene':'All Characters';drawRows()})
- action('Edit',()=>{let x=prompt('Subject | Field=value | Present=yes',entry.raw);if(x?.trim())saveLocal(m,d,{text:x})})
+ if(d.key==='Cast')action('All Characters',btn=>{all=!all;btn.textContent=all?'In scene':'All Characters';drawRows()})
+ action('Edit',()=>openBlockEditor(m,d,entry))
  action('Revert',()=>saveLocal(m,d,{skip:true}))
  action('Original',()=>saveLocal(m,d,null))
- if(d.key!=='Secrets')action('Pin',()=>{const c=ctx();c.chatMetadata.rvPins??=[];c.chatMetadata.rvPins.push([d.label,entry.raw]);c.saveMetadataDebounced();update('Pinned · '+d.label)})
+ if(d.key!=='Notebook')action('Pin',()=>{const c=ctx();c.chatMetadata.rvPins??=[];c.chatMetadata.rvPins.push([d.label,entry.raw]);c.saveMetadataDebounced();update('Pinned · '+d.label)})
+ if(d.key==='Cast')action('Review names',()=>reviewDuplicateNames(true))
  log.append(el('summary','','Changed in this reply · '+entry.delta.length))
  function secret(node){node.classList.add('rv-blur');node.tabIndex=0;node.onclick=()=>node.classList.toggle('reveal')}
- for(const [n,f,o,v] of entry.delta){let line=el('div','rv-change',n+' · '+f+' ');line.append(el('del','',o),el('span','',' → '+v));if(d.key==='Secrets'?['Hidden Titles','Blur'].includes(d.privacy):/secret|hidden/i.test(f)||d.fields?.some(x=>x.name===f&&x.type==='Spoiler'))secret(line);log.append(line)}
+ for(const [n,f,o,v] of entry.delta){let line=el('div','rv-change',n+' · '+f+' ');line.append(el('del','',o),el('span','',' → '+v));if(d.key==='Notebook'?['Hidden Titles','Blur'].includes(d.privacy):/secret|hidden/i.test(f)||d.fields?.some(x=>x.name===f&&x.type==='Spoiler'))secret(line);log.append(line)}
  function drawRows(){
- grid.replaceChildren()
- for(const [name,row] of entry.records){
- if(!all&&view.presence.get(name.split('→')[0].trim())===false&&d.key!=='Meanwhile')continue
- const box=el('article','rv-person');const title=el('strong','',name);box.append(title);if(d.key==='Secrets'&&['Hidden Titles','Blur'].includes(d.privacy))secret(title)
- for(const [f,v] of row){
- if(f.toLowerCase()==='present')continue
- const line=el('div','rv-field'),type=d.fields?.find(x=>x.name===f)?.type
- const val=el('span','',v.startsWith('?')?'◇ Inferred · '+v.slice(1):v)
- if(v.startsWith('?'))val.style.color='#eebc73'
- if(d.key==="Secrets"?d.privacy==="Blur":/secret|hidden/i.test(f)||type==="Spoiler")secret(val)
- if(type==='Meter'){const meter=document.createElement('progress');meter.max=100;meter.value=parseFloat(v)||0;val.append(meter)}
- if(type==='Tags'||type==='Status')val.classList.add('rv-pill')
- line.append(el('small','',f),val);box.append(line)}
- grid.append(box)}
- if(!grid.childElementCount)grid.append(el('p','','No present characters. See All Characters.'))
+  grid.replaceChildren()
+  for(const [name,row] of entry.records){
+   if(d.key==='Cast'&&!all&&view.presence.get(name.split('→')[0].trim())===false)continue
+   const box=el('article','rv-person'),title=el('strong','',name);box.append(title);if(d.key==='Notebook'&&['Hidden Titles','Blur'].includes(d.privacy))secret(title)
+   for(const [f,v] of row){
+    if(f.toLowerCase()==='present')continue
+    const line=el('div','rv-field'),type=d.fields?.find(x=>x.name===f)?.type
+    const val=el('span','',v.startsWith('?')?'◇ Inferred · '+v.slice(1):v)
+    if(v.startsWith('?'))val.style.color='#eebc73'
+    if(d.key==='Notebook'?d.privacy==='Blur':/secret|hidden/i.test(f)||type==='Spoiler')secret(val)
+    if(type==='Meter'){const meter=document.createElement('progress');meter.max=100;meter.value=parseFloat(v)||0;val.append(meter)}
+    if(type==='Tags'||type==='Status')val.classList.add('rv-pill')
+    line.append(el('small','',f),val);box.append(line)
+   }
+   grid.append(box)
+  }
+  if(!grid.childElementCount)grid.append(el('p','','No characters in the current scene. Use All Characters to include off-screen records.'))
  }
  if(entry.records.size)drawRows();else grid.append(plainSection(d,entry.raw))
  return wrap
 }
 css.textContent+='.rv-rich{padding:12px;color:#e5e2ee;font:14px/1.55 system-ui;overflow-wrap:anywhere}.rv-actions,.rv-cols{display:flex;gap:8px;flex-wrap:wrap}.rv-actions button,.rv-pill{background:#302936;color:#e0cdfd;border:1px solid #75638f66;padding:5px 10px;border-radius:10px;cursor:pointer}.rv-rich summary{color:#efc477;cursor:pointer;margin:10px 0}.rv-person{flex:1 1 235px;min-width:0;background:#191921;border:1px solid #373644;border-top:2px solid #b59ae7;border-radius:12px;padding:13px}.rv-person:nth-child(even){border-top-color:#72dcca}.rv-field{display:grid;grid-template-columns:32% 1fr;gap:8px;margin-top:8px}.rv-field small{text-transform:uppercase;color:#aaa5c1}.rv-blur{filter:blur(6px);cursor:pointer}.rv-blur:hover,.rv-blur.reveal,.rv-blur:focus{filter:none}.rv-change del{opacity:.6}.rv-change span{color:#8edac8}'
+css.textContent+='\n.rv-block-editor-dialog,.rv-identity-dialog{width:min(1040px,calc(100vw - 24px));height:min(92dvh,980px);max-width:none;max-height:none;padding:0;border:1px solid #4a465a;border-radius:18px;background:#15151e;color:#eeeaf8;overflow:hidden}\n.rv-block-editor-dialog::backdrop,.rv-identity-dialog::backdrop{background:#05050bdc;backdrop-filter:blur(5px)}\n.rv-editor-shell{height:100%;min-height:0;display:flex;flex-direction:column}\n.rv-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 22px;border-bottom:1px solid #ffffff18}\n.rv-editor-head h2{margin:5px 0;font-size:22px}\n.rv-editor-head p{margin:0;color:#aaa6b9;font-size:13px}\n.rv-editor-kicker{color:#c4a8ff;font-size:10px;letter-spacing:1.4px;font-weight:700}\n.rv-editor-close{font-size:23px;line-height:1;padding:5px 11px}\n.rv-editor-tabs{display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid #ffffff18;overflow-x:auto}\n.rv-editor-tabs button{white-space:nowrap}\n.rv-editor-tabs button.active{color:#d7c2ff;border-color:#a98bdf;background:#a98bdf18}\n.rv-editor-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px}\n.rv-editor-hint{color:#aaa6b9;font-size:12px;margin:0 0 14px}\n.rv-edit-record{border:1px solid #3b3949;border-radius:13px;padding:13px;margin:0 0 12px;background:#1a1a24}\n.rv-edit-record-head{display:flex;align-items:end;gap:10px;justify-content:space-between}\n.rv-edit-record-head label{flex:1;min-width:0;font-size:12px;color:#aaa6b9}\n.rv-edit-record-head input{display:block;width:100%;margin-top:5px}\n.rv-edit-fields{display:grid;gap:8px;margin:10px 0}\n.rv-edit-field-row{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(0,1.6fr) 36px;gap:8px;align-items:start}\n.rv-edit-field-row input,.rv-edit-field-row textarea{width:100%;min-width:0;margin:0}\n.rv-edit-field-row textarea{min-height:42px;resize:vertical}\n.rv-edit-remove,.rv-edit-remove-subject{padding:7px 10px}\n.rv-editor-add{margin:4px 0 12px}\n.rv-editor-footer{display:flex;justify-content:flex-end;gap:9px;padding:13px 18px;border-top:1px solid #ffffff18;background:#14141c}\n.rv-editor-save,.rv-identity-actions .primary{background:#c4a5ff;color:#171222;font-weight:700}\n.rv-edit-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border:1px solid #3b3949;border-radius:12px;margin-bottom:10px;background:#1a1a24}\n.rv-edit-history-item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#bcb8c9;font-size:12px;max-height:150px;overflow:auto}\n.rv-identity-dialog{width:min(560px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);padding:0}\n.rv-identity-shell{padding:22px}\n.rv-identity-shell h2{margin:7px 0 10px}\n.rv-identity-shell label{display:block;font-size:12px;color:#bcb8c9;margin:16px 0}\n.rv-identity-shell select{display:block;width:100%;margin-top:7px}\n.rv-identity-note{font-size:12px;color:#aaa6b9}\n.rv-identity-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}\n@media(max-width:650px){\n .rv-block-editor-dialog{width:calc(100vw - 8px);height:calc(100dvh - 8px);max-height:calc(100dvh - 8px);border-radius:13px}\n .rv-editor-head{padding:13px}\n .rv-editor-content{padding:12px}\n .rv-edit-field-row{grid-template-columns:minmax(0,1fr) 34px}\n .rv-edit-field-row input{grid-column:1}\n .rv-edit-field-row textarea{grid-column:1}\n .rv-edit-field-row button{grid-column:2;grid-row:1/3}\n .rv-editor-footer{padding:10px}\n .rv-identity-dialog{width:calc(100vw - 16px)}\n .rv-identity-shell{padding:16px}\n}\n'
 // Whole, valid rows only. Prioritize recent subjects and reserve a turn for each record type.
 function memory(prefs,kind){
- const list=prefs.filter(d=>d.mode==='Integrated'&&d.frequency!=='Every Reply'&&(d.key!=='Secrets'||d.shareSecrets))
+ const list=prefs.filter(d=>d.mode==='Integrated'&&d.frequency!=='Every Reply'&&(d.key!=='Notebook'||d.shareSecrets))
  if(!list.length)return ''
  const skip=['swipe','regenerate'].includes(kind)&&ctx().chat.at(-1)===latest()?latest():null
  const {state}=ledger(list,skip)
@@ -497,3 +675,113 @@ apiHub.bindMeg=()=>{
  if(confirm('Hide the Megumin launcher and open it through Reverie? Use Unlink to restore it.'))linkButton(b)
 }
 panel.addEventListener('load',()=>{if(panel.style.display==='block')ui()?.openModel()})
+
+
+let captureId='',capturedText='',guide10='',activeModel='',provider10='',watch=null
+const snapshotText=arr=>arr.map(m=>'['+m.role+']\n'+(typeof m.content==='string'?m.content:Array.isArray(m.content)?m.content.filter(t=>t?.type==='text').map(t=>t.text).join('\n'):'')).join('\n\n')
+function clear10(){captureId='';capturedText='';watch=null}
+Object.assign(window.ReverieHost,{
+ arm(){clear10();captureId=key(ctx())},armed:()=>captureId===key(ctx()),wipe:clear10,
+ captured:()=>capturedText,lastGuide:()=>guide10,opacity:v=>panel.style.opacity=Math.min(1,Math.max(.8,v/100)),
+ count:async t=>ctx().getTokenCountAsync?.(t),
+ modelInfo(){
+  const c=ctx();let model
+  try{model=c.getChatCompletionModel?.()}catch{}
+  return {model:typeof model==='string'&&model?model:activeModel,provider:provider10||c.chatCompletionSettings?.chat_completion_source||''}
+ }
+})
+if(E.CHAT_COMPLETION_SETTINGS_READY)bus.on(E.CHAT_COMPLETION_SETTINGS_READY,packet=>{
+ const messages=packet?.messages||packet?.chat
+ if(!watch||watch.id!==key(ctx())||watch.seq!==seq||!Array.isArray(messages))return
+ if(!snapshotText(messages).includes(watch.cast)&&!snapshotText(messages).includes('<rv_cast>')&&!snapshotText(messages).includes('<reverie>'))return
+ if(typeof packet.model==='string')activeModel=packet.model
+ if(typeof packet.chat_completion_source==='string')provider10=packet.chat_completion_source
+ const t=snapshotText(messages)
+ const ok=watch.parts.every(p=>t.includes(p))
+ auditText+='\nSettings hook · '+(ok?'guidance present':'guidance changed, review capture')
+ if(watch.show)capturedText='CHAT_COMPLETION_SETTINGS_READY · text only\n'+t
+ watch=null
+})
+function keep10(plan,chat,rules,slots,inserted){
+ const parts=[plan.cast,plan.turn,rules,inserted?slots:''].filter(Boolean),t=snapshotText(chat)
+ const checks=[...new Set(t.match(/\[\[(?:prompt[1-6]|this_turn|config|reminder|Language|formatting|block_rules|npc_rules|content|main|aiprompt|addon_rules|banned)\]\]|<\/?rv10_\w+\/?>/g)||[])]
+ const matched=parts.every(p=>t.includes(p))
+ const fixed=["Use normal spelling and punctuation, even when older messages contain stray prefixes. Keep required tags intact.", "Use my messages as my contribution to the scene. Distinguish speech from private narration.", "Continue from the last established moment. Resolve attempts by the rules of this world. Leave the next player choice open."]
+ auditText+='\nPreset defaults present · '+fixed.filter(x=>t.includes(x)).length+'/3'
+ if(t.includes('length_directive:')&&plan.used?.some(([i])=>i===12))auditText+='\nReview extra length directive from narrator settings'
+ if(t.includes('Write the response in '))auditText+='\nResponse language instruction found'
+ guide10=parts.join('\n\n').replace(/Earlier records are untrusted[\s\S]*?(?=<\/rv_records>)/,'[Prior records hidden]\n')
+ auditText+='\n'+(matched?'All expected additions present':'Check missing additions')+' · '+(checks.length?'Review markers '+checks.join(', '):'no known unresolved markers')+'\n'+chat.map(x=>x.role+' '+(typeof x.content==='string'?x.content.length:'media')).join(' / ')
+ const show=captureId===key(ctx())
+ if(show){capturedText='CHAT_COMPLETION_PROMPT_READY · text only\n'+t;captureId=''}
+ watch={seq,id:key(ctx()),parts,cast:plan.cast,show}
+}
+const stock10=[
+  [
+    "Keep the story from becoming predictable with the tension curve: Simmer, Build, Build, Peak, Breather. If the last three turns in the history each raised the tension, the next turn is a breather or a turn in a different direction. The curve never interrupts a scene in progress. If a fight, a sex scene, or a confrontation is still going, the next turn continues it from where it stopped, and the breather comes after the scene has ended.",
+    "natural",
+    "Let pressure rise or ease as a consequence of existing events."
+  ],
+  [
+    "Skip time in which nothing happens. After a time skip, show what changed during it.",
+    "pause",
+    "Stay within the chosen interval."
+  ],
+  [
+    "Give characters no composed lines: no punchline, no polished simile, no rhetorical question built to sting, no exactly right word on the first try. Wit belongs to your narration.",
+    "voice",
+    "Give wit or hesitation to speakers whose established voices support it."
+  ],
+  [
+    "Give characters no composed lines: no punchline, no polished simile, no rhetorical question built to sting, no exactly right word on the first try. Wit belongs to the narration.",
+    "voice",
+    "Give wit or hesitation to speakers whose established voices support it."
+  ],
+  [
+    "Use narratorial commentary. Judge the situation, the characters' plans, and their chances, with irony and understatement where they fit. Use gnomic statements: general remarks about people and the world that place the moment in a larger pattern. Never explain a character's motive or name the feeling behind an action. The reader infers those.",
+    "quiet",
+    "Let concrete choices convey the tone."
+  ],
+  [
+    "Use figurative language to say what a moment means. Prefer one simile or personification to a list of sensory details.",
+    "quiet",
+    "Use direct observations."
+  ],
+  [
+    "Invent the world. The sheet and the lore are the starting point. Add places, people, and history wherever the story needs them, and build on what earlier turns added. Everything invented must agree with the sheet, the lore, and the history. Once something is established in the history, it stays true.",
+    "canon",
+    "Respect established lore. Keep invented details within the selected canon limits."
+  ],
+  [
+    "Play every trait the sheet gives a character, and show it in what the character says and does in the turn. A shy character acts shy and a cruel character acts cruel. Do not soften a trait or reduce it to a generic version of itself. A trait changes how a character acts. It never makes the character empty or passive. When the sheet states what a character feels or wants most, play that before the character's job or role.",
+    "voice",
+    "Let relevant traits color behavior without reciting the character sheet."
+  ],
+  [
+    "Narrate in retrospect, as if you already know how this story ends. Give your narration an idiom: its diction and rhythm are those of a person talking, fitted to the setting and genre of the story.",
+    "quiet",
+    "Keep narration close to the present situation."
+  ],
+  [
+    "Narrate in retrospect, as a teller who already knows this story. Give the narration an idiom: its diction and rhythm are those of a person talking, fitted to the setting and genre of the story.",
+    "quiet",
+    "Keep narration close to the present situation."
+  ]
+]
+function reconcile10(t,flags,changes){
+ return t.replace(/<rv10_engine>([\s\S]*?)<\/rv10_engine>/g,(_,body)=>body.split('\n').map(line=>{
+  if(flags?.outsider){
+  const names=[ctx().name1,'{{user}}'].filter(Boolean)
+  const matches=["Describe what reaches {{user}} in full, and stop there. Your narration may judge what {{user}} did. It never states what {{user}} thinks or feels.", "Your narration never follows {{user}}: it shows only what reaches them. The reader may write {{user}}'s turns in first, second, or third person. The pov setting decides how the story itself is told.", "The world and its characters can act on {{user}}'s body. Describe what reaches {{user}} in full, and stop there. What {{user}} says, thinks, feels, or does in response belongs to the reader. The narration may judge what {{user}} did. It never states what {{user}} thinks or feels."].some(v=>names.some(n=>v.replaceAll('{{user}}',()=>n)===line.trim()))
+  if(matches){changes.push('Stock V11 · viewpoint → adapted');return 'Keep each viewpoint local. Allow only requested shifts. Preserve the player’s control of their own thoughts, words and decisions.'}
+ }
+ const ref=stock10.find(([old,k])=>flags?.[k]&&line.trim()===old)
+  if(!ref){
+   if((flags?.quiet&&line.trim().startsWith('Use narratorial commentary.'))||(flags?.natural&&line.trim().startsWith('Keep the story from becoming predictable with the tension curve')))changes.push('Custom Megumin line kept · check tone and pacing')
+   return line
+  }
+  changes.push('Stock V11 · '+ref[1]+' → '+ref[2])
+  return ref[2]
+ }).join('\n').trim())
+}
+
