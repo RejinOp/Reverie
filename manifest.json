@@ -2,7 +2,7 @@
  "display_name":"Reverie · Megumin Companion",
  "loading_order":180,
  "author":"Reverie",
- "version":"0.7.0",
+ "version":"0.8.0",
  "js":"index.js",
  "requires":[],
  "optional":[]

@@ -28,8 +28,8 @@ function save(id,state){
 function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({who:m.name||'Narrator',text:m.mes.split('<Blocks>')[0].slice(0,6000)}))}
 function closePanel(){panel.style.display='none';dot.style.display='block'}
 window.ReverieHost={load,save,history,closePanel};
-dot.onclick=()=>{dot.style.display='none';panel.style.display='block';ui()?.refresh()};
-panel.src=new URL('panel.html?v=0.7.0',import.meta.url).href;document.body.append(dot,panel);
+dot.onclick=()=>{dot.style.display='none';panel.style.display='block';ui()?.refresh();ui()?.openModel()};
+panel.src=new URL('panel.html?v=0.8.0',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;auditText='';kind=type||'normal';pending=null;seq++});
@@ -69,12 +69,12 @@ function apply(data){
  msg.content=msg.content.slice(0,at)+rules+msg.content.slice(at)
  }
  if(integrated&&info.text){
- const lines=info.text.split('\n'),cast=lines.filter(x=>/^(Character |Anti-OOC|NPC Knowledge|Knowledge boundaries|Player agency)/.test(x))
+ const lines=info.text.split('\n'),cast=lines.filter(x=>/^(?:[^·\n]{1,28} · )?(Character |Anti-OOC|NPC Knowledge|Knowledge boundaries|Player agency)/.test(x))
  if(cast.length){marker.content+='\n<rv_cast>\n'+cast.join('\n')+'\n</rv_cast>';info.text=lines.filter(x=>!cast.includes(x)).join('\n')}
  }
  const pos=msg.content.lastIndexOf('This is fiction. When')
  if(info.text)msg.content=msg.content.slice(0,pos)+'<reverie>\n'+info.text+'\n</reverie>\n\n'+msg.content.slice(pos);
- auditText=(integrated?'Integrated preset':'Companion')+' · Captured at Reverie hook\n'+data.chat.map(x=>x.role+' · '+(x.content?.length||0)+' characters').join('\n')+'\n'+(marker?.content.match(/<rv_cast>[\s\S]*?<\/rv_cast>/)?.[0]||'')+'\n'+msg.content
+ auditText=(integrated?'Integrated preset':'Companion')+' · Captured at Reverie hook\n'+data.chat.map(x=>x.role+' · '+(x.content?.length||0)+' characters · ~'+Math.ceil((x.content?.length||0)/3.8)+' tokens').join('\n')+'\n'+(marker?.content.match(/<rv_cast>[\s\S]*?<\/rv_cast>/)?.[0]||'')+'\n'+msg.content
  pending={id:cache,seq,once:info.once};update('V11 · added '+(info.text.length+(inserted?slots.length:0))+' characters'+(slots&&!inserted?' · Blocks paused':'')+(info.conflict?' · '+info.conflict:''))
  }catch(e){console.warn('Reverie skipped a turn',e)}
 }
@@ -150,7 +150,34 @@ function syncBlocks(force=false){
 }
 function schedulePaint(){clearTimeout(paintTimer);paintTimer=setTimeout(paint,80)}
 function el(tag,cls,t){const node=document.createElement(tag);node.className=cls;if(t)node.textContent=t;return node}
-function section(d,t){return detailView(d,t)}
+function groupedPairs(pairs){
+ const groups=new Map()
+ for(const [d,t] of pairs){
+ let label=['Growth','Knowledge','Perception','Intentions'].includes(d.key)?'Character Insights':d.key==='Secrets'||d.key==='Meanwhile'?d.label:'Story Continuity'
+ if(d.layout==='Custom')label=d.bundle||label
+ if(d.layout==='Individual'||d.layout==='Integrated')label=d.label
+ const key=d.place+'|'+label
+ if(!groups.has(key))groups.set(key,[{...d,label,id:'rv_group_'+d.key,emoji:label==='Character Insights'?'🧠':label==='Story Continuity'?'⏳':d.emoji,children:[]},''])
+ groups.get(key)[0].children.push([d,t])
+ }
+ return [...groups.values()]
+}
+function section(d,t){
+ if(d.children){
+ const box=el('div','rv-group')
+ for(const [child,value] of d.children){
+ if(d.children.length===1&&d.label===child.label)return section(child,value)
+ const fold=el('details','rv-fold');fold.append(el('summary','',child.emoji+'  '+child.label),section(child,value));box.append(fold)
+ }
+ return box
+ }
+ if(d.key==='Secrets'&&d.privacy==='Private Notebook'){
+ const box=el('div','rv-book'),btn=el('button','','🔒 Reveal notebook'),slot=el('div','')
+ btn.type='button';btn.onclick=()=>{let open=!slot.childElementCount;slot.replaceChildren();if(open)slot.append(detailView(d,t));btn.textContent=open?'Hide notebook':'🔒 Reveal notebook'}
+ box.append(btn,slot);return box
+ }
+ return detailView(d,t)
+}
 function plainSection(d,t){
  const node=el(d.key==='Secrets'?'details':'div','rv-read')
  if(d.key==='Secrets')node.append(el('summary','','Reveal spoiler'))
@@ -194,16 +221,18 @@ function paint(){
  const m=c.chat[Number(row.getAttribute('mesid'))],body=row.querySelector('.mes_text')
  if(!m||m.is_user||m.is_system||!body||body.querySelector('textarea'))continue
  const view=book.by.get(m)
- const pairs=[]
+ let pairs=[]
  for(const pref of prefs){
  if(pref.place==='Bubble')continue
  const d={...pref,view,msg:m},part=view?.parts.get(d.key)
  if(!part)continue
+ if(d.layout==='Integrated'&&d.place==='Megumin')d.place=({Intentions:'World State',Scene:'World State',Threads:'World State',Perception:'Bonds'})[d.key]||d.place
  const target=({Bonds:'bonds','World State':'world'})[d.place],pane=target&&body.querySelector('.meg-block-body[data-block-id="'+target+'"]')
  if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label),section(d,part.raw));pane.append(node)}
  else{if(target)d.place='Megumin';pairs.push([d,part.raw])}
  }
  if(!pairs.length)continue
+ pairs=groupedPairs(pairs)
  const native=pairs.filter(([d])=>d.place==='Megumin')
  let attached=native.length&&nativeTabs(body.querySelector('.meg-blocks:not(.meg-blocks-empty)'),native)
  if(native.length&&!attached&&makeCard){
@@ -345,21 +374,21 @@ function detailView(d,t){
  action('Edit',()=>{let x=prompt('Subject | Field=value | Present=yes',entry.raw);if(x?.trim())saveLocal(m,d,{text:x})})
  action('Revert',()=>saveLocal(m,d,{skip:true}))
  action('Original',()=>saveLocal(m,d,null))
- action('Pin',()=>{const c=ctx();c.chatMetadata.rvPins??=[];c.chatMetadata.rvPins.push([d.label,entry.raw]);c.saveMetadataDebounced();update('Pinned · '+d.label)})
+ if(d.key!=='Secrets')action('Pin',()=>{const c=ctx();c.chatMetadata.rvPins??=[];c.chatMetadata.rvPins.push([d.label,entry.raw]);c.saveMetadataDebounced();update('Pinned · '+d.label)})
  log.append(el('summary','','Changed in this reply · '+entry.delta.length))
  function secret(node){node.classList.add('rv-blur');node.tabIndex=0;node.onclick=()=>node.classList.toggle('reveal')}
- for(const [n,f,o,v] of entry.delta){let line=el('div','rv-change',n+' · '+f+' ');line.append(el('del','',o),el('span','',' → '+v));if(/secret|hidden/i.test(d.key+f)||d.fields?.some(x=>x.name===f&&x.type==='Spoiler'))secret(line);log.append(line)}
+ for(const [n,f,o,v] of entry.delta){let line=el('div','rv-change',n+' · '+f+' ');line.append(el('del','',o),el('span','',' → '+v));if(d.key==='Secrets'?['Hidden Titles','Blur'].includes(d.privacy):/secret|hidden/i.test(f)||d.fields?.some(x=>x.name===f&&x.type==='Spoiler'))secret(line);log.append(line)}
  function drawRows(){
  grid.replaceChildren()
  for(const [name,row] of entry.records){
  if(!all&&view.presence.get(name.split('→')[0].trim())===false&&d.key!=='Meanwhile')continue
- const box=el('article','rv-person');box.append(el('strong','',name))
+ const box=el('article','rv-person');const title=el('strong','',name);box.append(title);if(d.key==='Secrets'&&['Hidden Titles','Blur'].includes(d.privacy))secret(title)
  for(const [f,v] of row){
  if(f.toLowerCase()==='present')continue
  const line=el('div','rv-field'),type=d.fields?.find(x=>x.name===f)?.type
  const val=el('span','',v.startsWith('?')?'◇ Inferred · '+v.slice(1):v)
  if(v.startsWith('?'))val.style.color='#eebc73'
- if(/secret|hidden/i.test(d.key+f)||type==='Spoiler')secret(val)
+ if(d.key==="Secrets"?d.privacy==="Blur":/secret|hidden/i.test(f)||type==="Spoiler")secret(val)
  if(type==='Meter'){const meter=document.createElement('progress');meter.max=100;meter.value=parseFloat(v)||0;val.append(meter)}
  if(type==='Tags'||type==='Status')val.classList.add('rv-pill')
  line.append(el('small','',f),val);box.append(line)}
@@ -396,3 +425,35 @@ function cleanRVDisplay(){
 }
 for(const name of ['APP_READY','CHAT_CHANGED','CHARACTER_MESSAGE_RENDERED','GENERATION_ENDED','MESSAGE_SWIPED'])if(E[name])bus.on(E[name],()=>setTimeout(cleanRVDisplay,120))
 panel.addEventListener('load',cleanRVDisplay)
+css.textContent+='.rv-group,.rv-book{padding:10px;display:grid;gap:10px}.rv-fold{background:#15151e;border:1px solid #afa2df38;border-radius:12px;overflow:hidden}.rv-fold>summary{padding:14px;color:#d1bcff;font-weight:600;cursor:pointer}.rv-fold[open]>summary{border-bottom:1px solid #ffffff18}.rv-book button{padding:12px;border:1px solid #d9ac6666;color:#f3c880;background:#291f18;border-radius:10px}.rv-field>*{min-width:0;overflow-wrap:anywhere}@media(max-width:650px){.rv-cols{display:grid!important;grid-template-columns:minmax(0,1fr)}.rv-actions{flex-wrap:wrap}}'
+let linkedButton,oldDisplay
+const apiHub=window.ReverieHost
+apiHub.unlinkMeg=()=>{
+ if(linkedButton)linkedButton.style.display=oldDisplay
+ linkedButton=null;try{localStorage.removeItem('rvMegLink')}catch{}
+}
+function linkButton(b){
+ if(!b||b===dot||b===panel||b.closest('#chat,#send_form')||b===linkedButton)return
+ oldDisplay=b.style.display;linkedButton=b;b.style.display='none'
+ if(b.id)try{localStorage.setItem('rvMegLink',b.id)}catch{}
+}
+function relink(){try{const id=localStorage.getItem('rvMegLink');if(id)linkButton(document.getElementById(id))}catch{}}
+relink();bus.on(E.APP_READY||'app_ready',relink)
+apiHub.openMeg=()=>{
+ relink()
+ if(!linkedButton?.isConnected)return alert('Use Link bubble first. Select the Megumin launcher once.')
+ closePanel();linkedButton.click()
+}
+apiHub.bindMeg=()=>{
+ apiHub.unlinkMeg();closePanel()
+ alert('Click the Megumin launcher once to link it. Click elsewhere to cancel. Unlink restores its original button.')
+ function select(e){
+ const b=e.target.closest('button,[role=button],[title],[id*="launcher"],[id*="fab"]')
+ if(!b||b===dot||b.closest('#chat,#send_form'))return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(confirm('Link this Megumin button? '+(b.title||b.id||b.textContent.slice(0,45))))linkButton(b)
+ dot.onclick()
+ }
+ setTimeout(()=>{document.addEventListener('click',select,{once:true,capture:true});setTimeout(()=>document.removeEventListener('click',select,true),30000)},200)
+}
+panel.addEventListener('load',()=>{if(panel.style.display==='block')ui()?.openModel()})
