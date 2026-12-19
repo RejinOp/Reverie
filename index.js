@@ -261,11 +261,38 @@ $("body").off("click", "#ps_btn_dev_mode").on("click", "#ps_btn_dev_mode", funct
 // DRAGGABLE FIXED BUTTON WITH SNAP-TO-VIEWPORT & PERSISTENCE
 // -------------------------------------------------------------
 
+// Reverie beta hotfix 01: a script element is not evidence of a running
+// extension. Disabled/stale scripts and redirected/cache-busted URLs can
+// cause the old guard to mistake this installation for a standalone copy.
+const reverieBootKey = Symbol.for("reverie-suite.bootstrap");
+const reverieBootPath = new URL(import.meta.url).pathname;
+function reverieLiveConflict(win, doc) {
+    if (win.ReverieHost) return "Reverie";
+    if (doc.getElementById("prompt-slot-fixed-btn") || doc.getElementById("prompt-slot-modal-overlay")) return "Megumin";
+    return null;
+}
 jQuery(async () => {
+    // Do not initialize the integrated engine twice in the same document.
+    if (window[reverieBootKey]) {
+        if (window[reverieBootKey].path !== reverieBootPath) {
+            toastr.error("Another Reverie Suite installation is active. Disable the duplicate and reload.", "Reverie Suite");
+        }
+        return;
+    }
+    const conflict = reverieLiveConflict(window, document);
+    if (conflict) {
+        toastr.error(conflict + " is still running on this page. Disable the standalone copy and hard reload.", "Reverie Suite");
+        return;
+    }
+    const boot = { path: reverieBootPath, loading: true };
+    window[reverieBootKey] = boot;
     try {
-        if (window.ReverieHost || document.getElementById('prompt-slot-fixed-btn') ||
-            [...document.scripts].some(s => s.src && /\/(Megumin-Suite|Reverie)\/index\.js$/i.test(new URL(s.src).pathname) && new URL(s.src).href !== import.meta.url)) {
-            toastr.error("Disable standalone Megumin and Reverie, then reload before using Reverie Suite.", "Reverie Suite");
+        // Check again after the asynchronous fetch, before attaching native UI.
+        const h = await $.get(`${extensionFolderPath}/example.html`);
+        const lateConflict = reverieLiveConflict(window, document);
+        if (lateConflict) {
+            delete window[reverieBootKey];
+            toastr.error(lateConflict + " started while Reverie Suite was loading. Disable the standalone copy and hard reload.", "Reverie Suite");
             return;
         }
         setEngineClonesReader(() => (extension_settings[extensionName] || {}).customModes || []);
@@ -277,7 +304,6 @@ jQuery(async () => {
         dropLookResidue();
         initSidePanel({ profileGetter: () => localProfile });
         initChomusukeIndicator();
-        const h = await $.get(`${extensionFolderPath}/example.html`);
         $("body").append(h);
         initDraggableButton();
         syncPowerUI();
@@ -985,5 +1011,12 @@ jQuery(async () => {
             }
         };
         await import("./reverie-engine.js");
-    } catch (e) { console.error(`[${extensionName}] Failed to load:`, e); }
+        boot.loading = false;
+        console.info("[Reverie Suite] Startup complete (beta hotfix 01).");
+    } catch (e) {
+        boot.loading = false;
+        boot.failed = true;
+        console.error(`[${extensionName}] Failed to load:`, e);
+        toastr.error("Reverie Suite could not finish startup. See the browser console for details, then reload.", "Reverie Suite");
+    }
 });
