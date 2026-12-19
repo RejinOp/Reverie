@@ -1,4 +1,4 @@
-// Reverie 1.1.0. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 1.1.1. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -31,7 +31,7 @@ function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='str
 function closePanel(){panel.style.display='none';dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');panel.style.display='block';ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=1.1.0',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=1.1.1',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{clear10();dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -104,11 +104,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+liveBlocks().filter(p=>p.mode==='Integrated').length+' records':'Records paused · check the registry or native format'
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 1.1.0 · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 1.1.1 · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 1.1.0 · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 1.1.1 · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check both versions');console.warn('Reverie could not complete this turn',e)}
 }
 function attach(){
