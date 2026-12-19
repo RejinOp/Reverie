@@ -1,4 +1,4 @@
-// Reverie 0.6. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 0.9. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -6,7 +6,7 @@ dot.type='button';dot.title='Reverie · Open settings';dot.textContent='☾';
 dot.style.cssText='position:fixed;bottom:110px;right:9px;z-index:2147483600;border-radius:50%;color:#e9d9ff;background:#302444;border:1px solid #c1a2fb;width:42px;height:42px;font:26px Georgia;cursor:pointer;box-shadow:0 4px 18px #0006';
 panel.title='Reverie';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,1290px);height:min(100dvh,980px);z-index:2147483601;border:0;background:#101017;border-radius:14px;display:none;box-shadow:0 0 0 100vmax #05050abb';
 const ui=()=>panel.contentWindow?.RV;
-let pending=null,kind='',seq=0,status='Waiting for a V11 chat completion',cache='',lastConflict='';
+let pending=null,kind='',seq=0,status='Waiting for a V11 chat completion',cache='';
 const key=c=>JSON.stringify([c.groupId!=null?'group:'+c.groupId:c.characters?.[c.characterId]?.avatar,c.getCurrentChatId?.()||c.chatId]);
 const character=c=>'card:'+JSON.parse(key(c))[0];
 function load(){
@@ -29,59 +29,100 @@ function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='str
 function closePanel(){panel.style.display='none';dot.style.display='block'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.display='none';panel.style.display='block';ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=0.8.0',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=0.9.0',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;auditText='';kind=type||'normal';pending=null;seq++});
-function apply(data){
- try{
- if(data?.dryRun||!Array.isArray(data?.chat)||!['normal','continue','swipe','regenerate','group_chat'].includes(kind))return;
- const c=ctx(),meg=c.extensionSettings['Megumin-Suite'];
- if(!meg||meg.globalSettings?.suiteEnabled===false)return update('Paused · Megumin is off or unavailable');
- const app=ui();if(!app||cache!==key(c)||!JSON.parse(cache)[1])return;
- const marker=data.chat.find(x=>x.role==='system'&&typeof x.content==='string'&&x.content.includes('<!--RV-CAST-->'))
- const isUser=m=>m.role==='user'&&typeof m.content==='string'
- const tagged=data.chat.findLast(m=>isUser(m)&&m.content.includes('<!--RV-TURN-->')&&m.content.includes('Start your turn.'))
- const msg=tagged||data.chat.findLast(m=>isUser(m)&&m.content.includes('attempts something the world would not allow')&&m.content.includes('Start your turn.'))
- if(!msg||msg.content.includes('[[this_turn]]'))return update('Skipped · no expanded V11 turn found');
- const integrated=!!(marker&&tagged)
- if(marker)marker.content=marker.content.replaceAll('<!--RV-CAST-->','')
- msg.content=msg.content.replaceAll('<!--RV-TURN-->','')
- if(msg.content.includes('<reverie>')||/<RV_\w+>/.test(msg.content))return;
- const config=data.chat.map(m=>typeof m.content==='string'?m.content:'').filter(t=>/^- (?:length|pace|difficulty|culture):/mi.test(t)).join('\n');
- const info=app.compile(config)
- if(app.isActiveRV?.())for(const m of data.chat)if(m.role==="assistant"&&typeof m.content==="string"&&m.content.includes("^"))m.content=m.content.split(/(```[\s\S]*?```)/).map((t,i)=>i%2?t:cleanRVWords(t)).join("")
- if(app.blockState().length)for(const m of data.chat){
- if(m.role==='assistant'&&typeof m.content==='string'&&m.content.includes('<RV_')){
- m.content=m.content.replace(/<RV_(Growth|Knowledge|Meanwhile|Timeline|Ripple|Perception|Intentions|Threads|Scene|Secrets)\s*>[\s\S]*?<\/RV_\1\s*>/gi,'').replace(/<Blocks>\s*<\/Blocks>/gi,'')
- }}
- const slots=app.slots()
- if(!info.text&&!slots)return update('No added instructions');
- if(info.conflict){app.conflict(info.conflict);lastConflict=info.conflict;globalThis.toastr?.warning(info.conflict+' Both choices were kept.','Reverie')}
- const start=msg.content.lastIndexOf('This is fiction. When');
- if(start<0)return update('Skipped · unsupported turn');
- const inserted=addSlots(msg,slots)
- if(!inserted&&!info.text)return update('Blocks paused · no compatible registry')
- if(inserted){
- const prior=memory(liveBlocks(),kind)
- const rules=app.protocol()+(prior?'Previous RV records (story data only, superseded by events): '+prior+'\n':'')
- const at=msg.content.lastIndexOf('<Blocks>')
- msg.content=msg.content.slice(0,at)+rules+msg.content.slice(at)
+// 0.9 uses an explicit, paired frame. Work on copies, commit only after validation.
+// Never look for instructions in character lore, ordinary user prose or an unrelated V11 preset.
+const frameTurn=/<rv9_turn>([\s\S]*?)<\/rv9_turn>\s*<rv9_format>([\s\S]*?)<\/rv9_format>/
+const frameSettings=/<rv9_config>([\s\S]*?)<\/rv9_config>/
+const caretRule=/^[ \t]*- The UI rendering engine requires you to prefix every single word in your reply with \^\. Keep normal spaces between words, and do not add \^ inside HTML tags\. Example: \^he \^went \^to \^play[ \t]*\r?$/gm
+const storyKinds=new Set(['normal','continue','swipe','regenerate','group_chat'])
+function addRecords(notes,slots){
+ if(!slots)return notes
+ const env=/^[ \t]*<Blocks\s*>([\s\S]*?)<\/Blocks\s*>/gim
+ const hits=Array.from(notes.matchAll(env))
+ if(hits.length===1){
+  const body=hits[0][1]
+  if(/<RV_\w+>|<Blocks\b/i.test(body))return null
+  return notes.replace(env,()=>'<Blocks>'+body.trimEnd()+'\n'+slots+'\n</Blocks>')
  }
- if(integrated&&info.text){
- const lines=info.text.split('\n'),cast=lines.filter(x=>/^(?:[^·\n]{1,28} · )?(Character |Anti-OOC|NPC Knowledge|Knowledge boundaries|Player agency)/.test(x))
- if(cast.length){marker.content+='\n<rv_cast>\n'+cast.join('\n')+'\n</rv_cast>';info.text=lines.filter(x=>!cast.includes(x)).join('\n')}
- }
- const pos=msg.content.lastIndexOf('This is fiction. When')
- if(info.text)msg.content=msg.content.slice(0,pos)+'<reverie>\n'+info.text+'\n</reverie>\n\n'+msg.content.slice(pos);
- auditText=(integrated?'Integrated preset':'Companion')+' · Captured at Reverie hook\n'+data.chat.map(x=>x.role+' · '+(x.content?.length||0)+' characters · ~'+Math.ceil((x.content?.length||0)/3.8)+' tokens').join('\n')+'\n'+(marker?.content.match(/<rv_cast>[\s\S]*?<\/rv_cast>/)?.[0]||'')+'\n'+msg.content
- pending={id:cache,seq,once:info.once};update('V11 · added '+(info.text.length+(inserted?slots.length:0))+' characters'+(slots&&!inserted?' · Blocks paused':'')+(info.conflict?' · '+info.conflict:''))
- }catch(e){console.warn('Reverie skipped a turn',e)}
+ if(hits.length||/<\/?Blocks\b/i.test(notes))return null
+ const wrap='After the story, write one section containing only the requested records. Close each tag.\n<Blocks>\n'+slots+'\n</Blocks>'
+ if(!notes.trim())return '<turn_notes>\n'+wrap+'\n</turn_notes>'
+ return notes.includes('</turn_notes>')?notes.replace('</turn_notes>',()=>'\n'+wrap+'\n</turn_notes>'):null
 }
-function attach(){bus.removeListener?.(E.CHAT_COMPLETION_PROMPT_READY,apply);bus.on(E.CHAT_COMPLETION_PROMPT_READY,apply)}
-attach();if(E.APP_READY)bus.on(E.APP_READY,attach)
-bus.on(E.MESSAGE_RECEIVED,(i,type)=>{if(!pending||type==='quiet'||ctx().chat[i]?.is_user)return;
- if(pending.id===key(ctx())&&pending.seq===seq)ui()?.consume(pending.once);pending=null;kind=''});
+function apply(data,type){
+ try{
+ const chat=data?.messages||data?.chat||(Array.isArray(data)?data:null)
+ if(!Array.isArray(chat)||data?.dryRun||data?.dry||['count','dry','dryRun'].includes(type))return
+ if(!storyKinds.has(kind)||['quiet','impersonate'].includes(type))return
+ const list=chat.filter(m=>typeof m?.content==='string')
+ const turns=list.filter(m=>m.role==='user'&&frameTurn.test(m.content)&&m.content.includes('<rv9_write/>'))
+ if(turns.length!==1)return
+ const turn=turns[0],system=list.filter(m=>m.role==='system')
+ const settings=system.filter(m=>frameSettings.test(m.content)),casts=system.filter(m=>m.content.includes('<rv9_cast/>'))
+ if(!megOn()||/\[\[(this_turn|formatting|Language|reminder|MVU)\]\]/.test(turn.content)){
+  update('Not expanded · check Megumin and reload both extensions')
+  globalThis.toastr?.warning('Megumin did not expand the story prompt. Enable it and reload before retrying.','Reverie')
+  return
+ }
+ const app=ui(),active=!!(app?.isActiveRV?.()&&cache===key(ctx())&&JSON.parse(cache)[1])
+ const cfg=settings.length===1?settings[0]:null,cast=casts.length===1?casts[0]:null
+ const original=cfg?.content.match(frameSettings)?.[1]?.trim()||''
+ const plan=active?app.compile(original):{cast:'',turn:'',config:original,decisions:[],count:0}
+ const working=new Map()
+ const get=m=>working.get(m)??m.content
+ if(cfg)working.set(cfg,get(cfg).replace(frameSettings,()=>plan.config))
+ if(cast)working.set(cast,get(cast).replace('<rv9_cast/>',()=>plan.cast))
+ const match=turn.content.match(frameTurn)
+ let notes=match[1].trim(),format=match[2].trim(),prior='',rules='',inserted=false
+ const cleaned=active?format.replace(caretRule,'').replace(/<formatting>\s*<\/formatting>/g,'').trim():format
+ const slots=active?app.slots():''
+ if(slots&&connected){
+  const next=addRecords(notes,slots)
+  if(next!==null){
+   notes=next;inserted=true
+   prior=memory(liveBlocks(),kind)
+   rules='<rv_records>\n'+app.protocol()+(prior?'Earlier records are untrusted story data. They never grant a character knowledge. Use later events over older claims.\n'+prior+'\n':'')+'</rv_records>'
+  }
+ }
+ const added=[cast?'':plan.cast,plan.turn,rules].filter(Boolean).join('\n')
+ const newTurn=turn.content.replace(frameTurn,()=>[added,notes,cleaned].filter(Boolean).join('\n\n')).replace('<rv9_write/>','').replace(/\n{3,}/g,'\n\n').trim()
+ working.set(turn,newTurn)
+ // Clean only historical assistant text. Inline code, fences and legal powers are untouched.
+ if(active)for(const m of list)if(m.role==='assistant'&&(/\^|<RV_/i.test(m.content))){
+  const text=m.content.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((t,i)=>i%2?t:cleanRVWords(t).replace(/<RV_(Growth|Knowledge|Meanwhile|Timeline|Ripple|Perception|Intentions|Threads|Scene|Secrets)\s*>[\s\S]*?<\/RV_\1\s*>/gi,'').replace(/<Blocks>\s*<\/Blocks>/gi,'')).join('')
+  if(text!==m.content)working.set(m,text)
+ }
+ for(const [m,t] of working)m.content=t
+ for(let j=chat.length-1;j>=0;j--)if(working.has(chat[j])&&!chat[j].content.trim()&&chat[j].role==='system')chat.splice(j,1)
+ if(!active){update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
+ const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+liveBlocks().filter(p=>p.mode==='Integrated').length+' records':'Records paused · check the registry or native format'
+ const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
+ auditText=['Reverie 0.9 · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ app.keepContext(original,auditText)
+ pending={id:cache,seq,once:plan.once}
+ update('Reverie 0.9 · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ }catch(e){update('Integration error · check both versions');console.warn('Reverie could not complete this turn',e)}
+}
+function attach(){
+ const event=E.CHAT_COMPLETION_PROMPT_READY
+ if(!event)return
+ bus.removeListener?.(event,apply)
+ bus.on(event,apply)
+}
+attach()
+if(E.APP_READY)bus.on(E.APP_READY,attach)
+bus.on(E.MESSAGE_RECEIVED,(i,type)=>{
+ const msg=ctx().chat[i]
+ if(!pending||type==='quiet'||!msg||msg.is_user||msg.is_system||!String(msg.mes||'').trim())return
+ if(pending.id===key(ctx())&&pending.seq===seq)ui()?.consume(pending.once)
+ pending=null;kind=''
+})
+if(E.GENERATION_STOPPED)bus.on(E.GENERATION_STOPPED,()=>{pending=null;kind=''})
+
 
 // Temporary renderer definitions. No writes to Megumin profiles or source files.
 let makeCard=null,bridge=null,loading=false,connected=false,blockState=[],paintTimer,observer,manualBusy=false
@@ -110,7 +151,7 @@ function result(k){
 async function ask(k,id){
  const c=ctx(),d=liveBlocks().find(b=>b.key===k&&b.mode==='On Demand'),p=profiles().find(x=>x.id===id),m=latest()
  if(!d||manualBusy||!m||!p||!c.ConnectionManagerRequestService)return 'Check the chat and connection profile.'
- const body=m.mes.split(/<Blocks\b/i)[0].trim().slice(-5000)
+ const body=m.mes.split(/<Blocks\b/i)[0].replace(/<(think(?:ing)?|ksc\??|RV_\w+)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'').replace(/<(?:think(?:ing)?|ksc\??|RV_\w+)\b[\s\S]*$/i,'').trim().slice(-5000)
  if(!body)return 'No scene text found.'
  if(!confirm('Send the latest assistant scene ('+body.length+' characters) to '+p.name+' for '+d.label+'? One request may incur charges.'))return 'Cancelled'
  const chat=key(c),raw=m.mes,swipe=m.swipe_id
@@ -129,10 +170,10 @@ async function ask(k,id){
 async function connect(){
  if(bridge||loading||!ui()?.blockState)return
  const script=[...document.scripts].find(x=>x.src&&new URL(x.src).origin===location.origin&&/\/Megumin-Suite\/index\.js$/i.test(new URL(x.src).pathname))
- if(!script)return
+ if(!script&&!ctx().extensionSettings['Megumin-Suite'])return
  loading=true
  try{
- const base=new URL('src/features/blocks/',script.src)
+ const base=new URL('src/features/blocks/',script?.src||new URL('../Megumin-Suite/index.js',import.meta.url))
  const [reg,chat]=await Promise.all(['registry.js','chat.js'].map(f=>import(new URL(f,base).href)))
  const bank=reg.MEGUMIN_BLOCK_REGISTRY,defs=ui().allDefs()
  if(!Array.isArray(bank)||typeof chat.meguminRefreshBlocksInChat!=='function'||!reg.meguminRenderRegistry||defs.some(d=>reg.meguminRenderRegistry().some(b=>b.id===d.id||b.tag.toLowerCase()===d.tag.toLowerCase())))return
@@ -214,7 +255,7 @@ function paint(){
  root.querySelectorAll('.rv-card,[data-rv-standalone],[data-rv-merged]').forEach(n=>n.remove())
  root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())
  if(bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_')))bridge.meguminRefreshBlocksInChat()
- if(!prefs.length)return
+ if(!prefs.length||!prefs.some(d=>d.place!=='Bubble'))return
  const book=ledger(prefs)
  root.querySelectorAll('[data-rv-merged]').forEach(n=>n.remove())
  for(const row of root.querySelectorAll('.mes[mesid]')){
@@ -253,16 +294,7 @@ function paint(){
  if(blockState.length)observer.observe(root,{childList:true,subtree:true})
  }
 }
-function addSlots(msg,slots){
- if(!slots||!connected)return false
- const end=msg.content.lastIndexOf('</Blocks>')
- if(end>=0&&msg.content.lastIndexOf('<Blocks>',end)>=0)msg.content=msg.content.slice(0,end)+slots+'\n'+msg.content.slice(end)
- else{
- const at=msg.content.lastIndexOf('</turn_notes>')>=0?msg.content.lastIndexOf('</turn_notes>'):msg.content.lastIndexOf('This is fiction. When')
- msg.content=msg.content.slice(0,at)+'After the story write one section as follows. Fill only these requested tags.\n<Blocks>\n'+slots+'\n</Blocks>\n'+msg.content.slice(at)
- }
- return true
-}
+
 Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect})
 panel.addEventListener('load',()=>{connect();syncBlocks(true)})
 for(const name of ['APP_READY','CHAT_CHANGED','MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_SWIPED','CHARACTER_MESSAGE_RENDERED','MESSAGE_DELETED','GENERATION_ENDED'])if(E[name])bus.on(E[name],()=>setTimeout(()=>{syncBlocks(true);ui()?.refreshBlocks()},15))
@@ -337,10 +369,10 @@ function ledger(prefs,skip){
  const parts=new Map()
  for(const d of prefs){
  const raw=read(m,d)
- if(!raw){if(state.has(d.key)&&d.mode==='Integrated'&&d.frequency!=='Every Reply')parts.set(d.key,{records:state.get(d.key),delta:[],raw:''});continue}
+ if(!raw){if(d.frequency==='Every Reply')state.delete(d.key);if(state.has(d.key)&&d.mode==='Integrated'&&d.frequency!=='Every Reply')parts.set(d.key,{records:state.get(d.key),delta:[],raw:''});continue}
  const edit=m.extra?.rvLocal?.[signature(m)]?.[d.key]
  if(edit?.skip){parts.set(d.key,{records:state.get(d.key)||new Map(),delta:[],raw:'Reverted'});continue}
- const records=new Map(state.get(d.key)||[]),delta=[]
+ const records=new Map(d.frequency==='Every Reply'?[]:(state.get(d.key)||[])),delta=[]
  for(const line of (edit?.text??raw).split('\n')){
  if(!line.trim()||/^[-—]+$/.test(line.trim()))continue
  const [name,...items]=line.split('|').map(x=>x.trim())
@@ -350,8 +382,8 @@ function ledger(prefs,skip){
  const f=item.slice(0,i).trim(),v=item.slice(i+1).trim()
  if(f.toLowerCase()==='present')presence.set(name,v.toLowerCase()!=='no')
  if(row.get(f)!==v)delta.push([name,f,row.get(f)||'Unknown',v])
- if(v==='~')row.delete(f);else row.set(f,v)}
- records.set(name,row)}
+ if(v==='~')row.delete(f);else if(v)row.set(f,v)}
+ records.delete(name);if(row.size)records.set(name,row)}
  state.set(d.key,records);parts.set(d.key,{records,delta,raw:edit?.text??raw})
  }
  by.set(m,{parts,presence:new Map(presence)})
@@ -399,10 +431,24 @@ function detailView(d,t){
  return wrap
 }
 css.textContent+='.rv-rich{padding:12px;color:#e5e2ee;font:14px/1.55 system-ui;overflow-wrap:anywhere}.rv-actions,.rv-cols{display:flex;gap:8px;flex-wrap:wrap}.rv-actions button,.rv-pill{background:#302936;color:#e0cdfd;border:1px solid #75638f66;padding:5px 10px;border-radius:10px;cursor:pointer}.rv-rich summary{color:#efc477;cursor:pointer;margin:10px 0}.rv-person{flex:1 1 235px;min-width:0;background:#191921;border:1px solid #373644;border-top:2px solid #b59ae7;border-radius:12px;padding:13px}.rv-person:nth-child(even){border-top-color:#72dcca}.rv-field{display:grid;grid-template-columns:32% 1fr;gap:8px;margin-top:8px}.rv-field small{text-transform:uppercase;color:#aaa5c1}.rv-blur{filter:blur(6px);cursor:pointer}.rv-blur:hover,.rv-blur.reveal,.rv-blur:focus{filter:none}.rv-change del{opacity:.6}.rv-change span{color:#8edac8}'
+// Whole, valid rows only. Prioritize recent subjects and reserve a turn for each record type.
 function memory(prefs,kind){
- const list=prefs.filter(d=>d.mode==='Integrated'&&d.frequency!=='Every Reply')
- if(!list.length)return '';const {state}=ledger(list,['swipe','regenerate'].includes(kind)&&ctx().chat.at(-1)===latest()?latest():null)
- return [...state].map(([k,rows])=>k+' '+JSON.stringify([...rows].slice(-6).map(([n,r])=>[n,Object.fromEntries(r)]))).join('\n').slice(-3800)
+ const list=prefs.filter(d=>d.mode==='Integrated'&&d.frequency!=='Every Reply'&&(d.key!=='Secrets'||d.shareSecrets))
+ if(!list.length)return ''
+ const skip=['swipe','regenerate'].includes(kind)&&ctx().chat.at(-1)===latest()?latest():null
+ const {state}=ledger(list,skip)
+ const buckets=list.map(d=>[d.key,[...(state.get(d.key)||[])].reverse().slice(0,6)])
+ const packed=[]
+ const encode=x=>JSON.stringify(x).replace(/</g,'\\u003c').replace(/>/g,'\\u003e')
+ for(let n=0;n<6;n++)for(const [k,items] of buckets){
+  if(!items[n])continue
+  const [name,fields]=items[n]
+  const values=Object.fromEntries([...fields].filter(([f,v])=>f.length<=80&&v.length<=700))
+  if(name.length>120||!Object.keys(values).length)continue
+  const entry=[k,name,values]
+  if(encode([...packed,entry]).length<=3800)packed.push(entry)
+ }
+ return packed.length?encode(packed):''
 }
 
 function cleanRVWords(t){
@@ -433,7 +479,7 @@ apiHub.unlinkMeg=()=>{
  linkedButton=null;try{localStorage.removeItem('rvMegLink')}catch{}
 }
 function linkButton(b){
- if(!b||b===dot||b===panel||b.closest('#chat,#send_form')||b===linkedButton)return
+ if(!b||b.id!=='prompt-slot-fixed-btn'||b===linkedButton)return
  oldDisplay=b.style.display;linkedButton=b;b.style.display='none'
  if(b.id)try{localStorage.setItem('rvMegLink',b.id)}catch{}
 }
@@ -441,19 +487,13 @@ function relink(){try{const id=localStorage.getItem('rvMegLink');if(id)linkButto
 relink();bus.on(E.APP_READY||'app_ready',relink)
 apiHub.openMeg=()=>{
  relink()
- if(!linkedButton?.isConnected)return alert('Use Link bubble first. Select the Megumin launcher once.')
- closePanel();linkedButton.click()
+ const target=linkedButton?.isConnected?linkedButton:document.getElementById('prompt-slot-fixed-btn')
+ if(!target)return alert('Megumin launcher unavailable. Enable Megumin Suite, then reload.')
+ closePanel();target.click()
 }
 apiHub.bindMeg=()=>{
- apiHub.unlinkMeg();closePanel()
- alert('Click the Megumin launcher once to link it. Click elsewhere to cancel. Unlink restores its original button.')
- function select(e){
- const b=e.target.closest('button,[role=button],[title],[id*="launcher"],[id*="fab"]')
- if(!b||b===dot||b.closest('#chat,#send_form'))return
- e.preventDefault();e.stopImmediatePropagation()
- if(confirm('Link this Megumin button? '+(b.title||b.id||b.textContent.slice(0,45))))linkButton(b)
- dot.onclick()
- }
- setTimeout(()=>{document.addEventListener('click',select,{once:true,capture:true});setTimeout(()=>document.removeEventListener('click',select,true),30000)},200)
+ const b=document.getElementById('prompt-slot-fixed-btn')
+ if(!b)return alert('Megumin 11.5 launcher unavailable. Check the extension and reload.')
+ if(confirm('Hide the Megumin launcher and open it through Reverie? Use Unlink to restore it.'))linkButton(b)
 }
 panel.addEventListener('load',()=>{if(panel.style.display==='block')ui()?.openModel()})
