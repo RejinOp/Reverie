@@ -8,15 +8,15 @@
 .group{background:#161620;border:1px solid var(--b);border-radius:16px;overflow:hidden;margin-bottom:13px}.groupHead{width:100%;text-align:left;border:0;border-radius:0;background:linear-gradient(110deg,color-mix(in srgb,var(--ink) 9%,#161620),#161620);padding:16px;font-size:16px;font-weight:650;gap:12px}.groupHead small{display:block;font-size:12px;font-weight:400;margin-top:3px}.badge{display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,var(--ink) 13%,transparent);border-radius:12px;width:42px;height:42px}.group article{background:none;border:none;border-top:1px solid var(--b);margin:0;border-radius:0;padding:12px 17px}.group .star{padding:3px}.group article p{margin:1px 0 10px}.group article .wrap button{padding:7px 11px}.groupHead:hover{filter:brightness(1.17)}.star.accent{color:#f6ce84}.preview .label{color:#88dec9}.preview .box:first-child{background:linear-gradient(160deg,#1c3336,#181822 75%)}.groupHead[aria-expanded=true]{box-shadow:inset 3px 0 var(--ink)}.primary{display:inline-flex;align-items:center;gap:5px}.preview{max-height:calc(100dvh - 100px);overflow:auto}.box h3.flex{gap:8px}.brand{color:#faf4ff}#linkStatus{overflow-wrap:anywhere}.box .tiny{padding:6px 9px}
 @media(max-width:1100px){.preview{max-height:none}}@media(max-width:550px){.groupHead{padding:13px;gap:8px;font-size:15px}.group article{padding:12px}.groupHead small{font-size:11px}.badge{width:34px;height:36px}.hero p{max-width:80%}.box button{padding:7px 9px}.bar h2{font-size:17px}#search{width:130px}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}.tile{display:flex;flex-direction:column;margin:0;border-top:2px solid var(--ink);background:linear-gradient(140deg,color-mix(in srgb,var(--ink) 8%,#171721),#171721 70%)}.tile h2{margin-top:14px;font-size:19px}.tile details{margin-top:auto}.tile summary{color:var(--ink);cursor:pointer}.tile .actions{margin-top:14px}.tile button{padding:7px 10px}.money{font-size:12px;color:#8adfc9;font-variant-numeric:tabular-nums}.groupHead>small{text-align:right;white-space:nowrap;font-size:11px}.tile p{white-space:pre-wrap}.groupHead>span{min-width:0}.tile .badge{background:color-mix(in srgb,var(--ink) 12%,transparent)}@media(max-width:430px){.groupHead span small{display:none}.tile button{padding:7px 8px}}
-.rvItem label{flex:1;min-width:145px;font-size:12px;color:#b1aec7}.rvItem select{display:block;width:100%;margin:6px 0 12px}.rvItem small{display:block;margin-bottom:8px}.rvTabs{display:flex;gap:5px;overflow:auto;padding:10px 0}.rvTabs button{white-space:nowrap}.rvDemo{border-left:3px solid #8dd8ce}.rvItem h3{color:#c7baff}summary{cursor:pointer}button:disabled{opacity:.5}</style>
-<div id=shell><aside id=side></aside><div id=cover onclick="side.classList.remove('open')"></div><main><header><button id=menu onclick="side.classList.toggle('open')" aria-label="Menu">☰</button><b class=mobile>Reverie</b><button id=power onclick="s.on=!s.on;draw()"></button><select id=scope aria-label="Apply settings to" onchange="s.scope=this.value;draw()"></select><input id=search placeholder="Search settings…" oninput="render()"><div class=tab id=mode></div><small id=saved></small><button class=primary onclick="persist();toastMsg(saved.textContent)">Save</button><button aria-label="Close Reverie" onclick="collapse(true)">✕</button></header><div id=area></div></main></div>
+.rvItem label{flex:1;min-width:145px;font-size:12px;color:#b1aec7}.rvItem select{display:block;width:100%;margin:6px 0 12px}.rvItem small{display:block;margin-bottom:8px}.rvTabs{display:flex;gap:5px;overflow:auto;padding:10px 0}.rvTabs button{white-space:nowrap}.rvDemo{border-left:3px solid #8dd8ce}.rvItem h3{color:#c7baff}summary{cursor:pointer}button:disabled{opacity:.5}header{height:auto!important;gap:6px}header button{padding:7px!important;font-size:12px!important}.fold{padding:12px!important}.fold>summary{font-weight:600;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.fold>summary small{margin-left:auto;color:#aaa5bc;max-width:60%}.fold>summary:after{content:'⌄'}.fold[open]>summary:after{content:'⌃'}.chosen{border-left:3px solid #77d9c1!important}.motif{margin:12px 0}.motif input{margin:10px 0}.rvItem select,dialog select,select{max-width:100%}.wrap [hidden]{display:none!important}pre{white-space:pre-wrap;overflow-wrap:anywhere}dialog{max-height:85dvh;overflow:auto}main{min-width:0}.blurSecret{filter:blur(6px)}.blurSecret:hover,.blurSecret.visible{filter:none}</style>
+<div id=shell><aside id=side></aside><div id=cover onclick="side.classList.remove('open')"></div><main><header><button id=menu onclick="side.classList.toggle('open')" aria-label="Menu">☰</button><b class=mobile>Reverie</b><button id=power onclick="s.on=!s.on;draw()"></button><select id=scope aria-label="Apply settings to" onchange="s.scope=this.value;draw()"></select><button onclick="example()">Sample</button><button onclick="activePopup()">Active</button><button onclick="warn(warnings(),()=>{})" id=rvWarn>⚠</button><input id=search placeholder="Search settings…" oninput="render()"><div class=tab id=mode></div><small id=saved></small><button class=primary onclick="persist();toastMsg(saved.textContent)">Save</button><button aria-label="Close Reverie" onclick="collapse(true)">✕</button></header><div id=area></div></main></div>
 <div id=closed hidden><div class=label>Local chat demo</div><h1>Platform seven</h1><div class=sample id=story></div><button onclick="collapse(false)">Open Reverie</button></div><button hidden id=bubble onclick="collapse(false)" title="Open Reverie"></button><dialog id=pop></dialog><div id=toast hidden></div>
 <script>
 let host=null;try{host=parent!==window?parent.ReverieHost:null}catch{}
 const $=id=>document.getElementById(id),side=$('side'),area=$('area'),search=$('search'),pop=$('pop'),saved=$('saved'),esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const symbols=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M4 21v-2a7 6 0 0116 0v2 M16 7a4 4 0 11-8 0 4 4 0 018 0','M4 4h16a1 1 0 011 1v12H9l-6 4V5z M7 9h10M7 13h6','M3 21l3-7L18 2l4 4L10 18zM15 5l4 4','M12 21L3 12C-3 3 8 0 12 7C16 0 27 3 21 12Z','M21 12a9 9 0 11-18 0 9 9 0 0118 0M3 12h18M12 3q-8 9 0 18 8-9 0-18','M3 12a9 9 0 109-9Q6 3 3 9M3 3v6h6M12 7v6l4 2','M3 19V9h4v10zM10 19V3h4v16zM17 19v-7h4v7z','M10 3Q10 11 2 12Q10 13 10 21Q11 13 19 12Q11 11 10 3M19 2v6M16 5h6','M12 2l3 7 7 .5-5 5L18 22l-6-4-6 4 1-7.5-5-5L9 9Z','M3 6h5m4 0h9M3 17h10m4 0h4M8 4h4v4H8zM13 15h4v4h-4z','M3 5h7l2 3h9v12H3Z','M18 18A10 10 0 017 2a10 10 0 1011 16M16 2q0 6-5 6 5 0 5 6 0-6 6-6-6 0-6-6']
 const icon=(i,n=19)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[i]}"/></svg>`
-const pages=['Overview','Characters','Dialogue','Writing','Dynamics','World','Continuity','Token Budget','Extras','Favorites','Settings','Profiles','Blocks'],scopes=['Global','Character','Chat','Scene','Next Reply'],themes={Amethyst:'#c5a5ff',Midnight:'#96b4ff',Velvet:'#ff9ead',Moonlight:'#d4ddf2',Rosé:'#ffb6dc',Obsidian:'#babac1',Forest:'#82dfbb',Twilight:'#b0a7ff'}
+const pages=['Overview','Characters','Dialogue','Writing','Dynamics','World','Continuity','Token Budget','Writing Tools','Favorites','Settings','Profiles','Blocks'],scopes=['Global','Character','Chat','Scene','Next Reply'],themes={Amethyst:'#c5a5ff',Midnight:'#96b4ff',Velvet:'#ff9ead',Moonlight:'#d4ddf2',Rosé:'#ffb6dc',Obsidian:'#babac1',Forest:'#82dfbb',Twilight:'#b0a7ff'}
 const rows=`0|Roleplay experience|Mix perspectives to shape how a scene unfolds.|Adaptive,Living World,Character Driven,Conversation,Slice of Life,Interactive Fiction,Immersive RPG,Novel,Simulation,Open Sandbox
 1|Character fidelity|Preserve each voice, flaws and values within the logic of the setting.|Natural,Faithful,Strict
 1|Story freedom|Keep the past intact while letting new choices change the future.|Canon Timeline,Minor Divergence,Open Timeline,Alternate Universe
@@ -48,7 +48,7 @@ const rows=`0|Roleplay experience|Mix perspectives to shape how a scene unfolds.
 5|Plot protection|Set how much protection key figures receive.|Adaptive,Canon Protection,Limited,No Plot Armor
 6|Memory cues|Follow promises, shared experiences and the latest established reality.|Promises,Relationships,Past Events,Current Scene
 -1|||
-8|Inspiration|Give the next scene a direction without forcing a particular outcome.|Quiet Moment,Unexpected Visitor,Weather Change,Coincidence,Private Message,Unfinished Business
+-1|||
 2|Character Voice Engine|Keep distinct speech patterns across speakers, audiences and moods.|Individual,Register Shifts,Distinct Rhythms
 1|Anti-OOC|Character first. Preserve competence and flaws unless events explain a change.|Strict,Contextual Flexibility
 1|NPC Knowledge Separation|Separate private information, evidence and assumptions for every speaker.|Separated,Track Rumors,Allow Mistakes
@@ -59,18 +59,18 @@ const rows=`0|Roleplay experience|Mix perspectives to shape how a scene unfolds.
 1|Canon interpretation|Keep defining traits while allowing meaningful divergence.|Source Anchored,Event Led,Reimagined
 5|Initiative|Choose who tends to start the next beat.|Player Led,Shared,NPC Led
 5|Scene continuity|Track physical details that change what people can do.|Time,Positions,Objects,Interruptions
--1|Instruction Depth|Overall|Minimal,Compact,Balanced,Detailed,Comprehensive
--1|Story depth|Override|Minimal,Compact,Balanced,Detailed,Comprehensive
--1|Dialogue depth|Override|Minimal,Compact,Balanced,Detailed,Comprehensive
--1|Cast depth|Override|Minimal,Compact,Balanced,Detailed,Comprehensive
-1|Story motifs|Use selected themes as opportunities, without prescribing outcomes.|Locked Room,Cold Case,Undercover,Courtroom,Midnight Horror,Survival,The Heist,Political Intrigue,Campus Days,Night Shift,Road Trip,Workplace,Dry Comedy,Ensemble Table,One Quiet Moment,Long Conversations,Mythic Quest,Urban Fantasy,Guild Adventures,Time Loop,First Contact,Deep Space,Neon City,After the Fall,Sports Arc,Tactical Combat,Tournament,Wild Frontier`.split('\n').map(x=>{let [p,n,d,o]=x.split('|');return {p:+p,n,d,o:o.split(',')}})
+-1|Instruction Depth|Overall|Minimal,Compact,Balanced,Detailed,Comprehensive,Exhaustive
+-1|Story depth|Override|Minimal,Compact,Balanced,Detailed,Comprehensive,Exhaustive
+-1|Dialogue depth|Override|Minimal,Compact,Balanced,Detailed,Comprehensive,Exhaustive
+-1|Cast depth|Override|Minimal,Compact,Balanced,Detailed,Comprehensive,Exhaustive
+1|Story Elements|Use selected themes as opportunities, without prescribing outcomes.|Locked Room,Cold Case,Undercover,Courtroom,Midnight Horror,Survival,The Heist,Political Intrigue,Campus Days,Night Shift,Road Trip,Workplace,Dry Comedy,Ensemble Table,One Quiet Moment,Long Conversations,Mythic Quest,Urban Fantasy,Guild Adventures,Time Loop,First Contact,Deep Space,Neon City,After the Fall,Sports Arc,Tactical Combat,Tournament,Wild Frontier`.split('\n').map(x=>{let [p,n,d,o]=x.split('|');return {p:+p,n,d,o:o.split(',')}})
 const ranges={3:['Variable','1–5','6–15','16–40','41–90','91–180+'],12:['Variable','5–40','41–100','101–250','251–500','501–900+']}
 const initial={on:true,scope:'Chat',theme:'Amethyst',adv:false,layers:{},profiles:[],fav:[],hide:[],pins:[],notes:{},bg:''}
 let s=structuredClone(initial)
 let page=0,filter='All',thread=-1,timer,branch=false
 function persist(){if(host){try{if(s.bg!==localStorage.getItem('rv2-bg'))localStorage.setItem('rv2-bg',s.bg)}catch{}saved.textContent=host.save(hostInfo.id,s)?'Saved':'Reload chat';return}s.branch=branch;try{localStorage.setItem('reverie-demo-v2',JSON.stringify(s));saved.textContent='Saved'}catch{saved.textContent='Session only · export to keep'}}
 function toastMsg(str){let el=$('toast');el.textContent=str;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,2300)}
-function dialog(html){pop.innerHTML=html;if(!pop.open)pop.showModal()}
+function dialog(html){pop.innerHTML='<button style="float:right" onclick="pop.close()" aria-label="Close dialog">×</button>'+html;if(!pop.open)pop.showModal()}
 function collapse(b){if(host)return host.closePanel();$('shell').hidden=b;$('closed').hidden=$('bubble').hidden=!b;$('story').textContent=sample();$('bubble').innerHTML=icon(12,30)}
 function go(i){page=i;filter='All';search.value='';thread=-1;side.classList.remove('open');draw();scrollTo(0,0)}
 function scopeKeys(){return scopes.slice(0,scopes.indexOf(s.scope)+1)}
@@ -79,14 +79,16 @@ function src(i){return scopeKeys().reverse().find(k=>s.layers[k]?.[i]!==undefine
 function values(i){return src(i)==='Default'?s.profiles.find(p=>p.def).data[i]:s.layers[src(i)]?.[i]||[]}
 function has(i,v){return values(i).includes(v)}
 function resetRow(i){delete layer()[i];draw()}
-const pairs=[[36,'Easy',36,'Hard'],[38,'Observable Only',38,'Open Thoughts'],[40,'Player Led',40,'NPC Led'],[39,'Source Anchored',39,'Reimagined'],[37,'Subtle',37,'Direct'],[2,'Canon Timeline',2,'Open Timeline'],[2,'Canon Timeline',2,'Alternate Universe'],[4,'Minimalist',4,'Novelistic'],[13,'Single Reaction',13,'Extended Scene'],[17,'Objective',17,'Internal'],[19,'Independent',19,'Match Input'],[25,'Player View Only',25,'Multiple Perspectives'],[25,'Player View Only',25,'Occasional Cutaways'],[28,'Canon Protection',28,'No Plot Armor'],[26,'Quiet',26,'Chaotic'],[3,'Long',12,'Very Short'],[0,'Conversation',0,'Simulation'],[0,'Novel',0,'Conversation'],[0,'Open Sandbox',2,'Canon Timeline'],[16,'Romanized',16,'Native Script']]
+const pairs=[[17,'Objective',38,'Open Thoughts'],[38,'Observable Only',17,'Internal'],[2,'Canon Timeline',39,'Reimagined'],[13,'Extended Scene',12,'Very Short'],[19,'Match Input',13,'Extended Scene'],[36,'Easy',27,'Severe'],[36,'Hard',27,'Forgiving'],[36,'Easy',36,'Hard'],[38,'Observable Only',38,'Open Thoughts'],[40,'Player Led',40,'NPC Led'],[39,'Source Anchored',39,'Reimagined'],[37,'Subtle',37,'Direct'],[2,'Canon Timeline',2,'Open Timeline'],[2,'Canon Timeline',2,'Alternate Universe'],[4,'Minimalist',4,'Novelistic'],[13,'Single Reaction',13,'Extended Scene'],[17,'Objective',17,'Internal'],[19,'Independent',19,'Match Input'],[25,'Player View Only',25,'Multiple Perspectives'],[25,'Player View Only',25,'Occasional Cutaways'],[28,'Canon Protection',28,'No Plot Armor'],[26,'Quiet',26,'Chaotic'],[3,'Long',12,'Very Short'],[0,'Conversation',0,'Simulation'],[0,'Novel',0,'Conversation'],[0,'Open Sandbox',2,'Canon Timeline'],[16,'Romanized',16,'Native Script']]
 function warnings(){
 let a=pairs.filter(([i,x,j,y])=>has(i,x)&&has(j,y))
 for(let i of [1,3,6,7,8,9,10,12,13,19,21,22,27]){let v=values(i).filter(t=>t!=='Adaptive').sort((x,y)=>rows[i].o.indexOf(x)-rows[i].o.indexOf(y));if(v.length>1&&rows[i].o.indexOf(v.at(-1))-rows[i].o.indexOf(v[0])>=2)a.push([i,v[0],i,v.at(-1)])}
 return a}
 function warn(a,undo){if(!a.length)return
-dialog('<div class=label>Preference check</div><h2>These choices may compete</h2>'+a.map(([i,x,j,y])=>'<p>'+x+' + '+y+'<br>'+rows[i].n+(i===j?'':' / '+rows[j].n)+'</p>').join('')+'<p>Keep both to allow variation, or undo the last change. Nothing is removed automatically.</p><div class=wrap><button class=primary onclick="pop.close()">Keep both</button><button id=undo>Undo change</button></div>');$('undo').onclick=()=>{undo();pop.close();draw()}}
-function pick(i,j){let old=structuredClone(layer()),v=values(i),x=rows[i].o[j],add=!v.includes(x);layer()[i]=add?[...v,x]:v.filter(t=>t!==x);draw();if(add)warn(warnings().filter(([k,y,l,z])=>k===i&&x===y||i===l&&x===z),()=>s.layers[s.scope]=old)}
+const [x1,v1,x2,v2]=a[0]
+dialog('<div class=label>Preference check</div><h2>These choices may compete</h2>'+a.map(([i,x,j,y])=>'<p>'+x+' + '+y+'<br>'+rows[i].n+(i===j?'':' / '+rows[j].n)+'</p>').join('')+'<p>Keep both to allow variation, or undo the last change. Nothing is removed automatically.</p><div class=wrap><button class=primary onclick="pop.close()">Keep both</button><button id=remove1>Remove first</button><button id=remove2>Remove second</button><button id=undo>Cancel change</button></div>');for(const [id,i,v] of [['remove1',x1,v1],['remove2',x2,v2]])$(id).onclick=()=>{layer()[i]=values(i).filter(t=>t!==v);pop.close();draw();if(warnings().length)warn(warnings(),undo)}
+ $('undo').onclick=()=>{undo();pop.close();draw()}}
+function pick(i,j){opened.add(i);let old=structuredClone(layer()),v=values(i),x=rows[i].o[j],add=!v.includes(x);layer()[i]=add?[...v,x]:v.filter(t=>t!==x);draw();if(add)warn(warnings(),()=>s.layers[s.scope]=old)}
 function toggle(k,i){s[k]=s[k].includes(i)?s[k].filter(x=>x!==i):[...s[k],i];draw()}
 function sample(){
 let v=i=>s.on?values(i):[],a=v(3).at(-1),l=v(12).at(-1),b=v(16),prefix=b.length&&!b.includes('Translated')?v(15).includes('Korean')?b.includes('Native Script')?'아, ':'Ah, ':v(15).includes('Japanese')?b.includes('Native Script')?'あの、':'Ano, ':'':''
@@ -100,12 +102,74 @@ function draw(write=true){
 document.body.style.setProperty('--a',themes[s.theme]);$('power').textContent=s.on?'● On':'○ Off';$('power').className=s.on?'ok':''
 $('scope').innerHTML=scopes.filter(v=>hostInfo.chat||v==='Global').map(v=>'<option '+(v===s.scope?'selected':'')+'>'+v+'</option>').join('')
 $('mode').innerHTML=['Basic','Advanced'].map((x,i)=>`<button class="${s.adv===!!i?'on':''}" onclick="s.adv=!!${i};draw()">${x}</button>`).join('')
-side.innerHTML='<div class="brand flex">'+icon(12,31)+'Reverie</div><nav>'+[0,11,12,9,1,2,3,4,5,6,7,8,10].map(i=>(i===0?'<span class=label>Workspace</span>':i===1?'<span class=label>Roleplay</span>':i===7?'<span class=label>Tools</span>':'')+(s.hide.includes(i)?'':`<button onclick="go(${i})" class="${page===i?'on':''}"><span class=flex style="color:${colors[i]||"#8ce3da"}">${icon(i)}</span>${pages[i]}</button>`)).join('')+'</nav><div class=line></div><small>Reverie · v0.5<br>'+(host?'V11 companion':'Offline · 0 API calls')+'</small>'
+side.innerHTML='<div class="brand flex">'+icon(12,31)+'Reverie</div><nav>'+[0,11,12,9,1,2,3,4,5,6,7,8,10].map(i=>(i===0?'<span class=label>Workspace</span>':i===1?'<span class=label>Roleplay</span>':i===7?'<span class=label>Tools</span>':'')+(s.hide.includes(i)?'':`<button onclick="go(${i})" class="${page===i?'on':''}"><span class=flex style="color:${colors[i]||"#8ce3da"}">${icon(i)}</span>${pages[i]}</button>`)).join('')+'</nav><div class=line></div><small>Reverie · v0.6<br>'+(host?'V11 companion':'Offline · 0 API calls')+'</small>'
 if(write)persist();host?.syncBlocks?.();render()}
 $('scope').onchange=function(){s.scope=this.value;if(s.scope==='Branch'){branch=true;s.layers.Branch??=structuredClone(s.layers.Chat||{})}if(['Chat','Character','Global'].includes(s.scope))branch=false;draw()}
-function card(i){
+const opened=new Set(),motifOpen=new Set()
+const categories={
+ Genre:'Slice of Life,Drama,Comedy,Action,Adventure,Fantasy,Science Fiction,Mystery,Thriller,Horror,Psychological,Historical,Romance,Sports,Supernatural,Crime,Political,Survival,Military,Dystopian',
+ Atmosphere:'Cozy,Warm,Lighthearted,Melancholic,Nostalgic,Bittersweet,Uncomfortable,Tense,Intimate,Lonely,Mysterious,Chaotic,Peaceful,Oppressive,Unpredictable,Hopeful',
+ Themes:'Identity,Ambition,Belonging,Freedom,Responsibility,Trust,Betrayal,Redemption,Grief,Obsession,Morality,Revenge,Sacrifice,Justice,Power,Self-discovery,Family,Growing Up,Survival,Loss',
+ Social:'Rivalry,Competition,Friendship,Group Dynamics,Social Hierarchy,Misunderstandings,Cultural Differences,Social Pressure,Reputation,Loyalty,Jealousy,Unspoken Feelings,Conflicting Interests,Mutual Respect,Distrust',
+ Structure:'Open Ended,Character Driven,Event Driven,Episodic,Parallel Storylines,Multiple Protagonists,Nonlinear Narrative,Slow Progression,Long-Term Consequences,Canon Divergence,Sandbox,Everyday Life',
+ Scenarios:rows[46].o.join(',')}
+rows[46].o=[...new Set(Object.values(categories).flatMap(x=>x.split(',')))]
+function motifs(){
+return Object.entries(categories).map(([cat,x])=>`<details class=motif ${motifOpen.has(cat)?'open':''} ontoggle="this.open?motifOpen.add('${cat}'):motifOpen.delete('${cat}')"><summary>${cat} · ${x.split(',').filter(t=>has(46,t)).length}</summary><input placeholder="Filter ${cat}" oninput="for(let b of this.nextElementSibling.children)b.hidden=!b.textContent.toLowerCase().includes(this.value.toLowerCase())"><div class=wrap>${x.split(',').map(t=>`<button class="${has(46,t)?'on':''}" onclick="pick(46,${rows[46].o.indexOf(t)})">${t}</button>`).join('')}</div></details>`).join('')+`<input placeholder="Optional custom theme" value="${esc(s.notes[46]||'')}" onchange="s.notes[46]=this.value;draw()"><small>Included with an active element.</small>`
+}
+function fold(i){
+ const v=values(i),r=rows[i],on=opened.has(i)
+ return `<details class="box fold ${v.length?'chosen':''}" ${on?'open':''} ontoggle="this.open?opened.add(${i}):opened.delete(${i})"><summary><span style="color:${colors[r.p]}">${icon(r.p||8,16)}</span> ${r.n}<small>${esc(v.slice(0,2).join(' · ')|| (src(i)?'Off':'Inherit'))}${v.length>2?' +'+(v.length-2):''}</small></summary>${cardBody(i)}</details>`
+}
+function foldAll(on){for(const d of area.querySelectorAll('details.fold'))d.open=on}
+function activePopup(){dialog('<h2>Active settings</h2>'+(!s.on?'Paused':rows.map((r,i)=>usable(i)&&values(i).length?'<p><b>'+r.n+'</b> · '+src(i)+'<br>'+esc(values(i).join(' · '))+'</p>':'').join(''))+'<button onclick="showPrompt()">Preview instructions</button>')}
+function promptEdit(i,j=-1){
+ const v=j<0?values(i).length?values(i):[rows[i].o[0]]:[rows[i].o[j]],k=editKey(i,j),raw=baseRule(i,v,{},snapshot()),stored=s.edits[k],def=j<0?raw.replace(/ — [^.]+\./,' — {choices}.'):baseRule(i,v,{},snapshot())
+ dialog(`<h2>${rows[i].n} · ${levels[depth(snapshot(),i)]}</h2><select onchange="promptEdit(${i},+this.value)"><option value="-1">Group template</option>${rows[i].o.map((x,n)=>`<option value="${n}" ${n===j?'selected':''}>${x}</option>`).join('')}</select><p>Original prompt · Edits apply across chats at this depth</p><pre>${esc(def)}</pre>${stored&&stored.original!==def?'<details><summary>Previous original</summary><pre>'+esc(stored.original)+'</pre></details>':''}<p>Edit prompt · Use {choices} for the current selection</p><textarea rows=8 id=rvEdit oninput="document.getElementById('rvCost').textContent=estimate(this.value)">${esc(stored?.text??def)}</textarea><p>≈ ${estimate(def)} → <b id=rvCost>${estimate(stored?.text??def)}</b> tokens</p><details><summary>Effective prompt · saved</summary><pre>${esc(rule(i,v,s.notes))}</pre></details><div class=wrap><button onclick="example()">Example</button><button id=rvApply class=primary>Save edit</button><button id=rvReset>Restore default</button></div>`)
+ $('rvApply').onclick=()=>{let t=$('rvEdit').value.trim();if(!t)return;s.edits[k]={original:def,text:t};pop.close();draw()}
+ $('rvReset').onclick=()=>{delete s.edits[k];pop.close();draw()}
+}
+function editKey(i,j,data=snapshot()){return [i,depth(data,i),j<0?'group':rows[i].o[j]].join(':')}
+function rule(i,v,notes={},data=snapshot()){
+ const group=s.edits?.[editKey(i,-1,data)]?.text
+ const plain=[],overrides=[]
+ for(const x of v){let edit=s.edits?.[editKey(i,rows[i].o.indexOf(x),data)]?.text
+ if(edit)overrides.push(edit.replaceAll('{choices}',()=>x));else plain.push(x)}
+ const base=plain.length?(group?.replaceAll('{choices}',()=>plain.join(' / '))||baseRule(i,plain,{},data)):''
+ return [base,...overrides,notes[i]].filter(Boolean).join(' ')
+}
+const fields={
+ Growth:'Baseline,Trigger,Shift,Evidence,Duration,Unchanged traits',Knowledge:'Confirmed,Source,Inferred belief,Unknown,Misconception,Last discovery',Meanwhile:'Location,Time,Activity,Aim,Scene,Player awareness',Timeline:'Time,Event,Status,People,Deadline',Ripple:'Action,Direct effect,Indirect effect,Affected,Possible outcome,Canon change',Perception:'First impression,Current impression,Observation,Expectation,Blind spot,Confidence,Reason for change',Intentions:'Goal,Motivation,Strategy,Obstacle,Priority,Deadline,Flexibility,Status,Hidden intention',Threads:'Question,Last clue,Stake,Next opportunity,Status',Scene:'Location,Time,Weather,Position,Condition,Carrying',Secrets:'Secret,Known by,Source,Exposure,Last disclosure'}
+function moveBlock(k,n){let list=configured().filter(d=>d.mode!=='Off').map(d=>d.key),i=list.indexOf(k);if(list[i+n]){[list[i],list[i+n]]=[list[i+n],list[i]];s.blockPrefs.order=list;draw()}}
+function changeBlock(k,f,x){s.blockPrefs[k][f]=x;draw()}
+function editFields(d){
+ let list=d.fields||fields[d.key].split(',').map(name=>({name,type:'Text'}))
+ return `<details><summary>Fields & template</summary>${list.map((f,i)=>`<div class=wrap><b>${esc(f.name)}</b><select onchange="field('${d.key}',${i},this.value)">${'Text,Number,Meter,Tags,List,Status,Timeline,Spoiler,Character,Location'.split(',').map(t=>'<option '+(t===f.type?'selected':'')+'>'+t+'</option>').join('')}</select><button onclick="field('${d.key}',${i},'')">Remove</button></div>`).join('')}<button onclick="field('${d.key}',-1)">Add field</button><textarea onchange="changeBlock('${d.key}','instruction',this.value)">${esc(d.instruction||d.task)}</textarea><button onclick="changeBlock('${d.key}','fields',null);changeBlock('${d.key}','instruction','')">Reset template</button></details>`
+}
+function field(k,i,t){const d=configured().find(x=>x.key===k),a=structuredClone(d.fields||fields[k].split(',').map(name=>({name,type:'Text'})))
+ if(i<0){let name=prompt('Field name')?.trim();if(!name||/[|=<>]/.test(name))return;a.push({name,type:'Text'})}else if(t)a[i].type=t;else if(a.length>1)a.splice(i,1)
+ changeBlock(k,'fields',a)}
+function blockControls(d){
+ const select=(field,list)=>`<select aria-label="${field}" onchange="changeBlock('${d.key}','${field}',this.value)">${list.map(t=>'<option '+(d[field]===t?'selected':'')+'>'+t+'</option>').join('')}</select>`
+ return `<div class=wrap><button onclick="moveBlock('${d.key}',-1)">↑</button><button onclick="moveBlock('${d.key}',1)">↓</button>${d.mode==='Integrated'?select('frequency',['Changes Only','Every Reply','Scene Change']):''}${d.key==='Meanwhile'?select('size',['Summary','Detailed','Mini Scene','Full Scene']):''}</div>${editFields(d)}`
+}
+function blockFormat(d){
+ const names=d.fields?.map(f=>f.name+(f.type==='Text'?'':' ('+f.type+')')).join(', ')||fields[d.key]
+ return (d.instruction||d.task)+' Fields: '+names+'. '+(d.key==='Meanwhile'?'Write a '+(d.size||'Summary')+' in Scene. Use the main narrative voice and dialogue for scenes. Keep offscreen knowledge private. ':'')+(d.frequency==='Every Reply'?'Refresh relevant fields.':d.frequency==='Scene Change'?'Only emit when time, location or cast changes.':'Only changed fields. Omit unchanged entries.')
+}
+function protocol(){return 'Inside each RV tag use one plain line per subject: Name | Field=value | Field=?inference with reason. For Perception use Observer → Subject. For events use a stable event title. Use Present=yes or Present=no for each person entering or leaving. No invented player thoughts, relationships or exact dates. Unknown if unsupported. Use ~ to clear a stale field. No tables, no copied instructions. Omit unchanged tags.\n'}
+function toolsPage(){
+ const h=(host?.history()||[]),texts=h.map(x=>x.text),w=texts.join(' ').match(/[\p{L}’']+/gu)||[],counts=new Map()
+ for(const t of texts){let a=t.toLowerCase().match(/[\p{L}’']+/gu)||[];for(let j=3;j<a.length;j++){let x=a.slice(j-3,j+1).join(' ');counts.set(x,(counts.get(x)||0)+1)}}
+ let opts=s.profiles.map((p,i)=>'<option value="'+i+'">'+esc(p.name)+'</option>').join('')
+ return `<article class=box><h3>Prompt Inspector</h3><button onclick="showPrompt()">My instructions</button> <button onclick="dialog('<pre>'+esc(host?.audit?.()||'No captured request yet.')+'</pre>')">Last request</button><h3>Prompt Health Check</h3><p>${warnings().map(x=>x[1]+' / '+x[3]).join(' · ')||'No known conflicts'} · ${new Set(promptText().split('\n')).size} unique lines · ${promptText().split("\n").length-new Set(promptText().split("\n")).size} duplicates</p></article><article class=box><h3>Profile comparison</h3><div class=wrap><select id=first>${opts}</select><select id=second>${opts}</select><button onclick="compare()">Compare</button></div></article><article class=box><h3>Session statistics</h3><p>Last ${h.length} messages · ${w.length} words · ${Math.round(w.length/(h.length||1))} words per message · ${Math.round(100*(texts.join(" ").match(/[“"][^”"]+[”"]/g)||[]).join("").length/(texts.join(" ").length||1))}% quoted text · ≈ ${estimate(texts.join(' '))} tokens</p><h3>Frequent speakers</h3>${esc([...new Set(h.map(m=>m.who))].map(n=>[n,h.filter(m=>m.who===n).length]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x.join(' × ')).join(' · '))}<h3>Repetition monitor</h3>${[...counts].filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([x,n])=>'<p>'+esc(x)+' × '+n+'</p>').join('')||'No repeated phrases.'}<p><button onclick="for(let i=0;i<Math.min(5,host.history().length);i++)pin(i)" ${host?'':'disabled'}>Bookmark last 5 messages</button> <button onclick="go(6)">Open journal</button></p></article>`
+}
+function compare(){const a=s.profiles[$('first').value],b=s.profiles[$('second').value];if(a&&b)dialog([a,b].map(p=>'<h3>'+esc(p.name)+' · ~'+cost(p.data,p.notes)+'</h3>'+rows.map((r,i)=>JSON.stringify(a.data[i])!==JSON.stringify(b.data[i])?'<p>'+r.n+' · '+esc(p.data[i]?.join(', ')||'Inherit')+'</p>':'').join('')).join(''))}
+
+function card(i){return fold(i)}
+function cardBody(i){
 let r=rows[i],v=values(i),source=src(i)
-return `<article class=box><div class="flex between"><h3 class=flex><span style="color:${colors[r.p]}">${icon(r.p||8,17)}</span>${r.n}</h3><button aria-label="Favorite ${r.n}" class="plain star ${s.fav.includes(i)?'accent':''}" onclick="toggle('fav',${i})">${s.fav.includes(i)?'★':'☆'}</button></div><p>${r.d}</p><small class=money style="display:block;margin-bottom:7px">≈ ${estimate(rule(i,v.length?v:[r.o[0]],s.notes))} tokens · ${v.length?"selected":"first choice"}</small><div class=wrap>${r.o.map((x,j)=>`<button aria-pressed="${v.includes(x)}" class="${v.includes(x)?'on':''}" onclick="pick(${i},${j})" title="≈ ${estimate(rule(i,[x],s.notes))} tokens on its own" >${x}${ranges[i]?' · '+ranges[i][j]:''}</button>`).join('')}</div><div class="flex between" style="margin-top:10px"><small>${source? (v.length?source+' · '+v.length+' selected':'Off · '+source):'From Megumin'}</small><div><button class="tiny plain" onclick="resetRow(${i})">Inherit</button><button class="tiny plain" onclick="layer()[${i}]=[];draw()">Off</button></div></div>${i===3||i===12?'<button class="tiny accent" onclick="example()">View scene sample →</button>':''}${s.adv?'<details><summary class=dim>Optional prompt edit</summary><textarea aria-label="Prompt" onchange="s.notes['+i+']=this.value;draw()">'+esc(s.notes[i]||'')+'</textarea><small>Shared across scopes in this chat. Included only while active.</small></details>':''}</article>`}
+return `<article class=box><div class="flex between"><h3 class=flex><span style="color:${colors[r.p]}">${icon(r.p||8,17)}</span>${r.n}</h3><button aria-label="Favorite ${r.n}" class="plain star ${s.fav.includes(i)?'accent':''}" onclick="toggle('fav',${i})">${s.fav.includes(i)?'★':'☆'}</button></div><p>${r.d}</p><small class=money style="display:block;margin-bottom:7px">≈ ${estimate(rule(i,v.length?v:[r.o[0]],s.notes))} tokens · ${v.length?"selected":"first choice"}</small>${i===46?motifs():''}<div class=wrap>${(i===46?[]:r.o).map((x,j)=>`<button aria-pressed="${v.includes(x)}" class="${v.includes(x)?'on':''}" onclick="pick(${i},${j})" title="≈ ${estimate(rule(i,[x],s.notes))} tokens on its own" >${x}${ranges[i]?' · '+ranges[i][j]:''}</button>`).join('')}</div><div class="flex between" style="margin-top:10px"><small>${source? (v.length?source+' · '+v.length+' selected':'Off · '+source):'From Megumin'}</small><div><button class="tiny plain" onclick="resetRow(${i})">Inherit</button><button class="tiny plain" onclick="layer()[${i}]=[];draw()">Off</button></div></div>${i===3||i===12?'<button class="tiny accent" onclick="example()">View scene sample →</button>':''}${s.adv?'<button onclick="promptEdit('+i+')">View / edit prompt</button><details><summary class=dim>Additional note</summary><textarea aria-label="Prompt" onchange="s.notes['+i+']=this.value;draw()">'+esc(s.notes[i]||'')+'</textarea><small>Shared across scopes in this chat. Included only while active.</small></details>':''}</article>`}
 const rvDefs=[
  ['Growth','🎭','Character Development','Who changed, what caused it and one observable sign. Preserve established skill and personality.','Mara asked for help for the first time after the bridge incident.'],
  ['Knowledge','🧠','Knowledge Map','For each relevant person separate direct evidence, suspicions and unknowns. Never share private knowledge across minds.','Mara saw the envelope. Jules only knows a delivery arrived.'],
@@ -118,16 +182,16 @@ const rvDefs=[
  ['Scene','📍','Scene Details','Known location, time, conditions and people present. Preserve movement and physical continuity.','East platform · Evening · Rain · Mara and Jules.'],
  ['Secrets','🔐','Secrets','Only existing story secrets, who knows and what was revealed. No new secrets. Never turn private facts into shared knowledge.','Only Mara knows where the spare key is.']
 ].map(([key,emoji,label,task,sample])=>({key,emoji,label,task,sample,tag:'RV_'+key,id:'rv_'+key}))
-const modes=['Off','Integrated','Display Only','On Demand'],places=['Megumin','Reverie Card','Bubble']
+const modes=['Off','Integrated','Display Only','On Demand'],places=['Megumin','Reverie Card','Bubble','World State','Bonds']
 function spec(d){const x=s.blockPrefs?.[d.key];return {mode:modes.includes(x?.mode)?x.mode:'Off',place:places.includes(x?.place)?x.place:places[0]}}
-function configured(){return rvDefs.map(d=>({...d,...spec(d)}))}
-function template(d){return '<'+d.tag+'>\n['+d.task+' Be concise. If unsupported write —.]\n</'+d.tag+'>'}
-function slots(){return s.on?configured().filter(d=>d.mode==='Integrated').map(template).join('\n'):''}
-function blockCost(){return slots()?estimate(slots()+'\n'):0}
+function configured(){const order=s.blockPrefs?.order||[];return rvDefs.map(d=>({...d,...s.blockPrefs?.[d.key],...spec(d)})).sort((a,b)=>(order.includes(a.key)?order.indexOf(a.key):99)-(order.includes(b.key)?order.indexOf(b.key):99))}
+function template(d){return '<'+d.tag+'>\n['+blockFormat(d)+']\n</'+d.tag+'>'}
+function slots(){const active=configured().filter(d=>d.mode==='Integrated');return s.on&&active.length?active.map(template).join('\n'):''}
+function blockCost(){return slots()?estimate(protocol()+(host?.prior?.()||'')+slots()+'\n'):0}
 function setBlock(k,field,value){
  const d=rvDefs.find(x=>x.key===k)
  if(!d||!(field==='mode'?modes:places).includes(value))return
- s.blockPrefs??={};s.blockPrefs[k]={...spec(d),[field]:value};draw()
+ s.blockPrefs??={};s.blockPrefs[k]={...s.blockPrefs[k],...spec(d),[field]:value};draw()
 }
 let demoManual={},waiting=false,selectedDemo=''
 function blockPreview(items){
@@ -138,7 +202,7 @@ function blockPreview(items){
  return `<article class="box rvDemo"><small class=money>${place} · Sample</small><div class=rvTabs>${list.map(d=>`<button class="${sel===d?'on':''}" onclick="selectedDemo='${d.key}';render()">${d.emoji} ${d.label}</button>`).join('')}</div><p>${sel.mode==='On Demand'&&!demoManual[sel.key]?'Run the demo below to preview this block.':safeBody(sel,sel.sample)}</p></article>`
  }).join('')
 }
-function safeBody(d,t){const txt='<span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(t)+'</span>';return d.key==='Secrets'?'<details><summary>Reveal spoiler</summary>'+txt+'</details>':txt}
+function safeBody(d,t){if(d.key==='Secrets'||/hidden intention|secret=/i.test(t)||d.fields?.some(x=>x.type==='Spoiler'))return '<button class=blurSecret onclick="this.classList.toggle(&quot;visible&quot;)">'+esc(t)+'</button>';const txt='<span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(t)+'</span>';return d.key==='Secrets'?'<details><summary>Reveal spoiler</summary>'+txt+'</details>':txt}
 function blocksPage(){
  const all=configured(),live=all.filter(d=>d.mode!=='Off'),manual=live.some(d=>d.mode==='On Demand'),info=host?.blockInfo?.()||{},opts=info.profiles||[]
  const q=search.value.toLowerCase().trim()
@@ -153,7 +217,7 @@ function blocksPage(){
  ${!live.length?'<p class=box>All blocks are off. Choose a block to add it in Integrated mode.</p>':''}
  ${filtered.filter(d=>d.mode!=='Off').map(d=>{
  const t=host?host.result(d.key):''
- return `<article class="box rvItem"><div class="flex between"><h3>${d.emoji} ${d.label}</h3><button aria-label="Remove ${d.label}" onclick="setBlock('${d.key}','mode','Off')">×</button></div><p>${d.task}</p>
+ return `<article class="box rvItem"><div class="flex between"><h3>${d.emoji} ${d.label}</h3><button aria-label="Remove ${d.label}" onclick="setBlock('${d.key}','mode','Off')">×</button></div><p>${d.task}</p>${blockControls(d)}
  <div class=wrap><label>Mode<select aria-label="${d.key} mode" onchange="setBlock('${d.key}','mode',this.value)">${options(modes,d.mode)}</select></label><label>Show in<select aria-label="${d.key} location" onchange="setBlock('${d.key}','place',this.value)">${options(places,d.place)}</select></label></div>
  <small class=money>${d.mode==='Integrated'?'≈ '+estimate(template(d))+' input tokens + generated text':d.mode==='Display Only'?'Saved data only · 0 added tokens':'Manual request only'}</small>
  ${d.mode==='On Demand'?`<button class=primary ${waiting||!s.on||host&&!opts.some(o=>o.id===s.rvConnection)?'disabled':''} onclick="askBlock('${d.key}')">${host?'Generate once':'Run demo'}</button>`:''}
@@ -170,17 +234,18 @@ async function askBlock(k){
 
 function render(){
 search.placeholder=page===12?'Search blocks':page===11?'Search profiles':'Search settings'
-let q=page===11||page===12?'':search.value.toLowerCase().trim(),w=warnings(),ids=rows.map((r,i)=>i).filter(usable).filter(i=>q?[rows[i].n,rows[i].d,...rows[i].o].join(' ').toLowerCase().includes(q):page===9?s.fav.includes(i):page===0?s.adv||i<8||i>=32&&i<=36:rows[i].p===page).filter(i=>filter==='All'||filter==='Active'&&values(i).length||filter==='Inactive'&&!values(i).length||filter==='Conflicts'&&w.some(a=>a[0]===i||a[2]===i))
+let q=page===11||page===12?'':search.value.toLowerCase().trim(),w=warnings(),ids=rows.map((r,i)=>i).filter(usable).filter(i=>q?[rows[i].n,rows[i].d,...rows[i].o].join(' ').toLowerCase().includes(q):page===9?s.fav.includes(i):page===0?s.adv||i<8||i>=32&&i<=36:rows[i].p===page).filter(i=>filter==='All'||filter==='Modified'&&src(i)===s.scope||filter==='Active'&&values(i).length||filter==='Inactive'&&!values(i).length||filter==='Conflicts'&&w.some(a=>a[0]===i||a[2]===i))
+$('rvWarn').textContent='⚠ '+w.length;$('rvWarn').disabled=!w.length
 let top=`<div class=hero>${mountain()}<div class=label>Reverie &nbsp; / &nbsp; ${s.scope} scope</div><h1>${q?'Search results':page?pages[page]:'Story settings'}</h1><p>${page===2?'Mix speech lengths and compare the same scene.':'Combine as many choices as you like.'}</p></div>`
-let controls=`<div class="wrap bar between"><h2>${page===0&&!q?s.adv?'All controls':'Essentials':'Preferences'}</h2><div class=flex><select aria-label="Filter" onchange="filter=this.value;render()">${['All','Active','Inactive','Conflicts'].map(x=>'<option '+(filter===x?'selected':'')+'>'+x+'</option>').join('')}</select><button class="tiny flex" onclick="saveProfile()">${icon(11,16)} Save as</button></div></div>`
+let controls=`<div class="wrap bar between"><h2>${page===0&&!q?s.adv?'All controls':'Essentials':'Preferences'}</h2><div class=flex><select aria-label="Filter" onchange="filter=this.value;render()">${['All','Active','Inactive','Modified','Conflicts'].map(x=>'<option '+(filter===x?'selected':'')+'>'+x+'</option>').join('')}</select><button class="tiny flex" onclick="saveProfile()">${icon(11,16)} Save as</button></div></div>`
 let active=rows.map((r,i)=>i).filter(i=>usable(i)&&values(i).length)
-let right=`<div class=preview><div class=box><div class="flex between"><span class=label>Scene sample</span>${icon(8)}</div><div class=sample>${esc(sample())}</div><small>Prewritten excerpt · Try Speech length, Writing style or Japanese expressions. The last speech choice is shown.</small><div class=line></div><button onclick="go(2)">${icon(2,16)} Explore dialogue</button></div><div class=box><div class="flex between"><h3 class=flex>${icon(10)} Active settings</h3><b class=accent>${s.on?active.length:0}</b></div><p>${s.on?'Preview · next story reply':'Reverie is off. Choices are saved.'}</p>${s.on?active.map(i=>'<p><b>'+rows[i].n+'</b><br>'+values(i).join(' · ')+'</p>').join(''):''}<button onclick="showPrompt()">${icon(3,16)} Preview instructions</button></div> ${s.scope==='Scene'?'<button onclick="endScope()">'+(s.scope==='Scene'?'End scene':'Use next reply')+'</button>':''}</div>`
-area.innerHTML=top+(!q&&[0,7].includes(page)?depthPanel():'')+(page===7?'':budgetBar())+'<p class="dim" id="linkStatus">'+esc(actual)+'</p>'+(!s.on?'<p>Reverie is paused. No instructions will be included.</p>':'')+(w.length?'<p style="color:#ffc797">'+w.length+' possible conflict(s) · Your selections are kept.</p>':'')+(page===12?blocksPage():!q&&page===7?pricing():!q&&page===10?settings():!q&&page===11?profiles():`<div class=grid><div>${!q&&page===6?liveJournal():''}${controls}${grouped(ids)||'<div class=box>No matching settings. Try another filter or star a preference.</div>'}</div>${right}</div>`)
+let right=''
+area.innerHTML=top+(!q&&[0,7].includes(page)?depthPanel():'')+(page===7?'':budgetBar())+'<p class="dim" id="linkStatus">'+esc(actual)+'</p>'+(!s.on?'<p>Reverie is paused. No instructions will be included.</p>':'')+(w.length?'<p style="color:#ffc797">'+w.length+' possible conflict(s) · Your selections are kept.</p>':'')+(page===8&&!q?toolsPage():page===12?blocksPage():!q&&page===7?pricing():!q&&page===10?settings():!q&&page===11?profiles():`<div><div>${['Scene','Next Reply'].includes(s.scope)?'<button onclick="endScope()">End temporary scope</button>':''}${!q&&page===6?liveJournal():''}${controls}<div class=wrap><button onclick="expanded=[0,1,2];render();foldAll(true)">Expand all</button><button onclick="opened.clear();expanded=[];render()">Collapse all</button><button onclick="filter='Active';render();foldAll(true)">Expand active</button><button onclick="filter='Modified';render()">Modified</button></div>${grouped(ids)||'<div class=box>No matching settings. Try another filter or star a preference.</div>'}</div>${right}</div>`)
 if(s.bg){let hero=area.querySelector('.hero');hero.querySelector('svg').remove();hero.style.background='center / cover url('+s.bg+')'}
 }
 function example(){dialog('<span class=label>Sample · Platform seven</span><div class=sample>'+esc(sample())+'</div><p>Prewritten excerpt using the last speech length selected. Word ranges are flexible targets.</p><button onclick="pop.close()">Close</button>')}
 function showPrompt(){dialog('<h2>Instruction preview</h2><p>Reverie instructions for the next V11 story reply, including temporary choices.</p><pre>'+esc(promptText()||'No added instructions.')+'</pre><button onclick="pop.close()">Close</button>')}
-function endScope(){let prev=sample(),once=s.scope==='Next Reply';delete s.layers[s.scope];s.scope=once?'Scene':branch?'Branch':'Chat';draw();dialog('<h2>'+(once?'Demo reply':'Scene ended')+'</h2><p>Temporary preferences cleared.</p><div class=sample>'+esc(prev)+'</div><button onclick="pop.close()">Close</button>')}
+function endScope(){if(host){delete s.layers[s.scope];s.scope='Chat';draw();return}let prev=sample(),once=s.scope==='Next Reply';delete s.layers[s.scope];s.scope=once?'Scene':branch?'Branch':'Chat';draw();dialog('<h2>'+(once?'Demo reply':'Scene ended')+'</h2><p>Temporary preferences cleared.</p><div class=sample>'+esc(prev)+'</div><button onclick="pop.close()">Close</button>')}
 function legacy(){
 const common={1:'Faithful',7:'Standard',11:'Evidence Only',20:'My Dialogue,My Decisions,My Thoughts'}
 const make=(name,desc,choices,base=common)=>({name,desc,data:Object.fromEntries(Object.entries({...base,...choices}).map(([k,v])=>[k,v.split(',')])),notes:{}})
@@ -194,7 +259,7 @@ make('Open World RPG','Explore freely as other people pursue their plans. Abilit
 make('Slow Burn','Let trust and attachment develop at different speeds. No guaranteed romance or forced confessions.',{0:'Character Driven',5:'Relationship Focused',8:'Gradual',21:'Strong',22:'Slow Burn',23:'Independent Circles'}),
 make('Novel · Ensemble','Read longer scenes across different perspectives even when your own messages are short.',{0:'Novel,Living World',3:'Adaptive',4:'Novelistic,Atmospheric',6:'Independent',12:'Long',13:'Extended Scene',19:'Independent',23:'Ensemble Cast',25:'Multiple Perspectives'})
 ]}
-function seed(){
+function seed(){opened.clear();s.edits??={};
  s.lit??=[]
  if(s.seed3&&!s.seed4){
  const a=legacy(),b=starters()
@@ -203,11 +268,11 @@ function seed(){
  }
  s.seed4=true
  if(!s.seed3){const names=s.profiles.map(p=>p.name);s.profiles.push(...starters().filter(p=>!names.includes(p.name)));s.seed3=true}
- for(const data of [...Object.values(s.layers),...s.profiles.map(p=>p.data)])if(data)delete data[30]
+ for(const data of [...Object.values(s.layers),...s.profiles.map(p=>p.data)])if(data){delete data[30];delete data[31]}
  s.fav=s.fav.filter(i=>i!==30);delete s.notes[30]
 }
 function restore(){let n=s.profiles.length;for(let p of starters())if(!s.profiles.some(q=>q.name===p.name))s.profiles.push(p);draw();toastMsg((s.profiles.length-n)+' starters added')}
-const levels=['Minimal','Compact','Balanced','Detailed','Comprehensive']
+const levels=['Minimal','Compact','Balanced','Detailed','Comprehensive','Exhaustive']
 const groupNames=['Story & world','Dialogue & writing','Cast & relationships']
 const always='Character first. Preserve each distinct voice, judgment and established identity within the world, even if prose style suggests otherwise. Each pair has its own history. Let feelings and bonds follow this chat without assigning any relationship, pace or outcome. Respect explicit Megumin limits.'
 const modules={
@@ -267,6 +332,26 @@ const extra={
 28:'Respect the selected risk policy without forcing disaster. Treat survival, injury and loss as consequences of established conditions rather than rewards or punishments for narrative importance.',
 29:'Treat the latest reliable state as current. Keep plans distinct from completed acts. Preserve where people were last seen, what they held, and which tasks remain unfinished. If a detail is unavailable, leave it uncertain.'
 }
+const craft={
+0:'Let a quiet scene be complete. No obligation to introduce a visitor, a reveal or a new task just because a turn ends.',
+1:'Keep competence specific. Tactical skill does not imply social fluency, and a naive person may know their trade intimately. Never rebalance intelligence to produce a win.',
+3:'People answer the part that interests them. An indirect response, a correction or continuing a task can carry a whole turn.',
+4:'Prefer a detail that changes the reading of a line to a generic description of eyes, breath or tension. End before explaining the effect.',
+6:'Ordinary schedules continue without the player. Let people miss an arrival or overlook something outside their interests. Avoid a group reaction to every entrance.',
+7:'Avoid the rhythm of a helpful assistant: no recap of the player’s point, unsolicited lesson, balanced list of alternatives, or habitual closing question. Preserve meaningful repetition in a particular voice.',
+14:'Follow the actual conversational thread. Someone may still be talking to a third person. Do not make every speaker take a turn in roster order.',
+20:'Leave unspoken player motives, consent, decisions and future actions open. A short reply does not delegate control.',
+32:'Let concrete social context drive diction. A friend may skip a greeting, a busy colleague may answer while walking, a stranger may miss shared shorthand. Do not manufacture slang.',
+33:'An argument may remain unresolved. Keep the same priorities through embarrassment, disagreement and silence. Respect genuinely theatrical characters.',
+34:'Private narration is reader information. Keep individual attention, expertise, mistaken beliefs and deliberate concealment distinct.',
+35:'A mood can pass while a grievance remains. Use prior actions as evidence of change. No automatic forgiveness on scene changes or artificial escalation after ordinary kindness.',
+40:'Give other participants interests unrelated to the player. Let them finish a conversation, ignore a suggestion or depart when their schedule requires it.'}
+const deep={
+32:'Consider the difference between what a speaker wants and what they can comfortably say to this listener in this room. A request to stay might come out as a practical objection about the last train. A direct person might simply ask. Choose the version that fits the individual. Do not translate subtext into a narrator explanation. Let familiar people refer to shared things without supplying biographies. A listener can catch only the last few words while doing something else. Keep names and terms of address proportionate to intimacy, hierarchy and local custom. Preserve unusual speech from source examples without copying a catchphrase at every opportunity. A long turn should have a reason to continue: a story, an argument, a difficult admission or precise instructions. Let interruptions genuinely alter what is said next.',
+33:'If someone usually makes light of pressure, the same habit may appear during an emergency even while their decisions are sound. Emotional maturity, strategic ability, patience and education vary independently. A perceptive character can notice a mismatch without guessing its cause. A person may deliberately let an error pass for social reasons. Keep the cost of a choice visible in later behavior. Do not make hostility disappear in response to one impressive gesture. Equally, do not preserve hostility after the events that sustained it have changed. A world with exaggerated expressions or impossible powers still has its own everyday baseline. Preserve the scale of reactions that belongs there. Avoid using sober understatement as a universal sign of quality.',
+34:'Track the route information traveled. Hearing a name through a wall can establish presence without revealing a private plan. A report can be late, partial or biased. Two witnesses may honestly disagree because they attended to different things. Preserve uncertainty until the character has a reason to revise it. Distinguish someone recognizing an object from knowing its owner. Do not let facts from a private cutaway leak through a convenient hunch. When an ability bypasses normal limits, honor its actual range, cost and conditions. Let a confident error influence action without announcing the correct answer to the reader. Keep private knowledge inside the right viewpoint.',
+35:'Trace a lasting change to experiences available in the active branch. Keep a person’s earlier way of coping available under pressure. Returning to an old habit once is not a reset. An apology may repair a practical arrangement while leaving trust unsettled. Someone may respect a rival, dislike them personally and still defend their competence. Treat each direction of a bond independently. Let change appear first where it matters: whom someone asks for help, whether they double-check a promise, which topic they avoid, whether they stay after the task is done. No character is owed affection or closure. If nothing has changed, let ordinary behavior continue without staging a demonstration of continuity.'}
+
 const heading=always+' Blend multiple choices as the situation warrants.'
 const tips={
 36:'Keep intelligence and training intact. Only established events can explain changes in capability.',
@@ -284,7 +369,7 @@ Object.assign(extra,{
 41:'If a door closes, reassess sight and sound. If a task was interrupted, preserve unfinished steps. Allow time for travel, conversation and recovery. Track objects through actual transfers instead of resetting the scene.'
 })
 function depth(data,i){let n=groups.findIndex(g=>g.includes(+i));return levels.indexOf((n>=0&&data[43+n]?.[0])||data[42]?.[0]||'Balanced')}
-function rule(i,v,notes={},data=snapshot()){
+function baseRule(i,v,notes={},data=snapshot()){
  let d=depth(data,i), options=v.map(x=>x+(ranges[i]&&x!=='Adaptive'?' (~'+ranges[i][rows[i].o.indexOf(x)]+' words)':'')).join(' / ')
  let a=modules[i]?.slice(0,d+1).join(' ')||[d>0||+i===36?tips[i]||hints[i]:'',d>=3?extra[i]?.split(/(?<=\.) /).slice(0,d===3?1:2).join(' '):''].filter(Boolean).join(' ')
  if(d>=2){
@@ -301,10 +386,13 @@ function rule(i,v,notes={},data=snapshot()){
  if(modules[i])a+=' '+v.map(x=>guides[x]).filter(Boolean).join(' ')
 }
  if(+i===36)a+=' '+v.map(x=>({Easy:'Offer more openings and chances to recover.',Medium:'Use ordinary constraints and fair opportunities.',Hard:'Tighten time and resources. Opponents must still earn their information.'})[x]).join(' ')
- if(+i===46)a=v.map(x=>catalog.find(c=>c[0]===x)?.[2]).join(' ')
+ if(+i===46)a=v.map(x=>catalog.find(c=>c[0]===x)?.[2]||'Allow '+x+' when earned. Do not force an event or a relationship.').join(' ')
+ if(d===5&&extra[i])a+=' '+extra[i].split(/(?<=\.) /).slice(2).join(' ')
+ if(d>=2)a+=' '+(craft[i]||'')
+ if(d===5)a+=' '+(deep[i]||'')
  return [rows[i].n+' — '+options+'.',a,notes[i]].filter(Boolean).join(' ')
 }
-const usable=i=>+i!==30&&(+i<42||+i===46)
+const usable=i=>+i!==31&&+i!==30&&(+i<42||+i===46)
 function depthPanel(){
  const data=snapshot()
  return '<div class="box"><div class="wrap between"><h3>Instruction Depth</h3><small class=money>Character First</small></div><p>Change how much guidance each active setting sends. Use Advanced to adjust individual groups.</p><div class=wrap>'+['Overall',...(s.adv?groupNames:[])].map((name,j)=>{
@@ -381,14 +469,14 @@ if(op==='Delete'&&confirm('Delete this profile?'))s.profiles.splice(i,1)
 if(op==='Export'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({name:p.name,desc:p.desc,data:p.data,notes:p.notes},null,2)],{type:'application/json'}));a.download='Reverie-'+p.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 draw()}
 async function readJson(el){try{let f=el.files[0];if(!f||f.size>200000)throw 1;let p=JSON.parse(await f.text());if(typeof p.name!=='string'||!p.name.trim()||!p.data||typeof p.data!=='object')throw 1
-let data={},notes={};rows.forEach((r,i)=>{if(i===30)return;if(p.data[i]!==undefined)data[i]=r.o.filter(x=>p.data[i].includes(x));if(typeof p.notes?.[i]==='string')notes[i]=p.notes[i]})
+let data={},notes={};rows.forEach((r,i)=>{if(i===30||i===31)return;if(p.data[i]!==undefined)data[i]=r.o.filter(x=>p.data[i].includes(x));if(typeof p.notes?.[i]==='string')notes[i]=p.notes[i]})
 s.profiles.push({name:p.name.slice(0,60),desc:String(p.desc||"").slice(0,450),data,notes});browse(0);draw();toastMsg('Imported')}catch{toastMsg('Choose a valid Reverie JSON profile')}}
-function settings(){return '<article class=box><h2>Appearance</h2><p>Choose a dark theme. Backgrounds stay in this browser.</p><div class=wrap>'+Object.entries(themes).map(([n,c])=>`<button class="${n===s.theme?'selected':''}" onclick="s.theme='${n}';draw()"><span class=dot style="background:${c}"></span>${n}</button>`).join('')+'</div><div class=line></div><div class=wrap><input type=file accept="image/*" onchange="imagePick(this)"><button onclick="s.bg=String();draw()">Clear background</button></div></article><article class=box><h2>Visible sections</h2><p>Hiding a section keeps its preferences active.</p><div class=wrap>'+pages.slice(1,10).map((n,i)=>`<button class="${s.hide.includes(i+1)?'':'on'}" onclick="toggle('hide',${i+1})">${n}</button>`).join('')+'</div></article><article class=box><h2>Megumin V11</h2><p>'+esc(actual)+'</p><small>Chat Completion only. Only Generate once can request a separate model call. Use the main switch to pause Reverie.</small></article>'}
+function settings(){return '<button onclick="host?.resetPos()">Reset bubble position</button><article class=box><h2>Appearance</h2><p>Choose a dark theme. Backgrounds stay in this browser.</p><div class=wrap>'+Object.entries(themes).map(([n,c])=>`<button class="${n===s.theme?'selected':''}" onclick="s.theme='${n}';draw()"><span class=dot style="background:${c}"></span>${n}</button>`).join('')+'</div><div class=line></div><div class=wrap><input type=file accept="image/*" onchange="imagePick(this)"><button onclick="s.bg=String();draw()">Clear background</button></div></article><article class=box><h2>Visible sections</h2><p>Hiding a section keeps its preferences active.</p><div class=wrap>'+pages.slice(1,10).map((n,i)=>`<button class="${s.hide.includes(i+1)?'':'on'}" onclick="toggle('hide',${i+1})">${n}</button>`).join('')+'</div></article><article class=box><h2>Megumin V11</h2><p>'+esc(actual)+'</p><small>Chat Completion only. Only Generate once can request a separate model call. Use the main switch to pause Reverie.</small></article>'}
 async function imagePick(el){let f=el.files[0];if(!f)return;try{let img=await createImageBitmap(f),c=document.createElement('canvas'),ratio=Math.min(1,1300/img.width,1000/img.height);c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);s.bg=c.toDataURL('image/jpeg',.78);draw()}catch{toastMsg('Try a PNG or JPEG')}}
 const colors=['#c5a5ff','#ffb399','#6ddcc7','#9abfff','#f99cbc','#84d9ac','#f4cb86','#8cd9ff','#f6ce84','#f6ce84','#a4b1d1','#a29bfe']
 const tints=['#c5a5ff','#96b4ff','#f29b80','#d4ddf2','#ffb6dc','#babac1','#82dfbb','#b0a7ff']
 let expanded=[],hostInfo=null,actual='',lastConfig='',busy=false
-const groups=[[0,1,2,10,24,25,26,27,28,36,40,41,46],[3,4,7,12,13,14,15,16,17,18,19,32,37,38],[33,34,35,39,5,6,8,9,11,21,22,23,20,29,31]]
+const groups=[[0,1,2,10,24,25,26,27,28,36,40,41,46],[3,4,7,12,13,14,15,16,17,18,19,32,37,38],[33,34,35,39,5,6,8,9,11,21,22,23,20,29]]
 function grouped(ids){
  if(page!==0||search.value.trim()||filter!=='All')return ids.map(card).join('')
  return groups.map((g,j)=>{
@@ -451,8 +539,8 @@ function compile(config=''){
  return {text:out.length?heading+'\n'+out.join('\n'):'',once:JSON.stringify(s.layers['Next Reply']||{}),conflict:conflicts.join(' • ')}
  }finally{s.scope=before}
 }
-function promptText(){return [compile(lastConfig).text,slots()].filter(Boolean).join('\n')}
-function liveJournal(){let h=host.history();return '<article class=box><h2>Pinned journal</h2><p>Local to this chat. Pins are never added to the prompt.</p>'+s.pins.map((m,j)=>'<details><summary>'+esc(m.who)+' · '+esc(m.text.slice(0,45))+'</summary>'+esc(m.text)+'<button onclick="s.pins.splice('+j+',1);draw()">Unpin</button></details>').join('')+'<div class=line></div><details><summary>Recent timeline · '+h.length+' messages</summary>'+h.map((m,j)=>'<p><button class=tiny onclick="pin('+j+')">☆ Pin</button> '+esc(m.who)+' · '+esc(m.text.slice(0,90))+'</p>').reverse().join('')+'</details></article>'}
+function promptText(){return [compile(lastConfig).text,slots()?protocol()+slots():''].filter(Boolean).join('\n')}
+function liveJournal(){let h=host.history();return (host.pins?.()||[]).map(([title,t],j)=>'<details class=box><summary>'+esc(title)+'</summary><pre>'+esc(t)+'</pre><button onclick="host.unpin('+j+');render()">Unpin</button></details>').join('')+'<article class=box><h2>Pinned journal</h2><p>Local to this chat. Pins are never added to the prompt.</p>'+s.pins.map((m,j)=>'<details><summary>'+esc(m.who)+' · '+esc(m.text.slice(0,45))+'</summary>'+esc(m.text)+'<button onclick="s.pins.splice('+j+',1);draw()">Unpin</button></details>').join('')+'<div class=line></div><details><summary>Recent timeline · '+h.length+' messages</summary>'+h.map((m,j)=>'<p><button class=tiny onclick="pin('+j+')">☆ Pin</button> '+esc(m.who)+' · '+esc(m.text.slice(0,90))+'</p>').reverse().join('')+'</details></article>'}
 function pin(j){let m=host.history()[j];if(m&&!s.pins.some(p=>p.text===m.text))s.pins.push(m);draw()}
 function syncPanel(){lastConfig="";
  if(!host)return
@@ -464,7 +552,7 @@ function syncPanel(){lastConfig="";
  seed();thread=-1;pop.close();draw(false)
 }
 if(host){
- window.RV={allDefs:()=>rvDefs,toggleBlock(k){const d=rvDefs.find(x=>x.key===k);if(d&&hostInfo.chat&&s.on)setBlock(k,"mode",spec(d).mode==="Off"?"Integrated":"Off")},blockState:()=>s.on&&hostInfo?.chat?configured():[],slots:()=>hostInfo?.chat?slots():'',refreshBlocks(){if(page===12&&!waiting&&!document.activeElement?.matches('select'))render()},refresh:syncPanel,compile,status(t){actual=t;if($('linkStatus'))$('linkStatus').textContent=t},consume(once){if(once&&once===JSON.stringify(s.layers['Next Reply']||{})){delete s.layers['Next Reply'];draw()}}}
+ window.RV={protocol,blockFormat,conflict(t){dialog('<h2>Megumin preferences may compete</h2><p>'+esc(t)+'</p><button onclick="pop.close()">Keep both</button>')},allDefs:()=>rvDefs,toggleBlock(k){const d=rvDefs.find(x=>x.key===k);if(d&&hostInfo.chat&&s.on)setBlock(k,"mode",spec(d).mode==="Off"?"Integrated":"Off")},blockState:()=>s.on&&hostInfo?.chat?configured():[],slots:()=>hostInfo?.chat?slots():'',refreshBlocks(){if(page===12&&!waiting&&!document.activeElement?.matches('select'))render()},refresh:syncPanel,compile,status(t){actual=t;if($('linkStatus'))$('linkStatus').textContent=t},consume(once){if(once&&once===JSON.stringify(s.layers['Next Reply']||{})){delete s.layers['Next Reply'];draw()}}}
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.open)host.closePanel()})
  syncPanel()
 }else{seed();branch=s.scope==='Branch'||(!!s.branch&&['Scene','Next Reply'].includes(s.scope));draw()}
