@@ -1002,6 +1002,14 @@ jQuery(async () => {
         })();
         // Keep the native rendering and save handlers; Reverie is the single launcher.
         window.ReverieNative = {
+            activeTab() { return tabsUI[currentTab]?.title || "Engine tools"; },
+            isDirty() { return !!isDevEngineDirty; },
+            storyConfig() {
+                const key = getCharacterKey() || "default";
+                if (!localProfile || (_loadedProfileKey && key !== _loadedProfileKey)) return null;
+                const cfg = localProfile.storyConfig || {};
+                return { enabled: cfg.enabled !== false, values: Object.fromEntries(["length", "culture", "pace", "friction", "difficulty", "pov"].map(k => [k, String(cfg[k] || "")])) };
+            },
             open(id) {
                 const index = tabIndex(id);
                 if (index < 0) return false;
@@ -1012,7 +1020,7 @@ jQuery(async () => {
         };
         await import("./reverie-engine.js");
         boot.loading = false;
-        console.info("[Reverie Suite] Startup complete (beta hotfix 01).");
+        console.info("[Reverie Suite] Startup complete (2.1 beta).");
     } catch (e) {
         boot.loading = false;
         boot.failed = true;

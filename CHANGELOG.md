@@ -1,3 +1,14 @@
+# 2.1.0-beta — contextual engine integration
+
+- Include the prior startup hotfix; keep one launcher and one native prompt bridge.
+- Fix unreadable story setup labels and keep Engine tools expanded. Contextual native pages share the Reverie content area on desktop with full-window navigation on mobile.
+- Add scoped ownership for six shared story fields, profile migration/export/import, and explicit handling of native custom multiline rules.
+- Make scene-adaptive default filtering opt-in; keep unaffected selections when resolving a conflicting pair.
+- Keep seven depth levels; add psychology modes and more specific relationship guidance. Show fewer choices by default without removing previous options.
+- Add presentation-only Cast record views, preserving complete state/editing and duplicate-name review.
+- Add last-request text estimates and effective preference scopes to Prompt Inspector. Do not store full request text without capture consent.
+- Retain the 2.0 preset plus upstream compatibility presets. No schema or storage namespace change.
+
 # 2.0.0-beta — integration build
 
 - Bundle the original Megumin 11.5 engine, data, assets, renderers, state and workers; keep upstream storage identity and credits.

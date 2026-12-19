@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.0.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.1.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -31,6 +31,23 @@ ok('depth levels increase selected relationship guidance',()=>{s.layers={Chat:{7
 ok('all main pages and settings produce markup',()=>{for(let i=0;i<13;i++)go(i);for(let i=0;i<rows.length;i++)if(usable(i))assert.ok(cardBody(i).length);assert.ok(!sidebarMarkup().includes('>Studio<'))});
 ok('no invalid foundation choices and no hidden row selected',()=>{for(const scene of scenes)for(const [i,vals] of Object.entries(scene[5]))if(Array.isArray(vals))for(const v of vals){assert.ok(rows[i].o.includes(v));assert.ok(usable(+i))}});
 ok('no default budget omission',()=>{s.layers={Chat:{42:['Experimental'],71:['Green flag','Red flag','Black flag'],72:['Obsession','Jealousy'],73:['Dead Dove']}};assert.ok(!compile('','').decisions.some(x=>x.endsWith('→ budget')))});
+ok('per-setting source wins through scopes; other preferences preserved',()=>{
+ s.layers={Global:{rvOwners:{12:'Megumin'}},Chat:{12:['Short'],rvOwners:{12:'Reverie'}}};s.scope='Chat';
+ assert.equal(ownerFor(12),'Reverie');
+ const plan=resolveSettings({12:['Short']},'<config>\n- length: long\n- pace: steady\n</config>');
+ assert.ok(!plan.config.includes('length:'));assert.ok(plan.config.includes('pace: steady'));assert.ok(!plan.rowsOff.has(12));
+ s.layers.Chat.rvOwners[12]='Megumin';const native=resolveSettings({12:['Short']},'<config>\n- length: long\n</config>');assert.ok(native.rowsOff.has(12));assert.ok(native.config.includes('length: long'));
+ s.layers.Chat={12:['Short'],rvOwners:{12:'Reverie'}};const multi=resolveSettings({12:['Short']},'<config>\n- length: custom\n second line\n</config>');assert.ok(multi.rowsOff.has(12));assert.ok(multi.config.includes('second line'));
+});
+ok('seven depths remain and psychology modes are individual choices',()=>{
+ assert.equal(levels.length,7);assert.ok(rows[47].o.includes('Layered & Complex'));assert.ok(rows[47].o.includes('Dark Psychology'));const sizes=levels.map(level=>detailedRule12(47,['Dark Psychology'],{42:[level]}).length);assert.ok(sizes.every((n,i)=>!i||n>sizes[i-1]));assert.notEqual(optionGuide(47,'Natural'),optionGuide(47,'Dark Psychology'));
+});
+ok('effective preference audit retains settings selected in chat',()=>{
+ s.layers={Chat:{71:['Morally gray'],72:['Obsession'],73:['Dead Dove'],42:['Experimental']}};s.sceneAdaptive=false;const p=compile('','');assert.ok(p.usedInfo.some(x=>x.id===73&&x.scope==='Chat'&&x.values.includes('Dead Dove')));
+});
+ok('engine tools not collapsible',()=>{
+ host={};const markup=nativeTools(0);assert.ok(markup.includes('rv-engine-grid'));assert.ok(!markup.includes('<details'));host=null;
+});
 ok('captured text escaping preserves names in any script',()=>{assert.equal(esc('Location: الرياض <x>'),'Location: الرياض &lt;x&gt;')});
 ok('block frequency instructions do not conflict',()=>{const d=configured().find(x=>x.key==='Cast');d.frequency='Every Reply';assert.ok(blockFormat(d).includes('Refresh relevant fields'));assert.ok(protocol().includes('Follow the update frequency'));});
 `,sandbox);
@@ -60,7 +77,7 @@ const hookSource=between('const frameTurn=','bus.on(E.MESSAGE_RECEIVED')+between
 const hookContext={console,assert,ok,hookPlan,window:{}};
 vm.runInNewContext(hookSource+`
 let nativeRegistry=null,kind='normal',cache='["card","chat"]',connected=true,seq=1,pending=null,auditText='',guide10='',captureId='',context={};
-const ctx=()=>context,key=()=>cache,megOn=()=>true,app={isActiveRV:()=>true,allowOtherPresets:()=>true,compile:(config)=>({...hookPlan,config,once:'{}',timer:'{}'}),slots:()=>'<RV_Cast>[record]</RV_Cast>',protocol:()=> 'Use canonical names.',keepContext(){}},ui=()=>app,liveBlocks=()=>[{key:'Cast',mode:'Integrated'}],memory=()=>'[["Cast","Roman",{"Goal":"Work"}]]',reconcile10=t=>t.replace(/<rv10_engine>([\\s\\S]*?)<\\/rv10_engine>/g,'$1'),cleanRVWords=t=>t,keep10=()=>{},update=()=>{};
+const estimateText=t=>Math.ceil(String(t||'').length/3.8),snapshotText=arr=>arr.map(x=>x.content).join(' ');const ctx=()=>context,key=()=>cache,megOn=()=>true,app={isActiveRV:()=>true,allowOtherPresets:()=>true,compile:(config)=>({...hookPlan,config,once:'{}',timer:'{}'}),slots:()=>'<RV_Cast>[record]</RV_Cast>',protocol:()=> 'Use canonical names.',keepContext(){}},ui=()=>app,liveBlocks=()=>[{key:'Cast',mode:'Integrated'}],memory=()=>'[["Cast","Roman",{"Goal":"Work"}]]',reconcile10=t=>t.replace(/<rv10_engine>([\\s\\S]*?)<\\/rv10_engine>/g,'$1'),cleanRVWords=t=>t,keep10=()=>{},update=()=>{};
 const fixture=()=>[{role:'system',content:'<rv10_engine>Base engine</rv10_engine> <rv10_cast/>'},{role:'system',content:'<rv10_config><config>length</config></rv10_config>'},{role:'assistant',content:'Previous prose <RV_Notebook>private</RV_Notebook>'},{role:'user',content:'<rv10_turn><turn_notes><Blocks><World_State>native</World_State></Blocks></turn_notes></rv10_turn><rv10_format>format</rv10_format><rv10_write/> Write in English only. Keep narration, dialogue and tracker values in English.'}];
 ok('prompt hook sends selected dark guidance and one record envelope',()=>{const m=fixture();apply({messages:m},'normal');const t=m.map(x=>x.content).join(' ');assert.ok(t.includes('Dark Fiction & Themes — Dead Dove'));assert.ok(t.includes('Obsession'));assert.ok(t.includes('<RV_Cast>[record]</RV_Cast>'));assert.ok(t.includes('<World_State>native</World_State>'));assert.ok(!t.includes('<rv10_write/>'));assert.ok(!t.includes('private</RV_Notebook>'));assert.equal((t.match(/<Blocks>/g)||[]).length,1)});
 ok('native fields have a single owning record',()=>{let t=nativeRecordOwnership('<World_State>state</World_State><Bonds>bond</Bonds>');assert.ok(t.includes('World State owns'));assert.ok(t.includes('Bonds owns'));assert.ok(t.includes('do not duplicate numeric scores'))});

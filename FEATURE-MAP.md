@@ -1,3 +1,7 @@
+# 2.1 beta integration note
+
+All controls in the 2.0 mapping below remain available. The shared fields length, culture, pace, friction, difficulty and POV now expose a scoped instruction source on their Reverie cards. One recognized field is emitted from either Reverie or the native configuration, not both; custom multiline engine rules remain with the engine. Native tools are always visible and open contextually in the Reverie shell. The record views are filters over the existing Cast group, not additional model blocks. The payload audit lists actual effective Reverie choices and estimates after the hook. No provider-level semantic deduplication is claimed.
+
 # Megumin 11.5 × Reverie integration map
 
 ## Source-based inventory
