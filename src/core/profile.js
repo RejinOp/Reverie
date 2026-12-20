@@ -980,7 +980,7 @@ export function deleteCustomBlockEverywhere(id) {
     saveSettingsDebounced();
 }
 
-export function saveProfileToMemory() {
+export function saveProfileToMemory(options) {
     const key = getCharacterKey() || "default";
 
     // `key` is the live truth; localProfile belongs to _loadedProfileKey, which is set in
@@ -1000,7 +1000,7 @@ export function saveProfileToMemory() {
 
     _profileSavePending = false;
     const ruleBox = $("#ps_main_current_rule");
-    if (ruleBox.length > 0) { localProfile.aiRule = ruleBox.val(); }
+    if (ruleBox.length > 0 && options?.skipRuleBoxRead !== true) { localProfile.aiRule = ruleBox.val(); }
 
     // Invalidate the optimized archived-set cache when profile changes
     if (localProfile?.memoryCore) {

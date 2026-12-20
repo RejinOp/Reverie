@@ -1,3 +1,7 @@
+# 2.4 cumulative additions
+
+See ROADMAP.md for the phase-by-phase completion matrix. Six mapped Story Config fields now edit the same Megumin profile directly. Other native features remain accessible through the original renderers with the unified tool directory/switcher. New installation checks, continuity review, selective backup, recovery history, scope-aware conflict resolution and profile comparison do not remove previous features.
+
 # 2.1 beta integration note
 
 All controls in the 2.0 mapping below remain available. The shared fields length, culture, pace, friction, difficulty and POV now expose a scoped instruction source on their Reverie cards. One recognized field is emitted from either Reverie or the native configuration, not both; custom multiline engine rules remain with the engine. Native tools are always visible and open contextually in the Reverie shell. The record views are filters over the existing Cast group, not additional model blocks. The payload audit lists actual effective Reverie choices and estimates after the hook. No provider-level semantic deduplication is claimed.

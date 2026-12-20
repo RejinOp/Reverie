@@ -1,4 +1,4 @@
-# Reverie Suite 2.2.0-beta
+# Reverie Suite 2.4.0-beta
 
 A single SillyTavern extension combining Reverie's preference and record system with the actual Megumin Suite 11.5 engine. The upstream runtime modules are bundled locally; no separate Megumin installation is required. This is an integration beta, not a production-tested release.
 
@@ -7,20 +7,20 @@ A single SillyTavern extension combining Reverie's preference and record system 
 1. Back up your SillyTavern user data, extension settings, presets, and chats. Export custom profiles if desired.
 2. **Disable both standalone Megumin Suite and standalone Reverie before installing this build.** Do not delete their data or presets while testing. Refresh after disabling. Loading both engines could otherwise register duplicate prompt hooks or background workers.
 3. Install this repository as a third-party SillyTavern extension (Extensions → Install Extension, using your own repo URL). To use the Chat ZIP locally, extract the `Reverie-Suite/` folder into the same third-party extension directory where your previous extensions are installed. Put it alongside other extensions, not inside Megumin's folder. On a phone accessing a remote ST server, install on the server, not on the phone.
-4. Import `Presets/Reverie-2.2.0-beta.json` from **AI Response Configuration → Import Preset**. Select it from the Chat Completion preset menu. Check Extensions → Regex for the bundled scripts, and avoid enabling duplicate scripts from old Reverie or Megumin presets for this preset.
+4. Import `Presets/Reverie-2.4.0-beta.json` from **AI Response Configuration → Import Preset**. Select it from the Chat Completion preset menu. Check Extensions → Regex for the bundled scripts, and avoid enabling duplicate scripts from old Reverie or Megumin presets for this preset.
 5. Reload SillyTavern. Open the moon button. Profiles is the second entry. Enable the story-record groups that you want in Blocks; choose the Integrated mode for model-written records. A group set to Display Only does not ask the model to produce new data. On Demand is a separate confirmed request.
 6. In Overview → Engine tools, use Engine & story config to configure the original Megumin engine, and Model loadouts to open its actual model setup. Do not confuse the native loadout (which can configure engine knobs) with the Reverie family guide (which changes writing guidance only).
 7. Continue an existing chat or test a new chat. Check Prompt Inspector after a response for the assembled text and status. Verify a reply has the requested records and that the state editor is readable.
 
-### Updating from 2.0 beta with GitHub Desktop
+### Updating with GitHub Desktop
 
-Close SillyTavern. Extract the **GitHub ZIP** to a temporary folder, or use the **Update-only ZIP** if your repository already contains the complete 2.0 beta. Copy the ZIP contents into the local Reverie repository root (not a nested folder), overwrite matching files, and keep the hidden .git folder. Commit and Push origin in GitHub Desktop. Update the extension on the SillyTavern server, reload, and import the new preset. Previous 2.0 and upstream presets are retained; select one preset at a time. No chat data needs to be deleted.
+Close SillyTavern. Extract the **GitHub ZIP** to a temporary folder, or use the **Update-only ZIP** only if your repository already contains the complete 2.2.0-beta. Copy the ZIP contents into the local Reverie repository root (not a nested folder), overwrite matching files, and keep the hidden .git folder. Commit and Push origin in GitHub Desktop. Update the extension on the SillyTavern server, reload, and import the new preset. Previous 2.0 and upstream presets are retained; select one preset at a time. No chat data needs to be deleted.
 
 ## One launcher, two layers of controls
 
 The nine primary pages are Overview, Profiles, Characters, Dialogue, Writing, Relationships, Story & World, Continuity and Blocks. Each relevant page has an always-visible **Engine tools** section for the original native controls. On desktop these open over the content area inside the Reverie shell, leaving the Reverie sidebar visible; on smaller screens they use the full available window. Back to Reverie and Save & return preserve the native save and dirty-editor checks. The underlying native renderers and handlers are reused, not cloned. The native dock/launcher are hidden in this integrated workflow. On Budget & Engine Tools (under Extra), Images, Chomusuke, and Engine Settings are available.
 
-This beta does not yet inline every native control into the Reverie accordion cards. The source and controls remain available, including legacy tools, so a later consolidation can be done field by field without throwing away working functionality.
+Six shared Story Config fields are now editable inline from their Reverie cards. All other complex native controls retain their original renderers and handlers; use the searchable tool directory or switcher. This is not a complete rewrite of all native controls.
 
 ## Where to find the new controls
 
@@ -28,6 +28,19 @@ This beta does not yet inline every native control into the Reverie accordion ca
 - **Extra → Appearance → Data management:** export/import a Reverie backup and create or restore a chat-bound local recovery point. A backup does not include chat history, Megumin native settings or local background images.
 - **Extra → Prompt Inspector:** review Reverie guidance, effective scopes, exact repeated lines, native hook diagnostics and optional one-turn pre-provider capture. Provider-injected hidden prompts remain outside the extension's visibility.
 - **Model Setup:** automatic family classification now displays the model/provider evidence and confidence. This remains a heuristic and does not benchmark model capability.
+
+## What's new in 2.4
+
+- **Overview and preference cards:** edit the original native length, culture, pace, friction, difficulty and POV settings without leaving the relevant card; choose the native instruction source if desired. Native scope/sync settings still apply.
+- **Engine tools:** search all 16 real tools. Switch tools in the native content area while preserving save/dirty checks.
+- **Prompt Inspector:** inspect next-reply conflicts, their scopes, and native effective field values. Resolve a known pair for just the next reply. The next-reply choice expires through the original consumption pipeline on successful generation.
+- **Continuity → Continuity review:** browse current facts, inference markers, open threads, event changes and reply provenance, plus structural review hints. Private Notebook is excluded; no extra generation occurs.
+- **Profiles → Compare profiles:** compare stored choices, notes and mapped ownership, including inherit versus explicitly off.
+- **Extra → Appearance → Data management:** export shared-only or active-chat data; review and selectively restore shared, character and chat settings. Recover up to five recent settings snapshots per chat in the current browser; an import stops if the recovery point cannot be saved. Native Megumin settings and chat files are backed up separately via SillyTavern.
+- **Extra → Appearance → Run checks:** local integration diagnostics include preset and regex structure when available. Unknown host information is not a passing check.
+- **Instruction depth → Compare depth impact:** inspect differences in estimates without modifying preferences. All seven levels remain.
+
+See ROADMAP.md for completed work, limitations and the live acceptance checklist.
 
 ## What's new in 2.2
 
@@ -65,7 +78,7 @@ Each preference category offers a custom named choice with an English instructio
 
 ## Validation
 
-Run `bash tests/validate.sh`. The tests simulate the host and exercise prompt compilation, native frame conversion, other-preset guidance, privacy, identity review, record state, scope and profile behavior. See VALIDATION.txt. No real SillyTavern server, connected provider, or physical mobile device was available for this beta. A headless browser launch was attempted but the installed Chromium wrapper had no browser binary. Visual and live-host checks remain pending. Back up before trying it. If something fails, disable this extension and re-enable the previous copies; do not run both together.
+Run `bash tests/validate.sh`. The tests simulate the host and exercise prompt compilation, native frame conversion, other-preset guidance, privacy, identity review, record state, scope and profile behavior. See VALIDATION.txt. No real SillyTavern server, connected provider, or physical mobile device was available for this beta. The installed Chromium wrapper has no browser binary, so physical/mobile and desktop visual execution remain unverified. Visual and live-host checks remain pending. Back up before trying it. If something fails, disable this extension and re-enable the previous copies; do not run both together.
 
 ## Credits and licensing
 

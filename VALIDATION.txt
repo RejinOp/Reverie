@@ -1,4 +1,4 @@
-PASS 804 internal import references
+PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
 PASS all seven depths and four optional foundations
 PASS old studio selections migrate to merged settings
@@ -6,6 +6,7 @@ PASS legacy character flags migrate to separate relationship conduct
 PASS legacy relationship prompt edits and custom choices migrate with their category
 PASS backup envelope contains portable Reverie settings only
 PASS model detection reports its evidence without claiming capability testing
+PASS per-character moral, conduct and attachment overrides compile independently
 PASS prompt health identifies exact repeated lines only
 PASS new dark guidance only selected as explicit themes
 PASS custom group guidance independently active
@@ -22,6 +23,16 @@ PASS effective preference audit retains settings selected in chat
 PASS engine tools not collapsible
 PASS captured text escaping preserves names in any script
 PASS block frequency instructions do not conflict
+PASS backup validates freshly seeded settings and rejects malformed row arrays
+PASS backup rejects prototype keys and alias cycles
+PASS shared-only restore preserves chat, character and active-chat aliases
+PASS separate per-chat recovery history retains up to five checkpoints
+PASS profile comparison distinguishes unset, explicitly off, notes and owner
+PASS next-reply conflict scan uses effective scope without mutating edited scope
+PASS equal-scope conflicting independent categories remain and are reported
+PASS more-specific conflict wins without deleting saved lower-scope selections
+PASS native directory finds all 16 authentic endpoints and filters by query
+PASS depth comparison and continuity review produce separate panels
 PASS legacy records read in consolidated group
 PASS surname and first-name identity candidates
 PASS unconfirmed names do not merge
@@ -31,16 +42,22 @@ PASS blank snapshot clears inherited record
 PASS revert returns preceding state
 PASS notebook stripping and opt-in memory
 PASS pins are included only when marked for context
+PASS continuity audit traces changes and excludes private notebook
 PASS paired preset slots and English defaults valid
 PASS regexes compile and handle truncated notes and notebooks
-34 regression checks passed
+PASS installation diagnostics recognize the paired preset and bundled regex
+PASS installation diagnostics handle disabled anchors and invalid duplicate regexes
+47 regression checks passed
 PASS prompt hook sends selected dark guidance and one record envelope
 PASS native fields have a single owning record
 PASS unframed V11 exact anchors become paired frames
 PASS non-Megumin preset receives one integrated record envelope
 PASS quiet and impersonate ignore story injection
 PASS dry-run request unchanged
-Total checks: 40
-Browser smoke: attempted with Playwright and system Chromium; the Chromium launcher has no installed executable, so desktop/mobile layout was not runtime-verified. No live SillyTavern server or provider call was performed.
+PASS inline native editor uses actual Story Config definition and save pipeline
+PASS inline native editor refuses stale profile, unsupported field and dirty editor
+PASS mobile fallback does not depend on native renderer refresh and preserves open groups
+Total checks: 56
 
-2.2.0-beta additions covered by regression checks: moral/relationship taxonomy migration (including custom prompt edits), per-character alignment overrides, scored name matching, model-detection evidence, prompt health, backup envelope validation, and alias persistence. Live provider-side prompt processing, mobile hardware and actual native settings migrations still require manual testing.
+Browser launch: attempted using Playwright and system Chromium; browser executable unavailable (broken Chromium installation). Mobile visual execution and live SillyTavern/provider tests remain pending.
+The regression suite uses a simulated host, not live provider requests. The paired 2.4 preset differs from the 2.2 preset only in its name; native V10/V11 presets remain byte-identical.

@@ -1,3 +1,4 @@
+import { storyConfigFields, applyStoryConfigDefaults, isStandingConfigField } from "./src/features/storyconfig/config.js";
 import { tabIndex } from "./src/ui/tabs.js";
 /* eslint-disable no-undef */
 import { extension_settings, getContext } from "../../../extensions.js";
@@ -1003,12 +1004,42 @@ jQuery(async () => {
         // Keep the native rendering and save handlers; Reverie is the single launcher.
         window.ReverieNative = {
             activeTab() { return tabsUI[currentTab]?.title || "Engine tools"; },
+            activeTabId() { return tabsUI[currentTab]?.id || ""; },
+            tabs() { return tabsUI.map(({id,title})=>({id,title})); },
+            async navigate(id) {
+                const target = tabIndex(id);
+                if(target < 0) return false;
+                if(isDevEngineDirty) {
+                    if(!(await confirmPopup("Switch tools without saving?", "Your custom preset has unsaved edits. Switching loses these edits.", {ok:"Switch",cancel:"Stay"}))) return false;
+                    setDevEngineDirty(false);
+                }
+                saveProfileToMemory();
+                switchTab(target);
+                return true;
+            },
             isDirty() { return !!isDevEngineDirty; },
             storyConfig() {
                 const key = getCharacterKey() || "default";
                 if (!localProfile || (_loadedProfileKey && key !== _loadedProfileKey)) return null;
                 const cfg = localProfile.storyConfig || {};
                 return { enabled: cfg.enabled !== false, values: Object.fromEntries(["length", "culture", "pace", "friction", "difficulty", "pov"].map(k => [k, String(cfg[k] || "")])) };
+            },
+            storyField(id) {
+                const key=getCharacterKey() || "default";
+                if(!localProfile?.storyConfig || !_loadedProfileKey || key!==_loadedProfileKey) return null;
+                const f=storyConfigFields.find(x=>x.key===id);
+                if(!f || !["length","culture","pace","friction","difficulty","pov"].includes(id)) return null;
+                return {key:id, label:f.label, hint:f.hint, value:String(localProfile.storyConfig[id]||""), standing:isStandingConfigField(id), defaultLabel:f.defaultLabel||"Preset default", options:(f.options||[]).map(o=>typeof o==="string"?{label:o,value:o}:{label:o.label,value:o.value}), chips:f.chips||[]};
+            },
+            setStoryField(id,value) {
+                const data=this.storyField(id);
+                if(!data || typeof value!=="string" || value.length>3000 || isDevEngineDirty) return false;
+                localProfile.storyConfig[id]=value.trim();
+                applyStoryConfigDefaults(localProfile.storyConfig);
+                // The inline control edits the same profile and uses the native save and sync pipeline.
+                // Do not read a possibly stale hidden native rule textarea.
+                saveProfileToMemory({skipRuleBoxRead:true});
+                return true;
             },
             open(id) {
                 const index = tabIndex(id);
@@ -1020,7 +1051,7 @@ jQuery(async () => {
         };
         await import("./reverie-engine.js");
         boot.loading = false;
-        console.info("[Reverie Suite] Startup complete (2.1 beta).");
+        console.info("[Reverie Suite] Startup complete (2.4 beta).");
     } catch (e) {
         boot.loading = false;
         boot.failed = true;

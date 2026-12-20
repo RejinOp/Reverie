@@ -1,3 +1,14 @@
+# 2.4.0-beta — cumulative roadmap update
+
+- Add read-only installation checks for duplicate launchers, native integration, bootstrap, active preset anchors and accessible preset regex definitions. Missing host information is explicitly unverified.
+- Add direct editing of six shared Story Config fields using original native definitions, normalization, save and sync. The user can choose the Engine setting as the source of the overlapping Reverie preference. Other native tools remain intact, searchable and switchable through a common header with dirty-editor protection.
+- Make standalone mobile records independent of native renderer refresh; preserve expanded non-private record groups across repaints; correct viewport-relative launcher coordinates and contrast.
+- Add next-reply conflict review with scope labels and a targeted one-reply resolution. Equal-scope independent choices remain active and flagged; more-specific scopes take precedence without deleting saved lower-scope choices.
+- Add continuity review for current non-private records, recent changes, reply provenance, knowledge, threads and conservative consistency checks. Review hints do not claim semantic truth or run an extra model.
+- Add validated selective backup import, shared-only export, per-chat local recovery history (up to five snapshots), profile comparison including notes and instruction ownership, and a non-mutating depth impact preview.
+- Retain the paired preset unchanged except its display/version name. Preserve the regex IDs, previous presets, custom options, all seven depth levels, roleplay controls, upstream runtime, license and native storage identity.
+- Beta validation: simulated-host tests and static import/syntax checks. Live provider, physical mobile and full historical data migration remain pending.
+
 # 2.2.0-beta — prompt intelligence, identity and recovery
 
 - Separate moral alignment from relationship conduct. Existing Green/Red/Black flag selections migrate to the new Relationship Conduct row without losing choices.

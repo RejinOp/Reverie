@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.2.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.4.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -75,9 +75,57 @@ ok('engine tools not collapsible',()=>{
 ok('captured text escaping preserves names in any script',()=>{assert.equal(esc('Location: الرياض <x>'),'Location: الرياض &lt;x&gt;')});
 ok('block frequency instructions do not conflict',()=>{const d=configured().find(x=>x.key==='Cast');d.frequency='Every Reply';assert.ok(blockFormat(d).includes('Refresh relevant fields'));assert.ok(protocol().includes('Follow the update frequency'));});
 `,sandbox);
+vm.runInContext(String.raw`
+s=structuredClone(initial);seed();
+ok('backup validates freshly seeded settings and rejects malformed row arrays',()=>{
+ const obj=backupObject();assert.ok(validateBackup(obj).profiles.length);obj.settings.layers.Chat={1:'broken'};assert.throws(()=>validateBackup(obj),/Invalid choice list/);
+});
+ok('backup rejects prototype keys and alias cycles',()=>{
+ const obj=backupObject();obj.settings.aliases=JSON.parse('{"__proto__":"bad"}');assert.throws(()=>validateBackup(obj),/Unsafe property/);
+ obj.settings.aliases={roman:'Roman Petrov','roman petrov':'Roman'};assert.throws(()=>validateBackup(obj),/Circular identity/);
+});
+ok('shared-only restore preserves chat, character and active-chat aliases',()=>{
+ s.layers={Global:{1:['Faithful']},Character:{4:['Natural']},Chat:{74:['Red flag']},Scene:{},'Next Reply':{}};s.aliases={roman:'Roman Petrov'};
+ let raw=validateBackup(backupObject());raw.layers.Global={1:['Strict']};raw.layers.Chat={74:['Black flag']};raw.aliases={different:'Other Person'};
+ const next=selectBackup(raw,true,false,false);assert.equal(next.layers.Global[1][0],'Strict');assert.equal(next.layers.Chat[74][0],'Red flag');assert.equal(next.layers.Character[4][0],'Natural');assert.equal(next.aliases.roman,'Roman Petrov');
+ const n2=selectBackup(raw,false,true,false);assert.equal(n2.layers.Global[1][0],'Faithful');assert.equal(n2.layers.Chat[74][0],'Black flag');assert.equal(n2.aliases.different,'Other Person');
+});
+ok('separate per-chat recovery history retains up to five checkpoints',()=>{
+ const originalGet=localStorage.getItem,originalSet=localStorage.setItem,db=new Map();localStorage.getItem=k=>db.get(k)||null;localStorage.setItem=(k,v)=>db.set(k,v);
+ hostInfo={id:'chat-A'};for(let j=0;j<7;j++)assert.equal(checkpoint('Before '+j),true);
+ assert.equal(recoveryHistory().length,5);assert.equal(recoveryHistory()[0].reason,'Before 6');
+ hostInfo={id:'chat-B'};assert.equal(recoveryHistory().length,0);assert.equal(checkpoint(),true);hostInfo={id:'chat-A'};assert.equal(recoveryHistory().length,5);
+ localStorage.setItem=()=>{throw Error('Quota')};assert.equal(checkpoint(),false);
+ localStorage.getItem=originalGet;localStorage.setItem=originalSet;hostInfo=null;
+});
+ok('profile comparison distinguishes unset, explicitly off, notes and owner',()=>{
+ const a={data:{1:[],12:['Short']},notes:{12:'Keep it brief.'},owners:{12:'Megumin'}};
+ const b={data:{12:['Short']},notes:{12:'Do not skip.'},owners:{12:'Reverie'}};
+ const d=profileDifferences(a,b);assert.ok(d.some(x=>x.id===1&&x.left.length===0&&x.right===null));assert.ok(d.some(x=>x.id===12&&x.lo==='Megumin'&&x.ro==='Reverie'&&x.ln!==x.rn));
+});
+ok('next-reply conflict scan uses effective scope without mutating edited scope',()=>{
+ s.layers={Global:{17:['Objective']},Chat:{38:['Open Thoughts']},'Next Reply':{}};s.scope='Global';
+ assert.ok(nextConflicts().some(x=>x.i===17&&x.j===38&&x.first==='Global'&&x.second==='Chat'));assert.equal(s.scope,'Global');
+});
+ok('equal-scope conflicting independent categories remain and are reported',()=>{
+ s.layers={Chat:{17:['Objective'],38:['Open Thoughts']}};s.scope='Chat';const plan=compile('','');
+ assert.ok(plan.usedInfo.some(x=>x.id===17));assert.ok(plan.usedInfo.some(x=>x.id===38));assert.ok(plan.decisions.some(x=>x.includes('both retained at equal scope')));
+});
+ok('more-specific conflict wins without deleting saved lower-scope selections',()=>{
+ s.layers={Global:{17:['Objective']},Chat:{38:['Open Thoughts']}};s.scope='Chat';const plan=compile('','');
+ assert.ok(!plan.usedInfo.some(x=>x.id===17));assert.ok(plan.usedInfo.some(x=>x.id===38));assert.equal(s.layers.Global[17][0],'Objective');
+});
+ok('native directory finds all 16 authentic endpoints and filters by query',()=>{
+ host={};assert.equal((nativeDirectory().match(/data-engine-tool=/g)||[]).length,16);assert.ok(nativeDirectory('NPC').includes('data-engine-tool="npc"'));assert.equal(nativeDirectory('zzzz-no-result'),'');host=null;
+});
+ok('depth comparison and continuity review produce separate panels',()=>{
+ s.layers={Chat:{42:['Exhaustive'],71:['Morally gray']}};const before=portable();depthComparison();assert.equal(portable(),before);assert.ok(continuityPanel().includes('Continuity review'));
+});
+`,sandbox);
+
 function between(a,b){return index.slice(index.indexOf(a),index.indexOf(b,index.indexOf(a)))}
 const statePrefix=`let c={chat:[],chatMetadata:{reverieV2:{aliases:{},identityDecisions:{}}}},ctx=()=>c,generated=new WeakMap(),stateBridge=null;function knownWorldCast(){return {}};`;
-const stateSource=between('const legacyGroups=','function result(k)')+between('const signature=','function subjectNames(raw)')+between('function normalizeRecordValue','function saveLocal')+between('function memory(prefs','function cleanRVWords');
+const stateSource=between('const legacyGroups=','function result(k)')+between('const signature=','function subjectNames(raw)')+between('function normalizeRecordValue','function saveLocal')+between('function memory(prefs','function cleanRVWords')+between('function auditContinuity','function inspectPresetData');
 vm.runInNewContext(statePrefix+stateSource+String.raw`
 let d={key:'Cast',tag:'RV_Cast',mode:'Integrated',frequency:'Changes Only'},m1={mes:'<RV_Cast>Roman Petrov | Mood=Calm | Goal=Work</RV_Cast>'},m2={mes:'The next scene.'};
 c.chat=[m1,m2];
@@ -90,11 +138,25 @@ ok('blank snapshot clears inherited record',()=>{m2.extra.rvLocal[signature(m2)]
 ok('revert returns preceding state',()=>{m2.extra.rvLocal[signature(m2)].Cast={skip:true};assert.equal(ledger([d]).state.get('Cast').get('Roman Petrov').get('Goal'),'Work')});
 ok('notebook stripping and opt-in memory',()=>{let n={key:'Notebook',tag:'RV_Notebook',mode:'Integrated',frequency:'Changes Only',shareSecrets:false};c.chat.push({mes:'Story. <RV_Notebook>Secret | Fact=ULTRAPRIVATE</RV_Notebook>'});assert.equal(stripNotebook(c.chat.at(-1).mes),'Story. ');assert.ok(!memory([n]).includes('ULTRAPRIVATE'));n.shareSecrets=true;assert.ok(memory([n]).includes('ULTRAPRIVATE'));assert.ok(!stripNotebook('Story<RV_Secrets>private').includes('private'))});
 ok('pins are included only when marked for context',()=>{c.chatMetadata.rvPins=[['Cast','PIN_PUBLIC',true],['Cast','PIN_LOCAL',false]];assert.ok(memory([]).includes('PIN_PUBLIC'));assert.ok(!memory([]).includes('PIN_LOCAL'))});
+
+ok('continuity audit traces changes and excludes private notebook',()=>{
+ const world={key:'World',tag:'RV_World',mode:'Integrated',frequency:'Changes Only'},cont={key:'Continuity',tag:'RV_Continuity',mode:'Integrated',frequency:'Changes Only'},notebook={key:'Notebook',tag:'RV_Notebook',mode:'Integrated',frequency:'Changes Only'};
+ c.chat=[{mes:'<RV_World>Scene | Location=Garden</RV_World><RV_Continuity>Roman | Fact=?Unknown | Confidence=high</RV_Continuity><RV_Notebook>Secret | Fact=PRIVATE123</RV_Notebook>'},{mes:'<RV_World>Scene | Location=Hall</RV_World><RV_Continuity>Question | Status=Closed | Stake=Open</RV_Continuity>'}];
+ const result=auditContinuity([world,cont,notebook]);assert.ok(result.records.some(x=>x.value==='Hall'&&x.reply===1));assert.ok(result.changes.some(x=>x.before==='Garden'&&x.value==='Hall'));assert.ok(result.warnings.length>=2);assert.ok(!JSON.stringify(result).includes('PRIVATE123'));
+});
+
 `,{assert,ok,console,index});
 ok('paired preset slots and English defaults valid',()=>{
  const ids=new Set(preset.prompts.map(x=>x.identifier));for(const order of preset.prompt_order)for(const x of order.order)assert.ok(ids.has(x.identifier));assert.ok(preset.prompts.find(x=>x.identifier==='megumin-this-turn').content.includes('<rv10_write/>'));assert.ok(preset.prompts.find(x=>x.identifier==='megumin-this-turn').content.includes('Write in English only'));assert.equal(preset.prompts.filter(x=>x.identifier.startsWith('reverie07-')).length,1)
 });
 ok('regexes compile and handle truncated notes and notebooks',()=>{for(const x of preset.extensions.regex_scripts){const pos=x.findRegex.lastIndexOf('/'),r=new RegExp(x.findRegex.slice(1,pos),x.findRegex.slice(pos+1));if(x.scriptName.includes('Thinking · history'))assert.equal('Scene<think>unfinished'.replace(r,x.replaceString),'Scene');if(x.scriptName.includes('Private notebook'))assert.equal('Scene<RV_Notebook>secret'.replace(r,x.replaceString),'Scene')}});
+const diag=vm.runInNewContext(between('const frameTurn=','const frameSettings=')+between('function inspectPresetData','function currentPresetData')+';inspectPresetData(preset)',{preset});
+ok('installation diagnostics recognize the paired preset and bundled regex',()=>{assert.ok(diag.every(x=>x[2]));assert.ok(diag.some(x=>x[0]==='Preset structure'&&x[1].includes('paired')));});
+ok('installation diagnostics handle disabled anchors and invalid duplicate regexes',()=>{
+ const broken=structuredClone(preset);for(const x of broken.prompt_order.flatMap(x=>x.order))if(x.identifier==='megumin-this-turn')x.enabled=false;
+ const a=broken.extensions.regex_scripts[0];a.findRegex='/[/g';broken.extensions.regex_scripts.push(structuredClone(a));
+ const result=vm.runInNewContext(between('const frameTurn=','const frameSettings=')+between('function inspectPresetData','function currentPresetData')+';inspectPresetData(preset)',{preset:broken});assert.ok(result.some(x=>x[0]==='Preset structure'&&!x[2]));assert.ok(result.some(x=>x[0]==='Preset regex'&&!x[2]&&x[1].includes('2 invalid · 1 exact duplicate')));
+});
 console.log(tests.length+' regression checks passed');
 
 const hookPlan=vm.runInContext("s.layers={Chat:{71:['Morally gray'],72:['Obsession'],73:['Dead Dove']}};compile('','')",sandbox);
@@ -111,4 +173,19 @@ ok('non-Megumin preset receives one integrated record envelope',()=>{const m=[{r
 ok('quiet and impersonate ignore story injection',()=>{for(const type of ['quiet','impersonate']){let m=fixture(),before=JSON.stringify(m);applyNative({messages:m},type);assert.equal(JSON.stringify(m),before)}});
 ok('dry-run request unchanged',()=>{const m=fixture(),before=JSON.stringify(m);apply({messages:m,dryRun:true},'normal');assert.equal(JSON.stringify(m),before)});
 `,hookContext);
+const nativeSource=fs.readFileSync(path.join(root,'index.js'),'utf8');
+const nativeFields=nativeSource.slice(nativeSource.indexOf('            storyField(id) {'),nativeSource.indexOf('            open(id) {'));
+vm.runInNewContext('let key="active",_loadedProfileKey="active",isDevEngineDirty=false,saves=0,localProfile={storyConfig:{length:"existing",pov:"original"}},storyConfigFields=[{key:"length",label:"Length",options:[{label:"short",value:"short native instruction"}]},{key:"pov",label:"POV"}];const getCharacterKey=()=>key,isStandingConfigField=k=>k==="length",applyStoryConfigDefaults=c=>{if(!c.length)c.length="native default"},saveProfileToMemory=o=>{assert.equal(o.skipRuleBoxRead,true);saves++};const api={'+nativeFields+'};'+String.raw`
+ok('inline native editor uses actual Story Config definition and save pipeline',()=>{
+ assert.equal(api.storyField('length').options[0].value,'short native instruction');
+ assert.equal(api.setStoryField('length','short native instruction'),true);assert.equal(localProfile.storyConfig.length,'short native instruction');assert.equal(localProfile.storyConfig.pov,'original');assert.equal(saves,1);
+ assert.equal(api.setStoryField('length',''),true);assert.equal(localProfile.storyConfig.length,'native default');
+});
+ok('inline native editor refuses stale profile, unsupported field and dirty editor',()=>{
+ key='new-chat';assert.equal(api.setStoryField('length','changed'),false);key='active';
+ assert.equal(api.setStoryField('notes','unmapped'),false);isDevEngineDirty=true;assert.equal(api.setStoryField('length','changed'),false);
+ assert.equal(localProfile.storyConfig.length,'native default');assert.equal(saves,2);
+});
+`,{assert,ok});
+ok('mobile fallback does not depend on native renderer refresh and preserves open groups',()=>{assert.ok(index.includes('(window.visualViewport?.width||innerWidth)>700&&bridge'));assert.ok(index.includes('openGroups.has(row.getAttribute'));assert.ok(index.includes('using standalone display'));});
 console.log('Total checks: '+tests.length)

@@ -1,4 +1,4 @@
-// Reverie 2.2.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.4.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -32,11 +32,11 @@ function save(id,state){
  }
  c.saveSettingsDebounced();return true
 }
-function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({user:!!m.is_user,who:m.name||'Narrator',text:m.mes.split('<Blocks>')[0].slice(0,6000)}))}
+function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({user:!!m.is_user,who:m.name||'Narrator',text:stripNotebook(m.mes).split('<Blocks>')[0].replace(/<RV_(?:Cast|World|Continuity)\b[^>]*>[\s\S]*?<\/RV_\w+\s*>/gi,'').slice(0,6000)}))}
 function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}panel.style.display='none';dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');panel.style.display='block';fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.2.0-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.4.0-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -85,7 +85,7 @@ function apply(data,type){
  const turn=turns[0],system=list.filter(m=>m.role==='system')
  const settings=system.filter(m=>frameSettings.test(m.content)),casts=system.filter(m=>m.content.includes('<rv10_cast/>'))
  if(!megOn()||/\[\[(this_turn|formatting|Language|reminder|MVU)\]\]/.test(turn.content)){
-  update('Not expanded · check Megumin and reload both extensions')
+  update('Not expanded · check Megumin and reload Reverie Suite')
   globalThis.toastr?.warning('Megumin did not expand the story prompt. Enable it and reload before retrying.','Reverie')
   return
  }
@@ -125,12 +125,12 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+liveBlocks().filter(p=>p.mode==='Integrated').length+' records':'Records paused · check the registry or native format'
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.2.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.4.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.2.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
- }catch(e){update('Integration error · check both versions');console.warn('Reverie could not complete this turn',e)}
+ update('Reverie 2.4.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
 function normalStory(data,type){
@@ -312,9 +312,10 @@ function paint(){
  observer?.disconnect()
  try{
  const c=ctx();if(!Array.isArray(c.chat))return;const prefs=(ui()?.historyBlocks?.()||liveBlocks()).filter(d=>d.mode!=='Off'||c.chat.some(m=>!m.is_user&&(rawTag(m,d.tag)||legacyText(m,d)))).map(d=>d.mode==='Off'?{...d,mode:'Display Only'}:d)
+ const openGroups=new Set([...root.querySelectorAll('.rv-card details[data-rv-group][open]')].map(n=>n.closest('.mes[mesid]')?.getAttribute('mesid')+'|'+n.dataset.rvGroup));
  root.querySelectorAll('.rv-card,[data-rv-standalone],[data-rv-merged]').forEach(n=>n.remove())
  root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())
- if(bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_')))bridge.meguminRefreshBlocksInChat()
+ if((window.visualViewport?.width||innerWidth)>700&&bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_'))){try{bridge.meguminRefreshBlocksInChat()}catch(e){console.warn('Reverie native record refresh failed; using standalone display',e)}}
  if(!prefs.length)return
  if(!prefs.some(d=>d.place!=='Bubble')){setTimeout(()=>reviewDuplicateNames(false),90);return}
  const book=ledger(prefs)
@@ -329,15 +330,17 @@ function paint(){
  const d={...pref,view,msg:m},part=view?.parts.get(d.key)
  if(!part)continue
  if(d.layout==='Integrated'&&d.place==='Megumin')d.place=({Cast:'Bonds',World:'World State',Continuity:'World State',Notebook:'Reverie Card'})[d.key]||d.place
- const target=({Bonds:'bonds','World State':'world'})[d.place],pane=innerWidth>700&&target&&body.querySelector('.meg-block-body[data-block-id="'+target+'"]')
+ const mobile=(window.visualViewport?.width||innerWidth)<=700;
+ const target=({Bonds:'bonds','World State':'world'})[d.place],pane=!mobile&&target&&body.querySelector('.meg-block-body[data-block-id="'+target+'"]')
  if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label),section(d,part.raw));pane.append(node)}
  else{if(target)d.place='Megumin';pairs.push([d,part.raw])}
  }
  if(!pairs.length)continue
  pairs=groupedPairs(pairs)
- const native=pairs.filter(([d])=>d.place==='Megumin')
- let attached=innerWidth>700&&native.length&&nativeTabs(body.querySelector('.meg-blocks:not(.meg-blocks-empty)'),native)
- if(innerWidth>700&&native.length&&!attached&&makeCard){
+ const native=pairs.filter(([d])=>d.place==='Megumin'),wide=(window.visualViewport?.width||innerWidth)>700;
+ const nativeCard=body.querySelector('.meg-blocks:not(.meg-blocks-empty)');
+ let attached=wide&&native.length&&nativeCard&&getComputedStyle(nativeCard).display!=='none'&&nativeTabs(nativeCard,native)
+ if(wide&&native.length&&!attached&&makeCard){
   try{
    const box=makeCard(native.map(([d])=>({def:{id:d.id,emoji:d.emoji,label:d.label,tag:d.tag,visibility:'open'},body:'…',name:'',truncated:false})),{document})
    for(const [d,t] of native)box.querySelector('.meg-block-body[data-block-id="'+d.id+'"]').replaceChildren(section(d,t))
@@ -347,7 +350,7 @@ function paint(){
  const separate=attached?pairs.filter(([d])=>d.place==='Reverie Card'):pairs
  if(!separate.length)continue
  const box=el('div','rv-card');box.append(el('b','','☾ Reverie'))
- for(const [d,t] of separate){const item=el('details','');item.append(el('summary','',d.emoji+' '+d.label),section(d,t));box.append(item)}
+ for(const [d,t] of separate){const item=el('details','');item.dataset.rvGroup=d.id;item.open=d.key!=='Notebook'&&openGroups.has(row.getAttribute('mesid')+'|'+d.id);item.append(el('summary','',d.emoji+' '+d.label),section(d,t));box.append(item)}
  if(body===row)row.append(box);else body.after(box)
  }
  setTimeout(()=>reviewDuplicateNames(false),90)
@@ -415,9 +418,9 @@ restorePos();addEventListener('resize',restorePos);window.visualViewport?.addEve
 function recovery(){let target=document.querySelector('#extensions_settings,#extensions_settings2');if(!target||document.getElementById('rvRecovery'))return
  let btn=document.createElement('button');btn.id='rvRecovery';btn.type='button';btn.textContent='☾ Reverie · Reset bubble & open';btn.onclick=()=>{try{localStorage.removeItem(posKey())}catch{}restorePos();dot.onclick()};target.append(btn)}
 recovery();bus.on(E.APP_READY||'app_ready',recovery)
-dot.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,l:dot.offsetLeft,t:dot.offsetTop};dot.setPointerCapture(e.pointerId)}
+dot.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,l:dot.offsetLeft-(window.visualViewport?.offsetLeft||0),t:dot.offsetTop-(window.visualViewport?.offsetTop||0)};dot.setPointerCapture(e.pointerId)}
 dot.onpointermove=e=>{if(!drag)return;let x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.hypot(x,y)>5||drag.moved){drag.moved=true;position(drag.l+x,drag.t+y)}}
-dot.onpointerup=()=>{if(drag?.moved){dot.addEventListener('click',e=>e.stopImmediatePropagation(),{once:true,capture:true});localStorage.setItem(posKey(),JSON.stringify([dot.offsetLeft,dot.offsetTop]))}drag=null}
+dot.onpointerup=()=>{if(drag?.moved){dot.addEventListener('click',e=>e.stopImmediatePropagation(),{once:true,capture:true});localStorage.setItem(posKey(),JSON.stringify([dot.offsetLeft-(window.visualViewport?.offsetLeft||0),dot.offsetTop-(window.visualViewport?.offsetTop||0)]))}drag=null}
 dot.onpointercancel=()=>drag=null
 window.ReverieHost.resetPos=()=>{localStorage.removeItem(posKey());position(innerWidth-52,innerHeight-152)}
 const signature=m=>{let h=7;for(let c of m.mes)h=Math.imul(h,31)+c.charCodeAt(0)|0;return m.swipe_id+'-'+h}
@@ -465,7 +468,7 @@ function identityMatch(a,b){
  return null;
 }
 
-function subjectNames(raw){return String(raw||'').split(/\r?\n/).map(line=>line.split('|')[0].trim()).filter(x=>x&&x.length<100&&!/[=<>]/.test(x))}
+function subjectNames(raw){return String(raw||'').split(/\r?\n/).flatMap(line=>line.split('|')[0].trim().split(/\s*→\s*/)).filter(x=>x&&x.length<100&&!/[=<>]/.test(x))}
 function knownWorldCast(){
  try{return stateBridge?.getWorldState?.()?.cast||{}}catch{return {}}
 }
@@ -749,6 +752,8 @@ for(const name of ['APP_READY','CHAT_CHANGED','CHARACTER_MESSAGE_RENDERED','GENE
 panel.addEventListener('load',cleanRVDisplay)
 css.textContent+='.rv-group,.rv-book{padding:10px;display:grid;gap:10px}.rv-fold{background:#15151e;border:1px solid #afa2df38;border-radius:12px;overflow:hidden}.rv-fold>summary{padding:14px;color:#d1bcff;font-weight:600;cursor:pointer}.rv-fold[open]>summary{border-bottom:1px solid #ffffff18}.rv-book button{padding:12px;border:1px solid #d9ac6666;color:#f3c880;background:#291f18;border-radius:10px}.rv-field>*{min-width:0;overflow-wrap:anywhere}@media(max-width:650px){.rv-cols{display:grid!important;grid-template-columns:minmax(0,1fr)}.rv-actions{flex-wrap:wrap}}'
 const apiHub=window.ReverieHost;
+apiHub.storyField=id=>window.ReverieNative?.storyField?.(id)||null;
+apiHub.setStoryField=(chatId,id,value)=>chatId===key(ctx())&&!nativeOpen&&window.ReverieNative?.setStoryField?.(id,value)===true;
 const nativeBubble=document.getElementById('prompt-slot-fixed-btn');
 if(nativeBubble)nativeBubble.style.setProperty('display','none','important');
 let nativeOpen=false, nativeClosing=false;
@@ -787,13 +792,17 @@ apiHub.openNative=(id,label,section)=>{
  const title=document.createElement('strong');title.textContent=label||'Engine tools';
  const copy=document.createElement('div');copy.append(breadcrumb,title);
  const back=document.createElement('button');back.type='button';back.className='rv-native-back';back.textContent='Back to Reverie';back.onclick=()=>apiHub.beforeNavigate();
- header.append(copy,back);overlay.querySelector('.main-wrapper')?.prepend(header);
+ const nav=document.createElement('select');nav.className='rv-native-select';nav.setAttribute('aria-label','Switch engine tool');
+ for(const item of window.ReverieNative.tabs?.()||[]){const option=document.createElement('option');option.value=item.id;option.textContent=item.title;nav.append(option)}
+ nav.value=id;
+ nav.onchange=async()=>{const dest=nav.value;nav.disabled=true;try{await window.ReverieNative.navigate?.(dest)}finally{nav.value=window.ReverieNative.activeTabId?.()||id;nav.disabled=false}};
+ header.append(copy,nav,back);overlay.querySelector('.main-wrapper')?.prepend(header);
  overlay.classList.add('rv-native-tool');
  panel.style.display='block';dot.style.setProperty('display','none','important');nativeOpen=true;nativeClosing=false;
  if(!window.ReverieNative.open(id)){nativeOpen=false;header.remove();overlay.classList.remove('rv-native-tool');return;}
  if(returnButton)returnButton.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save & return';
  fitPanelViewport();fitNative();
- const tabObserver=new MutationObserver(()=>{title.textContent=window.ReverieNative.activeTab()||label||'Engine tools'});
+ const tabObserver=new MutationObserver(()=>{title.textContent=window.ReverieNative.activeTab()||label||'Engine tools';nav.value=window.ReverieNative.activeTabId?.()||id});
  const stage=overlay.querySelector('#ps_stage_content');if(stage)tabObserver.observe(stage,{childList:true});
  const monitor=new MutationObserver(()=>{
   if(nativeOpen&&getComputedStyle(overlay).display==='none'){
@@ -807,7 +816,7 @@ apiHub.openNative=(id,label,section)=>{
 window.addEventListener('resize',fitNative);window.visualViewport?.addEventListener('resize',fitNative);window.visualViewport?.addEventListener('scroll',fitNative);
 apiHub.openMeg=()=>apiHub.openNative('setup');
 apiHub.bindMeg=()=>{};apiHub.unlinkMeg=()=>{};
-window.addEventListener('resize',schedulePaint);
+window.addEventListener('resize',schedulePaint);window.visualViewport?.addEventListener('resize',schedulePaint);
 window.visualViewport?.addEventListener('resize',schedulePaint);
 panel.addEventListener('load',()=>{if(panel.style.display==='block')ui()?.openModel()})
 
@@ -981,3 +990,89 @@ css.textContent+=`
 #chat .rv-record-tabs button{color:#dcd3eb!important;background:#211d2e!important;border:1px solid #51455e!important;padding:6px 10px;border-radius:7px;cursor:pointer}
 #chat .rv-record-tabs button[aria-pressed=true]{color:#231934!important;background:#cfb8ff!important;border-color:#cfb8ff!important}
 `;
+
+function auditContinuity(prefs,chat=ctx().chat){
+ const safePrefs=prefs.filter(d=>d.key!=='Notebook'),{by,state}=ledger(safePrefs),changes=[],records=[],warnings=[],seen=new Map();
+ const classify=(group,field)=>group==='Continuity'?(/question|clue|stake|status|promise|deadline|thread/i.test(field)?'threads':'knowledge'):group==='World'?'timeline':'all';
+ const marker=(v)=>/^\s*\?|\b(?:inferred|suspected|rumou?r|unconfirmed)\b/i.test(v);
+ for(const [m,view] of by){
+  const reply=chat.indexOf(m);
+  for(const [group,part] of view.parts){
+   for(const [subject,field,before,value] of part.delta){
+    const k=JSON.stringify([group,subject,field]);
+    if(seen.get(k)===reply&&before!==value&&value!=='~'&&before!=='Unknown')warnings.push({group,subject,field,reply,value:'Multiple different values for one field in this reply. Check the original record.'});
+    seen.set(k,reply);
+    if(before!==value)changes.push({group,subject,field,before,value,reply,inferred:marker(value),category:classify(group,field)});
+   }
+  }
+ }
+ for(const [group,subjects] of state)for(const [subject,fields] of subjects){
+  const byLower=new Map([...fields].map(([k,v])=>[k.toLowerCase(),v]));
+  for(const [field,value] of fields){
+   const reply=seen.get(JSON.stringify([group,subject,field]));
+   records.push({group,subject,field,value,reply,inferred:marker(value),category:classify(group,field)});
+  }
+  if(group==='Continuity'){
+   // These are review hints about structured fields, never claims based on narrative interpretation.
+   const confirmed=byLower.get('confirmed')||(/^(high|confirmed|certain)$/i.test(byLower.get('confidence')||'')?byLower.get('fact'):''),source=byLower.get('source'),status=byLower.get('status');
+   if(confirmed&&(!source||/^unknown$/i.test(source)))warnings.push({group,subject,field:'Evidence',value:'Confirmed record has no recorded source. Review how the character learned it.'});
+   if(confirmed&&marker(confirmed))warnings.push({group,subject,field:'Certainty',value:'Confirmed field contains an inference marker. Review the certainty label.'});
+   if(status&&/^(closed|resolved|complete[d]?)$/i.test(status)&&/^(open|unresolved|pending)$/i.test(byLower.get('stake')||''))warnings.push({group,subject,field:'Status',value:'Closed status and unresolved stake coexist. Review the thread.'});
+  }
+  if(group==='Cast'&&byLower.get('present')&&!/^(yes|no|unknown)$/i.test(byLower.get('present')))warnings.push({group,subject,field:'Presence',value:'Presence should be yes, no or Unknown; review this field.'});
+ }
+ return {records,changes:changes.slice(-500).reverse(),warnings};
+}
+function inspectPresetData(preset){
+ if(!preset||!Array.isArray(preset.prompts))return [['Active preset','Prompt data is not exposed by this host. Check the selected Chat Completion preset manually.',false]];
+ const order=preset.prompt_order?.find(x=>x.character_id===100001)?.order;const enabled=Array.isArray(order)?new Set(order.filter(x=>x.enabled).map(x=>x.identifier)):null;
+ const p=preset.prompts.filter(x=>typeof x.content==='string'&&(!enabled||enabled.has(x.identifier))),all=p.map(x=>x.content).join('\n');
+ const paired=p.filter(x=>frameTurn.test(x.content)&&x.content.includes('<rv10_write/>')).length;
+ const native=p.filter(x=>/^\s*\[\[this_turn\]\]\s*\[\[formatting\]\]/.test(x.content)).length;
+ const rv=/rv10_|reverie07-/.test(all+' '+p.map(x=>x.identifier).join(' '));
+ const regex=preset.extensions?.regex_scripts;
+ const result=[['Preset structure',paired===1?'One paired story frame found.':native===1?'Original V11 story anchors found.':rv?'Reverie markers found but the story frame is missing or repeated.':'Other preset: only optional Reverie guidance is expected.',paired===1||native===1||!rv]];
+ if(!Array.isArray(regex))return [...result,['Preset regex','Preset regex data not exposed; review Extensions → Regex manually.',false]];
+ let bad=0,duplicate=0;const seen=new Set();
+ for(const script of regex){
+  if(script.disabled)continue;
+  const raw=String(script.findRegex||'');
+  try{const pos=raw.lastIndexOf('/');if(raw.startsWith('/')&&pos>0)new RegExp(raw.slice(1,pos),raw.slice(pos+1));else new RegExp(raw)}catch{bad++}
+  const id=JSON.stringify([raw,script.replaceString,script.placement,script.promptOnly,script.markdownOnly]);
+  if(seen.has(id))duplicate++;seen.add(id);
+ }
+ result.push(['Preset regex',bad+' invalid · '+duplicate+' exact duplicate active scripts. Global regex settings are not included in this check.',!bad&&!duplicate]);
+ if(paired===1){const names=regex.filter(x=>!x.disabled).map(x=>String(x.scriptName||''));const required=['Blocks · display','Thinking · history','Private notebook · history'];const absent=required.filter(k=>!names.some(n=>n.includes(k)));result.push(['Reverie regex bundle',absent.length?'Missing or disabled: '+absent.join(', '):'Required bundled script names found; behavior is tested separately in the package.',!absent.length]);}
+ return result;
+}
+function currentPresetData(){
+ const c=ctx();
+ try{
+  const manager=c.getPresetManager?.('openai');
+  const name=manager?.getSelectedPresetName?.()||manager?.getCurrentPresetName?.();
+  const preset=name&&manager?.getCompletionPresetByName?.(name);
+  if(preset&&Array.isArray(preset.prompts))return preset;
+ }catch{}
+ const active=c.chatCompletionSettings;
+ return Array.isArray(active?.prompts)?active:null;
+}
+window.ReverieHost.installationHealth=()=>{
+ const c=ctx(),ready=window[Symbol.for('reverie-suite.bootstrap')];
+ const launcherCount=document.querySelectorAll('#reverie-launcher').length;
+ const nativeCount=document.querySelectorAll('#prompt-slot-modal-overlay').length;
+ const enabledNative=typeof window.ReverieSuiteBridge?.apply==='function'&&typeof window.ReverieNative?.open==='function';
+ return [
+  ['Single launcher',launcherCount===1?'One Reverie launcher on the page.':launcherCount+' Reverie launchers found.',launcherCount===1],
+  ['Native bridge',enabledNative&&nativeCount===1?'One native UI and direct bridge available.':'Check extension startup and disable standalone copies.',enabledNative&&nativeCount===1],
+  ['Bootstrap',ready&&!ready.loading&&!ready.failed?'Startup completed.':'Startup is still running or failed.',!!ready&&!ready.loading&&!ready.failed],
+  ['Record renderer',connected?'Native renderer bridge connected. Standalone mobile display is available.':'Native record bridge not confirmed; standalone rendering may still work.',connected],
+  ...inspectPresetData(currentPresetData())
+ ];
+};
+window.ReverieHost.continuityAudit=()=>{
+ if(cache!==key(ctx())||!JSON.parse(cache)[1])return null;
+ const prefs=(ui()?.historyBlocks?.()||liveBlocks()).filter(d=>d.key!=='Notebook'&&(d.mode!=='Off'||ctx().chat.some(m=>!m.is_user&&(rawTag(m,d.tag)||legacyText(m,d))))).map(d=>d.mode==='Off'?{...d,mode:'Display Only'}:d);
+ return auditContinuity(prefs);
+};
+
+css.textContent+='\n#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar{gap:10px;flex-wrap:wrap}#prompt-slot-modal-overlay.rv-native-tool .rv-native-select{flex:1 1 170px;width:auto;min-width:0;max-width:260px;padding:8px;border-radius:9px;min-height:38px}#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar>div{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}#prompt-slot-modal-overlay.rv-native-tool #ps_stage_content :is(h1,h2,h3,h4){color:#f3eefc!important}#prompt-slot-modal-overlay.rv-native-tool #ps_stage_content :is(label,small,.description){color:#cec8da!important}#prompt-slot-modal-overlay.rv-native-tool .hero-banner{background-image:none!important;background:#1b1827!important}#prompt-slot-modal-overlay.rv-native-tool .rv-native-back{color:#f5efff!important}@media(max-width:650px){#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}#prompt-slot-modal-overlay.rv-native-tool .rv-native-select{grid-column:1/-1;grid-row:2;width:100%;max-width:none}#prompt-slot-modal-overlay.rv-native-tool .rv-native-back{padding:7px 9px;white-space:normal}body .rv-card{max-width:100%;box-sizing:border-box;margin-inline:0}body .rv-card :is(button,summary){min-height:42px}body .rv-block-editor-dialog{height:calc(100dvh - 8px)!important;max-height:calc(100dvh - 8px)!important;max-width:calc(100vw - 8px)!important}body .rv-editor-footer{flex-wrap:wrap}}';
