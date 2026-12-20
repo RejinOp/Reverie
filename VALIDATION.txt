@@ -1,4 +1,4 @@
-Reverie 2.4.1-beta mobile record display hotfix
+Reverie 2.4.2-beta prompt integration fix
 
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
@@ -56,6 +56,23 @@ PASS unframed V11 exact anchors become paired frames
 PASS non-Megumin preset receives one integrated record envelope
 PASS quiet and impersonate ignore story injection
 PASS dry-run request unchanged
+PASS stock Megumin V11 header contains a prose Blocks mention and a structural delimiter
+PASS actual panel generates four distinct requested record templates
+PASS native V11 skeleton plus real panel slots merges safely, retaining all native blocks
+PASS actual paired preset prompt hook sends all four Reverie tags and native blocks together
+PASS native delta World State and native Notebook tags retain their record ownership
+PASS native no-blocks case creates exactly one standalone record envelope
+PASS empty native notes generates a single turn_notes wrapper
+PASS disabled record generation preserves the exact native skeleton
+PASS selected subset of real slots is injected exactly once
+PASS standard skeleton permits CRLF and whitespace around actual delimiters
+PASS custom instructions may refer to both tags in prose before the real native envelope
+PASS genuinely nested, multiple, unsupported and unclosed envelopes are rejected unchanged
+PASS reference without a real envelope and malformed turn_notes fail safely
+PASS existing or duplicate Reverie slots are never appended a second time
+PASS invalid native envelope exposes specific failure and leaves original native prompt intact
+PASS final payload verifier ignores history and detects lost record tags in the actual assembled turn
+PASS final verifier rejects missing, reordered or duplicate output tags
 PASS inline native editor uses actual Story Config definition and save pipeline
 PASS inline native editor refuses stale profile, unsupported field and dirty editor
 PASS mobile display loads saved groups without iframe, including legacy settings
@@ -69,6 +86,6 @@ PASS Off keeps tagged history readable, Bubble stays intentionally inline-hidden
 PASS saved On Demand local data remains readable after Off
 PASS native text tail scanner skips independent Reverie cards
 PASS mobile diagnostics expose tagged reply counts and independent settings without raw content
-Total checks: 66
+Total checks: 83
 
-Physical mobile, live SillyTavern and real model provider were not available. The mobile DOM fixtures simulate message bodies, viewport modes and replacement; they do not substitute for a physical phone test. All presets and regex files are byte-identical to 2.4.0-beta.
+The integration fixtures execute the exact bundled V11 envelope and turn-note builder functions with the original stock header, the actual paired preset turn text, and the four real panel-generated templates. Dev Mode editable lookup and SillyTavern host/provider are simulated. Mobile checks use a simulated DOM. No live provider or physical mobile test was performed. All existing presets and regex definitions are byte-identical to 2.4.1-beta.

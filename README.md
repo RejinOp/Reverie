@@ -1,4 +1,4 @@
-# Reverie Suite 2.4.1-beta
+# Reverie Suite 2.4.2-beta
 
 A single SillyTavern extension combining Reverie's preference and record system with the actual Megumin Suite 11.5 engine. The upstream runtime modules are bundled locally; no separate Megumin installation is required. This is an integration beta, not a production-tested release.
 
@@ -12,15 +12,19 @@ A single SillyTavern extension combining Reverie's preference and record system 
 6. In Overview → Engine tools, use Engine & story config to configure the original Megumin engine, and Model loadouts to open its actual model setup. Do not confuse the native loadout (which can configure engine knobs) with the Reverie family guide (which changes writing guidance only).
 7. Continue an existing chat or test a new chat. Check Prompt Inspector after a response for the assembled text and status. Verify a reply has the requested records and that the state editor is readable.
 
+### 2.4.2-beta: Prompt integration fix
+
+The native V11 heading mentions the Blocks tag in prose immediately before the real structural envelope. Older Reverie builds incorrectly treated the prose reference as an opening delimiter and refused to insert the requested record templates. The hotfix recognizes structural delimiters, verifies the four canonical record tags in the assembled prompt, preserves the native skeleton, and reports exact rejection reasons instead of silently pausing. Prompt Inspector reports the verified tag names and, when the host exposes the settings hook, verifies that they remain present there. A provider can still omit a requested record, and that is distinct from a prompt assembly or rendering error. The paired 2.4.0-beta preset and regex remain unchanged.
+
 ### Mobile: Reverie records do not appear
 
 Separate SillyTavern installations do not automatically share chats, profiles, extension versions, or chat-specific block preferences. On the affected installation, open the moon button → Blocks. Set Cast & Relationships, World & Timeline, and Knowledge & Open Threads to Integrated (or only the groups you want); Private Notebook is optional. For an explicit standalone location, choose Reverie Card. Megumin, World State, and Bonds placements also use a standalone card on narrow or touch-primary displays. Bubble deliberately never mounts a chat card. Generate a new story reply after enabling Integrated; existing prose cannot acquire missing model-written records automatically.
 
-Under **Block display diagnostics**, check the extension version, engine readiness, tagged-reply counts, local records, and mounted card count. If tagged replies are present but cards are missing, press **Rebuild chat cards**, close the moon panel and check the same reply. The rebuild reads existing local data without changing it or requesting the model. If counts are zero after generating, open **Inspect** and check whether the last story hook added integrated records. No model request or record text is sent by diagnostics. For older browsers the diagnostic numbers can be shared instead of private story content.
+Under **Block display diagnostics**, check the extension version, engine readiness, tagged-reply counts, local records, and mounted card count. If tagged replies are present but cards are missing, press **Rebuild chat cards**, close the moon panel and check the same reply. The rebuild reads existing local data without changing it or requesting the model. If counts are zero after generating, open **Inspect** and check whether the last story hook shows Integrated · N records verified. A Records paused message includes the exact structural or template error. If verified instructions reach the local hook but no records are returned, inspect the model response (including truncation) instead of rebuilding cards. No model request or record text is sent by diagnostics. For older browsers the diagnostic numbers can be shared instead of private story content.
 
 ### Updating with GitHub Desktop
 
-Close SillyTavern. Extract the **GitHub ZIP** to a temporary folder, or use the **Update-only ZIP** only if your repository already contains the complete 2.4.0-beta. Copy the ZIP contents into the local Reverie repository root (not a nested folder), overwrite matching files, and keep the hidden .git folder. Commit and Push origin in GitHub Desktop. Update the extension on each SillyTavern server and reload. The 2.4.1-beta hotfix uses the existing 2.4.0-beta preset and regex unchanged; no reimport is needed if already selected. Previous 2.0 and upstream presets are retained; select one preset at a time. No chat data needs to be deleted.
+Close SillyTavern. Extract the **GitHub ZIP** to a temporary folder, or use the **Update-only ZIP** only if your repository already contains the complete 2.4.1-beta. Copy the ZIP contents into the local Reverie repository root (not a nested folder), overwrite matching files, and keep the hidden .git folder. Commit and Push origin in GitHub Desktop. Update the extension on each SillyTavern server and reload. The 2.4.2-beta hotfix uses the existing 2.4.0-beta preset and regex unchanged; no reimport is needed if already selected. Previous 2.0 and upstream presets are retained; select one preset at a time. No chat data needs to be deleted.
 
 ## One launcher, two layers of controls
 

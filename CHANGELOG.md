@@ -1,3 +1,12 @@
+# 2.4.2-beta — Prompt integration fix
+
+- Fix the false nested-Blocks detection caused by the standard Megumin V11 prose heading naming the tag before the actual envelope.
+- Preserve a single shared native envelope, reject genuinely ambiguous or malformed structural delimiters, validate unique paired Reverie templates, and verify that the assembled turn contains the requested output tags before committing the prompt.
+- Report specific rejection reasons, verified tag names and, when available, record verification in SillyTavern's later settings hook. No claim that the upstream provider received or complied with the prompt.
+- Recognize native World_Update and Notebook/Notebook_Update when assigning record ownership, avoiding overlapping tracker instructions.
+- Keep the 2.4.1 mobile display changes and the exact existing preset and regex files. No chat migration, automatic regeneration, or profile reset.
+- Regression tests use the bundled V11 header and skeleton functions, the actual paired preset's turn text, and all four real panel-generated templates. Live provider and physical-device testing remain pending.
+
 # 2.4.1-beta — Mobile record display hotfix
 
 - Separate historical record selection from the hidden settings iframe and the native registry. Use chat metadata, migrated legacy settings, original tagged replies and local edits; no changes to saved data or generation modes.
