@@ -312,3 +312,13 @@ The heuristic estimates text length in tokens; model tokenizers differ. Token si
 - `[[Language]]` — Language Rule (`language`)
 - `[[pronouns]]` — Your Pronouns (`pronouns`)
 - `[[count]]` — Word Count (`count`)
+
+
+## 2.2 beta additions
+
+- Moral Alignment (row 71) and Relationship Conduct (row 74) are separate axes. The migration moves legacy Green flag, Red flag and Black flag selections from row 71 to row 74 in chat layers and profiles; other moral selections remain on row 71.
+- Character identity review now uses conservative scored matching: full/short names, reordered name components, first initials with matching surnames and one-character spelling variants. Scores are review hints, not probabilities or proof. The user must explicitly confirm or keep names separate.
+- Character page includes a manual Reverie alias manager and per-character moral alignment, relationship conduct and attachment overrides. Manual aliases normalize Reverie records only; native Megumin world-state merging still uses the native review flow.
+- Prompt Inspector audits Reverie's own generated text, active scopes, known preference conflicts and exact duplicate lines. It also reports the native hook and optional one-turn capture. It explicitly does not claim visibility into provider-injected prompts or provider-side transformations.
+- Data Management exports/imports the Reverie settings object and creates a local recovery point before import. Chat messages, native Megumin settings and local image backgrounds are not part of this backup.
+- Model Setup explains the detected model/provider and confidence basis. Auto detection remains a heuristic; it does not measure quality or alter the connected model.

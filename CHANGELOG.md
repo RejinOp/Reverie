@@ -1,3 +1,15 @@
+# 2.2.0-beta — prompt intelligence, identity and recovery
+
+- Separate moral alignment from relationship conduct. Existing Green/Red/Black flag selections migrate to the new Relationship Conduct row without losing choices.
+- Add conservative character-name matching for reordered names, short/full names, initials with matching surnames and one-character spelling variants. Show match reasons and rule-based scores; never merge automatically.
+- Add a Character Identity & Aliases manager for reviewing, adding and removing confirmed Reverie aliases. Add independent per-character overrides for moral alignment, relationship conduct and attachment patterns.
+- Fix manual alias persistence so the panel's saved aliases are not shadowed by an older chat-metadata object.
+- Expand Prompt Inspector with an assembly map, scoped active preferences, exact duplicate-line checks, native hook diagnostics and explicit provider-visibility limits.
+- Add full Reverie settings backup/import, automatic pre-import recovery point, manual recovery point bound to the active chat, and integration health checks. Native Megumin settings, chat history and local background images remain separate.
+- Show model-detection evidence and confidence in Model Setup; classification remains a name/provider heuristic, not a capability benchmark.
+- Keep Megumin's native engine, renderers, event workers, storage identity and native settings as the runtime source of truth. Reverie remains the unified control shell rather than cloning native controls.
+- Add mobile-aware styling for the new identity, prompt audit and data-management surfaces.
+
 # 2.1.0-beta — contextual engine integration
 
 - Include the prior startup hotfix; keep one launcher and one native prompt bridge.

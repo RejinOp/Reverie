@@ -1,4 +1,4 @@
-# Reverie Suite 2.1.0-beta
+# Reverie Suite 2.2.0-beta
 
 A single SillyTavern extension combining Reverie's preference and record system with the actual Megumin Suite 11.5 engine. The upstream runtime modules are bundled locally; no separate Megumin installation is required. This is an integration beta, not a production-tested release.
 
@@ -7,7 +7,7 @@ A single SillyTavern extension combining Reverie's preference and record system 
 1. Back up your SillyTavern user data, extension settings, presets, and chats. Export custom profiles if desired.
 2. **Disable both standalone Megumin Suite and standalone Reverie before installing this build.** Do not delete their data or presets while testing. Refresh after disabling. Loading both engines could otherwise register duplicate prompt hooks or background workers.
 3. Install this repository as a third-party SillyTavern extension (Extensions → Install Extension, using your own repo URL). To use the Chat ZIP locally, extract the `Reverie-Suite/` folder into the same third-party extension directory where your previous extensions are installed. Put it alongside other extensions, not inside Megumin's folder. On a phone accessing a remote ST server, install on the server, not on the phone.
-4. Import `Presets/Reverie-2.1.0-beta.json` from **AI Response Configuration → Import Preset**. Select it from the Chat Completion preset menu. Check Extensions → Regex for the bundled scripts, and avoid enabling duplicate scripts from old Reverie or Megumin presets for this preset.
+4. Import `Presets/Reverie-2.2.0-beta.json` from **AI Response Configuration → Import Preset**. Select it from the Chat Completion preset menu. Check Extensions → Regex for the bundled scripts, and avoid enabling duplicate scripts from old Reverie or Megumin presets for this preset.
 5. Reload SillyTavern. Open the moon button. Profiles is the second entry. Enable the story-record groups that you want in Blocks; choose the Integrated mode for model-written records. A group set to Display Only does not ask the model to produce new data. On Demand is a separate confirmed request.
 6. In Overview → Engine tools, use Engine & story config to configure the original Megumin engine, and Model loadouts to open its actual model setup. Do not confuse the native loadout (which can configure engine knobs) with the Reverie family guide (which changes writing guidance only).
 7. Continue an existing chat or test a new chat. Check Prompt Inspector after a response for the assembled text and status. Verify a reply has the requested records and that the state editor is readable.
@@ -21,6 +21,21 @@ Close SillyTavern. Extract the **GitHub ZIP** to a temporary folder, or use the 
 The nine primary pages are Overview, Profiles, Characters, Dialogue, Writing, Relationships, Story & World, Continuity and Blocks. Each relevant page has an always-visible **Engine tools** section for the original native controls. On desktop these open over the content area inside the Reverie shell, leaving the Reverie sidebar visible; on smaller screens they use the full available window. Back to Reverie and Save & return preserve the native save and dirty-editor checks. The underlying native renderers and handlers are reused, not cloned. The native dock/launcher are hidden in this integrated workflow. On Budget & Engine Tools (under Extra), Images, Chomusuke, and Engine Settings are available.
 
 This beta does not yet inline every native control into the Reverie accordion cards. The source and controls remain available, including legacy tools, so a later consolidation can be done field by field without throwing away working functionality.
+
+## Where to find the new controls
+
+- **Characters → Character-specific characterization:** set moral alignment, relationship conduct and attachment patterns for one named character without changing the rest of the cast. **Character identity & aliases:** review possible duplicate names, add a confirmed alias or remove one. The similarity score is a rule-based hint, not a probability. Manual aliases normalize Reverie records; use the native Megumin review when a native World State merge is also needed.
+- **Extra → Appearance → Data management:** export/import a Reverie backup and create or restore a chat-bound local recovery point. A backup does not include chat history, Megumin native settings or local background images.
+- **Extra → Prompt Inspector:** review Reverie guidance, effective scopes, exact repeated lines, native hook diagnostics and optional one-turn pre-provider capture. Provider-injected hidden prompts remain outside the extension's visibility.
+- **Model Setup:** automatic family classification now displays the model/provider evidence and confidence. This remains a heuristic and does not benchmark model capability.
+
+## What's new in 2.2
+
+- Moral Alignment and Relationship Conduct are independent settings. Existing Green/Red/Black flag selections are migrated safely.
+- Character identity review adds conservative fuzzy matching with a reason and rule-based score; no automatic merging. Confirmed aliases can be managed from Characters. Character-specific overrides can independently set moral alignment, relationship conduct and attachment patterns for named characters.
+- Prompt Inspector adds a clear assembly map, effective scope report, exact duplicate-line check, native hook report and optional one-turn capture. It distinguishes the request Reverie constructs from provider-side hidden context.
+- Settings includes full Reverie backup/export/import, local recovery points and an integration health check. Chat history, native Megumin settings and local background images are not included.
+- Model Setup shows the model/provider evidence and confidence behind automatic family classification.
 
 ## What's new in 2.1
 

@@ -1,4 +1,4 @@
-// Reverie 2.1.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.2.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -27,7 +27,7 @@ function save(id,state){
  const db=c.extensionSettings.reverieV2??={};db.ui=structuredClone(JSON.parse(id)[1]?{...prefs,on:db.ui?.on??true}:prefs);db.global=structuredClone(layers.Global||{});
  if(JSON.parse(id)[0]){db.cards??={};db.cards[character(c)]=structuredClone(layers.Character||{})}
  if(JSON.parse(id)[1]&&c.chatMetadata){
- const data=structuredClone({...c.chatMetadata.reverieV2,enabled:!!prefs.on,chat:layers.Chat||{},scene:layers.Scene||{},once:layers['Next Reply']||{},notes,pins,blockPrefs:blockPrefs||{},aliases:c.chatMetadata.reverieV2?.aliases||aliases||{},identityDecisions:c.chatMetadata.reverieV2?.identityDecisions||identityDecisions||{}});
+ const data=structuredClone({...c.chatMetadata.reverieV2,enabled:!!prefs.on,chat:layers.Chat||{},scene:layers.Scene||{},once:layers['Next Reply']||{},notes,pins,blockPrefs:blockPrefs||{},aliases:structuredClone(aliases||c.chatMetadata.reverieV2?.aliases||{}),identityDecisions:structuredClone(identityDecisions||c.chatMetadata.reverieV2?.identityDecisions||{})});
  if(JSON.stringify(data)!==JSON.stringify(c.chatMetadata.reverieV2||{chat:{},scene:{},once:{},notes:{},pins:[],blockPrefs:{}})){c.chatMetadata.reverieV2=data;c.saveMetadataDebounced()}
  }
  c.saveSettingsDebounced();return true
@@ -36,7 +36,7 @@ function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='str
 function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}panel.style.display='none';dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');panel.style.display='block';fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.1.0-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.2.0-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -125,11 +125,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+liveBlocks().filter(p=>p.mode==='Integrated').length+' records':'Records paused · check the registry or native format'
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.1.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.2.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.1.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.2.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check both versions');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -439,6 +439,32 @@ function namePrefix(a,b){
  return long.startsWith(short+' ')||long.endsWith(' '+short)||(!short.includes(' ')&&long.split(' ').includes(short))
 }
 
+function editDistance(a,b,limit=2){
+ if(Math.abs(a.length-b.length)>limit)return limit+1;
+ let prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const row=[i];let min=i;
+  for(let j=1;j<=b.length;j++){const value=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));row[j]=value;if(value<min)min=value}
+  if(min>limit)return limit+1;prev=row;
+ }
+ return prev[b.length];
+}
+function identityMatch(a,b){
+ const x=nameKey(a),y=nameKey(b);if(!x||!y||x===y)return null;
+ const xt=x.split(' ').filter(Boolean),yt=y.split(' ').filter(Boolean);
+ if(xt.length===yt.length&&[...xt].sort().join(' ')===[...yt].sort().join(' '))return {score:99,reason:'Same name components in a different order'};
+ if(namePrefix(a,b))return {score:95,reason:'Short name appears inside the full name'};
+ if(xt.length===yt.length&&xt.length>=2){
+  if(xt.at(-1)===yt.at(-1)){
+   const d=editDistance(xt[0],yt[0],1);if(d===1&&Math.min(xt[0].length,yt[0].length)>=5)return {score:88,reason:'Very similar first name and identical surname'};
+   if((xt[0].length===1&&yt[0].startsWith(xt[0]))||(yt[0].length===1&&xt[0].startsWith(yt[0])))return {score:90,reason:'Matching first initial and identical surname'};
+  }
+  if(xt[0]===yt[0]&&Math.min(xt.at(-1).length,yt.at(-1).length)>=5&&editDistance(xt.at(-1),yt.at(-1),1)===1)return {score:86,reason:'Identical first name and very similar surname'};
+ }
+ if(xt.length===1&&yt.length===1&&Math.min(x.length,y.length)>=6&&editDistance(x,y,1)===1)return {score:78,reason:'One-character spelling variation'};
+ return null;
+}
+
 function subjectNames(raw){return String(raw||'').split(/\r?\n/).map(line=>line.split('|')[0].trim()).filter(x=>x&&x.length<100&&!/[=<>]/.test(x))}
 function knownWorldCast(){
  try{return stateBridge?.getWorldState?.()?.cast||{}}catch{return {}}
@@ -452,29 +478,38 @@ function duplicateCandidates(force=false){
  const all=[...new Map([...current,...worldRows.map(x=>x.name),...fresh].map(n=>[nameKey(n),n])).values()];
  const meta=ctx().chatMetadata?.reverieV2||{},out=new Map();
  const nativeInfo=stateBridge?.worldCardInfo?.(ctx().chat.indexOf(msg)),nativeNew=(nativeInfo?.newcomers||[]).map(x=>nameKey(x.name));
- function add(alias,target){
+ function add(alias,target,match){
   if(!alias||!target||nameKey(alias)===nameKey(target)||Object.hasOwn(meta.aliases||{},nameKey(alias))||nativeNew.includes(nameKey(alias)))return;
   const pair=identityPairKey(alias,target);
   if(meta.identityDecisions?.[pair]||(!force&&dismissedIdentityPairs.has(pair)))return;
-  const list=out.get(alias)||[];if(!list.some(x=>nameKey(x)===nameKey(target)))list.push(target);out.set(alias,list)
+  const list=out.get(alias)||[];if(!list.some(x=>nameKey(x.name)===nameKey(target)))list.push({name:target,score:match.score,reason:match.reason});out.set(alias,list)
  }
  for(const n of (force?all:fresh))for(const other of all){
-  const alias=nameKey(n).length<nameKey(other).length?n:other,target=alias===n?other:n;
-  if(namePrefix(n,other))add(alias,target)
+  if(nameKey(n)===nameKey(other))continue;
+  const match=identityMatch(n,other);if(!match)continue;
+  const nt=nameKey(n).split(' ').length,ot=nameKey(other).split(' ').length;
+  let alias=nt<ot?n:ot<nt?other:n,target=alias===n?other:n;
+  if(nt===ot){
+   const worldName=worldRows.find(x=>identityMatch(x.name,n)||identityMatch(x.name,other));
+   const knownName=current.find(x=>identityMatch(x,n)||identityMatch(x,other));
+   target=worldName?.name||knownName||other;alias=target===n?other:n;
+  }
+  add(alias,target,match)
  }
  // Explicit aliases from native state are candidates, not automatic Reverie merges.
- for(const w of worldRows)for(const alias of w.aliases||[])if(all.some(n=>nameKey(n)===nameKey(alias)))add(alias,w.name)
- return [...out].map(([alias,targets])=>({alias,targets}))
+ for(const w of worldRows)for(const alias of w.aliases||[])if(all.some(n=>nameKey(n)===nameKey(alias)))add(alias,w.name,{score:100,reason:'Megumin World State already lists this as an alias'});
+ return [...out].map(([alias,targets])=>({alias,targets:targets.sort((a,b)=>b.score-a.score)}));
 }
+
 let identityPromptOpen=false
 function reviewDuplicateNames(force=false){
  if(identityPromptOpen||!JSON.parse(key(ctx()))[1])return
  const candidates=duplicateCandidates(force),meta=identityMeta();
  if(!candidates.length&&!force)return;
- const candidate=candidates[0],alias=candidate?.alias,targets=candidate?.targets||[],chatId=key(ctx()),msg=latest(),sig=msg?signature(msg):'';
+ const candidate=candidates[0],alias=candidate?.alias,targets=candidate?.targets||[],targetNames=targets.map(x=>x.name),chatId=key(ctx()),msg=latest(),sig=msg?signature(msg):'';
  const dlg=document.createElement('dialog');dlg.className='rv-identity-dialog'
  const decisions=Object.entries(meta.identityDecisions||{}),merges=Object.entries(meta.identityHistory||{});
- dlg.innerHTML=`<div class="rv-identity-shell"><div class="rv-editor-kicker">CHARACTER IDENTITY REVIEW</div><h2>Review character names</h2>${candidate?`<p><b>${escapeHtml(alias)}</b> may refer to an existing character.</p><label>Choose the matching person<select class="rv-identity-target"><option value="">Select a person…</option>${targets.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}</select></label><p>Confirm the identity before merging. Similar names can belong to different people.</p><div class="rv-identity-actions"><button type="button" data-choice="later">Not now</button><button type="button" data-choice="separate" disabled>Keep separate</button><button type="button" class="primary" data-choice="same" disabled>Same person</button></div>`:'<p>No pending name matches were found.</p>'}${force?`<h3>Saved identity decisions</h3>${decisions.map(([pair,value],i)=>`<p>${escapeHtml(pair.replace('::',' ↔ '))} · ${escapeHtml(value)} <button data-forget="${i}">Undo decision</button></p>`).join('')||'<p>No saved decisions.</p>'}${merges.filter(([a])=>!decisions.some(([k])=>k===identityPairKey(a,meta.aliases[a]))).map(([a],i)=>`<p>${escapeHtml(a)} <button data-unmerge="${i}">Undo merge</button></p>`).join('')}`:''}<button type="button" data-choice="close">Close</button></div>`
+ dlg.innerHTML=`<div class="rv-identity-shell"><div class="rv-editor-kicker">CHARACTER IDENTITY REVIEW</div><h2>Review character names</h2>${candidate?`<p><b>${escapeHtml(alias)}</b> may refer to an existing character.</p><p class="rv-identity-match-note">Rule-based match scores are not probabilities. Similarity is a review suggestion only; confirm from story context before merging.</p><label>Choose the matching person<select class="rv-identity-target"><option value="">Select a person…</option>${targets.map(t=>`<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} · match score ${t.score} · ${escapeHtml(t.reason)}</option>`).join('')}</select></label><p>Confirm the identity before merging. Similar names can belong to different people.</p><div class="rv-identity-actions"><button type="button" data-choice="later">Not now</button><button type="button" data-choice="separate" disabled>Keep separate</button><button type="button" class="primary" data-choice="same" disabled>Same person</button></div>`:'<p>No pending name matches were found.</p>'}${force?`<h3>Saved identity decisions</h3>${decisions.map(([pair,value],i)=>`<p>${escapeHtml(pair.replace('::',' ↔ '))} · ${escapeHtml(value)} <button data-forget="${i}">Undo decision</button></p>`).join('')||'<p>No saved decisions.</p>'}${merges.filter(([a])=>!decisions.some(([k])=>k===identityPairKey(a,meta.aliases[a]))).map(([a],i)=>`<p>${escapeHtml(a)} <button data-unmerge="${i}">Undo merge</button></p>`).join('')}`:''}<button type="button" data-choice="close">Close</button></div>`
  document.body.append(dlg);identityPromptOpen=true
  const valid=()=>key(ctx())===chatId&&(!msg||latest()===msg&&signature(msg)===sig);
  const close=()=>{identityPromptOpen=false;if(dlg.open)dlg.close();else dlg.remove()};
@@ -493,7 +528,7 @@ function reviewDuplicateNames(force=false){
  if(candidate){
   const select=dlg.querySelector('.rv-identity-target'),same=dlg.querySelector('[data-choice="same"]'),separate=dlg.querySelector('[data-choice="separate"]')
   select.onchange=()=>{same.disabled=separate.disabled=!select.value};
-  dlg.querySelector('[data-choice="later"]').onclick=()=>{if(valid())for(const t of targets)dismissedIdentityPairs.add(identityPairKey(alias,t));close()}
+  dlg.querySelector('[data-choice="later"]').onclick=()=>{if(valid())for(const t of targetNames)dismissedIdentityPairs.add(identityPairKey(alias,t));close()}
   separate.onclick=()=>{if(!valid()||!select.value)return close();meta.identityDecisions[identityPairKey(alias,select.value)]='separate';save();close();setTimeout(()=>reviewDuplicateNames(false),100)}
   same.onclick=()=>{if(!valid()||!select.value)return close();const target=canonicalName(select.value),a=nameKey(alias),pair=identityPairKey(alias,target);if(a===nameKey(target))return close();
    let nativeEntry=null;
@@ -942,7 +977,7 @@ css.textContent+=`
 #prompt-slot-modal-overlay.rv-native-tool.rv-native-mobile .rv-native-bar{padding:10px 12px}
 #prompt-slot-modal-overlay.rv-native-tool.rv-native-mobile .hero-banner{padding:8px 12px!important}
 #prompt-slot-modal-overlay.rv-native-tool.rv-native-mobile #ps_stage_content{padding:10px!important}
-.rv-record-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:.5rem 0}
+.rv-identity-match-note{color:#c8b7e7;font-size:12px}.rv-record-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:.5rem 0}
 #chat .rv-record-tabs button{color:#dcd3eb!important;background:#211d2e!important;border:1px solid #51455e!important;padding:6px 10px;border-radius:7px;cursor:pointer}
 #chat .rv-record-tabs button[aria-pressed=true]{color:#231934!important;background:#cfb8ff!important;border-color:#cfb8ff!important}
 `;

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.1.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.2.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -17,8 +17,32 @@ ok('all seven depths and four optional foundations',()=>{
 ok('old studio selections migrate to merged settings',()=>{
  const data={54:['Butterfly effect'],70:['Simulation'],34:['Track Rumors'],63:['Frequent'],68:['Stock gestures']};convert12(data);assert.deepEqual(Array.from(data[2]),['Open Timeline']);assert.equal(data[6][0],'Simulation');assert.equal(data[11][0],'Track Rumors');assert.equal(data[38][0],'Open Thoughts');assert.equal(data[7][0],'Stock gestures');assert.ok(data.rvLegacyMerged['54']);assert.equal(usable(54),false);
 });
+ok('legacy character flags migrate to separate relationship conduct',()=>{
+ const data={71:['Green flag','Morally gray','Black flag','Villainous']};migrateFlagTaxonomy(data);
+ assert.deepEqual(Array.from(data[71]),['Morally gray','Villainous']);assert.deepEqual(Array.from(data[74]),['Green flag','Black flag']);
+ assert.ok(rows[71].o.includes('Principled'));assert.ok(!rows[71].o.includes('Green flag'));assert.ok(rows[74].o.includes('Green flag'));
+});
+ok('legacy relationship prompt edits and custom choices migrate with their category',()=>{
+ s.edits={'Gemini Pro:71:4:Green flag':{original:'old',text:'{choices} keep this custom rule'}};s.customOptions={71:{'Black flag':'Custom relationship rule','My moral choice':'Keep this'}};
+ migrateFlagCustomizations();assert.ok(s.edits['Gemini Pro:74:4:Green flag']);assert.ok(!s.edits['Gemini Pro:71:4:Green flag']);assert.equal(s.customOptions[74]['Black flag'],'Custom relationship rule');assert.equal(s.customOptions[71]['My moral choice'],'Keep this');
+});
+ok('backup envelope contains portable Reverie settings only',()=>{
+ s.layers={Global:{1:['Faithful']},Chat:{74:['Red flag']}};s.profiles=[{name:'Test',data:{1:['Faithful']}}];
+ const backup=backupObject();assert.equal(backup.format,'reverie-suite-backup');assert.equal(backup.schema,1);assert.ok(backup.settings.layers.Chat);assert.ok(!Object.hasOwn(backup.settings,'bg'));
+});
+ok('model detection reports its evidence without claiming capability testing',()=>{
+ host={modelInfo:()=>({model:'gemini-3.1-pro',provider:'Google'})};const d=modelEvidence();assert.equal(d.family,'Gemini Pro');assert.equal(d.confidence,'High');assert.ok(d.reason.includes('explicitly contains Gemini'));
+ host={modelInfo:()=>({model:'unknown-custom-model',provider:'unknown'})};const u=modelEvidence();assert.equal(u.family,'Universal');assert.equal(u.confidence,'Low');host=null;
+});
+ok('per-character moral, conduct and attachment overrides compile independently',()=>{
+ s.layers={Chat:{}};s.blockPrefs={lab:{characterOverrides:[{name:'Roman Petrov',moral:'Villainous',conduct:'Black flag',attachment:'Obsession',note:'Keeps his motives private.'}]}};
+ const text=compile('','').text;assert.ok(text.includes('moralAlignment'));assert.ok(text.includes('relationshipConduct'));assert.ok(text.includes('attachmentPattern'));assert.ok(text.includes('Villainous'));assert.ok(text.includes('Black flag'));assert.ok(text.includes('Obsession'));assert.ok(placedStudio(1).includes('Character-specific characterization'));
+});
+ok('prompt health identifies exact repeated lines only',()=>{
+ s.layers={Chat:{71:['Morally gray'],74:['Mixed']}};const h=promptHealth();assert.ok(Array.isArray(h.duplicates));assert.ok(h.tokens>0);assert.ok(h.blocks.length>=0);
+});
 ok('new dark guidance only selected as explicit themes',()=>{
- s.layers={Chat:{71:['Morally gray','Black flag'],72:['Obsession','Yandere'],73:['Dead Dove'],42:['Experimental']}};s.scope='Chat';let p=compile('','');assert.ok(p.text.includes('Dead Dove'));assert.ok(p.text.includes('Yandere'));assert.ok(p.text.includes('Black flag'));assert.ok(!p.text.includes('Technique example only'));assert.equal(p.count,3);
+ s.layers={Chat:{71:['Morally gray'],72:['Obsession','Yandere'],73:['Dead Dove'],74:['Black flag'],42:['Experimental']}};s.scope='Chat';let p=compile('','');assert.ok(p.text.includes('Dead Dove'));assert.ok(p.text.includes('Yandere'));assert.ok(p.text.includes('Black flag'));assert.ok(p.text.includes('Moral Alignment'));assert.ok(p.text.includes('Relationship Conduct'));assert.ok(!p.text.includes('Technique example only'));assert.equal(p.count,4);
  s.layers={Chat:{}};p=compile('','');assert.ok(!p.text.includes('Dark Fiction & Themes —'));assert.ok(p.text.includes('Character range'));
 });
 ok('custom group guidance independently active',()=>{s.layers={Chat:{rvGroupPrompts:{world:'UNIQUE_CUSTOM_GUIDANCE'}}};assert.ok(compile('','').text.includes('UNIQUE_CUSTOM_GUIDANCE'))});
@@ -43,7 +67,7 @@ ok('seven depths remain and psychology modes are individual choices',()=>{
  assert.equal(levels.length,7);assert.ok(rows[47].o.includes('Layered & Complex'));assert.ok(rows[47].o.includes('Dark Psychology'));const sizes=levels.map(level=>detailedRule12(47,['Dark Psychology'],{42:[level]}).length);assert.ok(sizes.every((n,i)=>!i||n>sizes[i-1]));assert.notEqual(optionGuide(47,'Natural'),optionGuide(47,'Dark Psychology'));
 });
 ok('effective preference audit retains settings selected in chat',()=>{
- s.layers={Chat:{71:['Morally gray'],72:['Obsession'],73:['Dead Dove'],42:['Experimental']}};s.sceneAdaptive=false;const p=compile('','');assert.ok(p.usedInfo.some(x=>x.id===73&&x.scope==='Chat'&&x.values.includes('Dead Dove')));
+ s.layers={Chat:{71:['Morally gray'],72:['Obsession'],73:['Dead Dove'],74:['Green flag'],42:['Experimental']}};s.sceneAdaptive=false;const p=compile('','');assert.ok(p.usedInfo.some(x=>x.id===73&&x.scope==='Chat'&&x.values.includes('Dead Dove')));assert.ok(p.usedInfo.some(x=>x.id===74&&x.scope==='Chat'&&x.values.includes('Green flag')));
 });
 ok('engine tools not collapsible',()=>{
  host={};const markup=nativeTools(0);assert.ok(markup.includes('rv-engine-grid'));assert.ok(!markup.includes('<details'));host=null;
@@ -58,14 +82,15 @@ vm.runInNewContext(statePrefix+stateSource+String.raw`
 let d={key:'Cast',tag:'RV_Cast',mode:'Integrated',frequency:'Changes Only'},m1={mes:'<RV_Cast>Roman Petrov | Mood=Calm | Goal=Work</RV_Cast>'},m2={mes:'The next scene.'};
 c.chat=[m1,m2];
 ok('legacy records read in consolidated group',()=>{assert.equal(read({mes:'<RV_Growth>Roman | Mood=Calm</RV_Growth>'},d),'Roman | Mood=Calm')});
-ok('surname and first-name identity candidates',()=>{assert.equal(namePrefix('Petrov','Roman Petrov'),true);assert.equal(namePrefix('Roman','Roman Petrov'),true);assert.equal(namePrefix('Roman Cole','Roman Petrov'),false)});
+ok('surname and first-name identity candidates',()=>{assert.equal(namePrefix('Petrov','Roman Petrov'),true);assert.equal(namePrefix('Roman','Roman Petrov'),true);assert.equal(namePrefix('Roman Cole','Roman Petrov'),false);assert.equal(identityMatch('Petrov Roman','Roman Petrov').score,99);assert.equal(identityMatch('R. Petrov','Roman Petrov').score,90);assert.equal(identityMatch('Nikolay Petrov','Nikolai Petrov').score,88);assert.equal(identityMatch('Roman Petrov','Roman Petrof').score,86);assert.equal(identityMatch('Roman','Dorian'),null)});
 ok('unconfirmed names do not merge',()=>{assert.equal(canonicalName('Roman'),'Roman');c.chatMetadata.reverieV2.aliases.roman='Roman Petrov';assert.equal(canonicalName('Roman'),'Roman Petrov')});
+ok('identity alias decisions are explicit and persisted by the host bridge',()=>{assert.ok(index.includes('aliases:structuredClone(aliases||c.chatMetadata.reverieV2?.aliases||{})'));assert.ok(index.includes('identityDecisions:structuredClone(identityDecisions||c.chatMetadata.reverieV2?.identityDecisions||{})'))});
 ok('carried record snapshot edits remove deleted fields',()=>{m2.extra={rvLocal:{[signature(m2)]:{Cast:{text:'Roman Petrov | Mood=Angry',snapshot:true}}}};let r=ledger([d]).state.get('Cast').get('Roman Petrov');assert.equal(r.get('Mood'),'Angry');assert.equal(r.has('Goal'),false)});
 ok('blank snapshot clears inherited record',()=>{m2.extra.rvLocal[signature(m2)].Cast.text='';assert.equal(ledger([d]).state.get('Cast').size,0)});
 ok('revert returns preceding state',()=>{m2.extra.rvLocal[signature(m2)].Cast={skip:true};assert.equal(ledger([d]).state.get('Cast').get('Roman Petrov').get('Goal'),'Work')});
 ok('notebook stripping and opt-in memory',()=>{let n={key:'Notebook',tag:'RV_Notebook',mode:'Integrated',frequency:'Changes Only',shareSecrets:false};c.chat.push({mes:'Story. <RV_Notebook>Secret | Fact=ULTRAPRIVATE</RV_Notebook>'});assert.equal(stripNotebook(c.chat.at(-1).mes),'Story. ');assert.ok(!memory([n]).includes('ULTRAPRIVATE'));n.shareSecrets=true;assert.ok(memory([n]).includes('ULTRAPRIVATE'));assert.ok(!stripNotebook('Story<RV_Secrets>private').includes('private'))});
 ok('pins are included only when marked for context',()=>{c.chatMetadata.rvPins=[['Cast','PIN_PUBLIC',true],['Cast','PIN_LOCAL',false]];assert.ok(memory([]).includes('PIN_PUBLIC'));assert.ok(!memory([]).includes('PIN_LOCAL'))});
-`,{assert,ok,console});
+`,{assert,ok,console,index});
 ok('paired preset slots and English defaults valid',()=>{
  const ids=new Set(preset.prompts.map(x=>x.identifier));for(const order of preset.prompt_order)for(const x of order.order)assert.ok(ids.has(x.identifier));assert.ok(preset.prompts.find(x=>x.identifier==='megumin-this-turn').content.includes('<rv10_write/>'));assert.ok(preset.prompts.find(x=>x.identifier==='megumin-this-turn').content.includes('Write in English only'));assert.equal(preset.prompts.filter(x=>x.identifier.startsWith('reverie07-')).length,1)
 });

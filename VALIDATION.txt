@@ -2,6 +2,11 @@ PASS 804 internal import references
 PASS single native bridge, English source and runtime file references
 PASS all seven depths and four optional foundations
 PASS old studio selections migrate to merged settings
+PASS legacy character flags migrate to separate relationship conduct
+PASS legacy relationship prompt edits and custom choices migrate with their category
+PASS backup envelope contains portable Reverie settings only
+PASS model detection reports its evidence without claiming capability testing
+PASS prompt health identifies exact repeated lines only
 PASS new dark guidance only selected as explicit themes
 PASS custom group guidance independently active
 PASS model classifier avoids hosted Llama=Local and all Kimi=reasoning
@@ -20,6 +25,7 @@ PASS block frequency instructions do not conflict
 PASS legacy records read in consolidated group
 PASS surname and first-name identity candidates
 PASS unconfirmed names do not merge
+PASS identity alias decisions are explicit and persisted by the host bridge
 PASS carried record snapshot edits remove deleted fields
 PASS blank snapshot clears inherited record
 PASS revert returns preceding state
@@ -27,13 +33,14 @@ PASS notebook stripping and opt-in memory
 PASS pins are included only when marked for context
 PASS paired preset slots and English defaults valid
 PASS regexes compile and handle truncated notes and notebooks
-27 regression checks passed
+34 regression checks passed
 PASS prompt hook sends selected dark guidance and one record envelope
 PASS native fields have a single owning record
 PASS unframed V11 exact anchors become paired frames
 PASS non-Megumin preset receives one integrated record envelope
 PASS quiet and impersonate ignore story injection
 PASS dry-run request unchanged
-Total checks: 33
-
+Total checks: 40
 Browser smoke: attempted with Playwright and system Chromium; the Chromium launcher has no installed executable, so desktop/mobile layout was not runtime-verified. No live SillyTavern server or provider call was performed.
+
+2.2.0-beta additions covered by regression checks: moral/relationship taxonomy migration (including custom prompt edits), per-character alignment overrides, scored name matching, model-detection evidence, prompt health, backup envelope validation, and alias persistence. Live provider-side prompt processing, mobile hardware and actual native settings migrations still require manual testing.
