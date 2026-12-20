@@ -20,7 +20,7 @@ targets=[]
 for p in [root/'index.js', root/'reverie-engine.js', *root.glob('src/**/*.js'), *root.glob('data/**/*.js')]:
     s='\n'.join(line for line in p.read_text().splitlines() if not line.lstrip().startswith('//'))
     for spec in re.findall(r'(?:from\s+|import\s*\(\s*|import\s+)["\'](\.{1,2}/[^"\']+)["\']',s):
-        q=(p.parent/spec).resolve()
+        q=(p.parent/spec.split("?")[0]).resolve()
         if q.is_relative_to(root.resolve()):
             assert q.is_file(), (p,spec)
             targets.append(q)

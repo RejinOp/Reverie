@@ -1,3 +1,12 @@
+# 2.4.1-beta — Mobile record display hotfix
+
+- Separate historical record selection from the hidden settings iframe and the native registry. Use chat metadata, migrated legacy settings, original tagged replies and local edits; no changes to saved data or generation modes.
+- Eagerly initialize the settings iframe without showing it. Re-sync the current chat before prompt compilation if necessary.
+- Render standalone cards inside the message body on narrow or touch-primary displays, including landscape. Observe chat replacement, external message redraws, card removal and viewport/resume events. Native raw-tail scanning skips independently rendered Reverie cards.
+- Add local Block display diagnostics and an explicit Rebuild chat cards action. Distinguish absent records, Off/Display Only, Bubble-only placement, engine loading and mounted cards.
+- Preserve the existing 2.4.0-beta paired preset and all regex scripts. This is an extension-only update.
+- Simulated mobile DOM regression tests exercise actual mounting, rebuilding, grouped records, legacy settings and private notebook gating. Physical mobile and live provider validation remain pending.
+
 # 2.4.0-beta — cumulative roadmap update
 
 - Add read-only installation checks for duplicate launchers, native integration, bootstrap, active preset anchors and accessible preset regex definitions. Missing host information is explicitly unverified.

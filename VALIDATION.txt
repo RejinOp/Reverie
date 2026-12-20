@@ -1,3 +1,5 @@
+Reverie 2.4.1-beta mobile record display hotfix
+
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
 PASS all seven depths and four optional foundations
@@ -56,8 +58,17 @@ PASS quiet and impersonate ignore story injection
 PASS dry-run request unchanged
 PASS inline native editor uses actual Story Config definition and save pipeline
 PASS inline native editor refuses stale profile, unsupported field and dirty editor
-PASS mobile fallback does not depend on native renderer refresh and preserves open groups
-Total checks: 56
+PASS mobile display loads saved groups without iframe, including legacy settings
+PASS mobile paint starts before #chat exists and observes document for later chat creation
+PASS mobile renders actual saved records as a grouped standalone card in the message body
+PASS mobile repaint rebuilds removed card without duplication
+PASS mobile rebuild retains expanded non-private groups
+PASS mobile paint follows replacement of entire chat DOM
+PASS coarse pointer uses standalone even with wide landscape viewport
+PASS Off keeps tagged history readable, Bubble stays intentionally inline-hidden, and no records are fabricated
+PASS saved On Demand local data remains readable after Off
+PASS native text tail scanner skips independent Reverie cards
+PASS mobile diagnostics expose tagged reply counts and independent settings without raw content
+Total checks: 66
 
-Browser launch: attempted using Playwright and system Chromium; browser executable unavailable (broken Chromium installation). Mobile visual execution and live SillyTavern/provider tests remain pending.
-The regression suite uses a simulated host, not live provider requests. The paired 2.4 preset differs from the 2.2 preset only in its name; native V10/V11 presets remain byte-identical.
+Physical mobile, live SillyTavern and real model provider were not available. The mobile DOM fixtures simulate message bodies, viewport modes and replacement; they do not substitute for a physical phone test. All presets and regex files are byte-identical to 2.4.0-beta.

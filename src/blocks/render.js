@@ -517,7 +517,7 @@ function normBody(s) {
 function isSteppable(node) {
     if (node.nodeType === 3) return !node.textContent.trim();
     if (node.nodeType !== 1) return true;
-    if (node.classList && node.classList.contains(CARD_CLASS)) return true;
+    if (node.classList && (node.classList.contains(CARD_CLASS) || node.classList.contains("rv-card"))) return true;
     // HR is deliberately NOT here. The World State template separates its
     // sections with `---`, which renders as a rule, and skipping those left a
     // stray line floating above the card with nothing under it. They carry no

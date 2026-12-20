@@ -187,5 +187,45 @@ ok('inline native editor refuses stale profile, unsupported field and dirty edit
  assert.equal(localProfile.storyConfig.length,'native default');assert.equal(saves,2);
 });
 `,{assert,ok});
-ok('mobile fallback does not depend on native renderer refresh and preserves open groups',()=>{assert.ok(index.includes('(window.visualViewport?.width||innerWidth)>700&&bridge'));assert.ok(index.includes('openGroups.has(row.getAttribute'));assert.ok(index.includes('using standalone display'));});
+// Execute real history selection, renderer, grouping and ledger in a simulated chat DOM.
+const mobileSource=stateSource+between('function el(tag','const css=el')+between('function shouldRepaint','Object.assign(window.ReverieHost,{blockInfo');
+vm.runInNewContext(statePrefix+mobileSource+String.raw`
+class Node {
+ constructor(tag='div',cls='',text=''){this.tagName=tag.toUpperCase();this.className=cls;this.textContent=text;this.children=[];this.dataset={};this.attrs={};this.style={};this.nodeType=1;this.open=false}
+ append(...nodes){for(const n of nodes){n.parentElement=this;this.children.push(n)}}
+ remove(){if(this.parentElement){this.parentElement.children=this.parentElement.children.filter(x=>x!==this);this.parentElement=null}}
+ replaceChildren(...nodes){for(const n of this.children)n.parentElement=null;this.children=[];this.append(...nodes)}
+ get childElementCount(){return this.children.length}
+ getAttribute(n){return this.attrs[n]??null}
+ matches(s){return s.split(',').some(sel=>{sel=sel.trim();if(sel.includes(' '))return false;if(sel.includes(':not(')){const [base,not]=sel.split(':not(');return this.matches(base)&&!this.matches(not.slice(0,-1))}const tag=sel.match(/^[a-z]+/i)?.[0];if(tag&&this.tagName!==tag.toUpperCase())return false;const id=sel.match(/#([\w-]+)/)?.[1];if(id&&this.attrs.id!==id)return false;for(const m of sel.matchAll(/\.([\w-]+)/g))if(!this.className.split(' ').includes(m[1]))return false;for(const m of sel.matchAll(/\[([\w-]+)(?:="([^"]+)")?\]/g)){const k=m[1];let v=k==='open'?this.open?true:undefined:k.startsWith('data-')?this.dataset[k.slice(5).replace(/-([a-z])/g,(_,x)=>x.toUpperCase())]:this.attrs[k];if(v==null||(m[2]&&v!==m[2]))return false}return true})}
+ closest(s){return this.matches(s)?this:this.parentElement?.closest(s)||null}
+ querySelectorAll(s){return this.children.flatMap(n=>[...(s.split(',').some(q=>{const parts=q.trim().split(/\s+/);return n.matches(parts.pop())&&(!parts.length||n.parentElement?.closest(parts.join(' ')))})?[n]:[]),...n.querySelectorAll(s)])}
+ querySelector(s){return this.querySelectorAll(s)[0]||null}
+ addEventListener(){}
+}
+let body=new Node('body'),rootNode=null,lastObserver=null,observations=0,scheduled=0,innerWidth=390,coarse=true;
+const window={visualViewport:{width:390},matchMedia:()=>({matches:coarse})},key=()=>JSON.stringify(['card','mobile-chat']),cache='',ui=()=>undefined,megOn=()=>true;
+const document={body,createElement:t=>new Node(t),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s)};
+const getComputedStyle=n=>({display:n.style.display||'block',visibility:'visible'});
+class MutationObserver{constructor(fn){this.fn=fn;lastObserver=this}disconnect(){}observe(target){assert.equal(target,body);observations++}}
+let observer,bridge={meguminRefreshBlocksInChat(){throw Error('mobile should not refresh native cards')}},makeCard=null,status='Ready',paintTimer;
+const schedulePaint=()=>scheduled++,setTimeout=()=>0,reviewDuplicateNames=()=>{},nativeTabs=()=>{throw Error('mobile should not attach native tabs')};
+function detailView(d,t){return el('div','rv-rendered',t)}
+function row(i){const m=new Node('div','mes');m.attrs.mesid=String(i);const b=new Node('div','mes_block'),t=new Node('div','mes_text');m.append(b);b.append(t);return [m,t]}
+function mount(){rootNode?.remove();rootNode=new Node('div','');rootNode.attrs.id='chat';body.append(rootNode);return rootNode}
+c.chat=[{mes:'Story. <RV_Cast>Roman | Mood=Calm</RV_Cast><RV_Notebook>Secret | Fact=HIDDEN_DATA</RV_Notebook>'},{mes:'<RV_Timeline>Scene | Time=Morning</RV_Timeline>'},{is_user:true,mes:'<RV_Cast>Not a record</RV_Cast>'}];
+c.chatMetadata={reverieV2:{blockPrefs:{Cast:{mode:'Integrated',place:'Megumin'},Notebook:{mode:'Integrated'},Timeline:{mode:'Integrated',place:'World State'}}}};
+ok('mobile display loads saved groups without iframe, including legacy settings',()=>{const prefs=historyPreferences();assert.equal(prefs.find(d=>d.key==='Cast').mode,'Integrated');assert.equal(prefs.find(d=>d.key==='World').place,'World State');assert.equal(prefs.find(d=>d.key==='Notebook').place,'Reverie Card');assert.equal(prefs.length,3)});
+ok('mobile paint starts before #chat exists and observes document for later chat creation',()=>{paint();assert.ok(observations>0);const root=mount();lastObserver.fn([{target:body,addedNodes:[root],removedNodes:[]}]);assert.equal(scheduled,1)});
+let first,second,user;
+ok('mobile renders actual saved records as a grouped standalone card in the message body',()=>{[first,second,user]=[row(0),row(1),row(2)];rootNode.append(first[0],second[0],user[0]);paint();assert.ok(first[1].querySelector('.rv-card'));assert.ok(second[1].querySelector('.rv-card'));assert.equal(user[1].querySelector('.rv-card'),null);assert.equal(first[1].querySelectorAll('.rv-card').length,1);assert.ok(first[1].querySelector('.rv-rendered').textContent.includes('Mood=Calm'));assert.ok(!first[1].querySelectorAll('.rv-rendered').some(n=>n.textContent.includes('HIDDEN_DATA')))});
+ok('mobile repaint rebuilds removed card without duplication',()=>{first[1].querySelector('.rv-card').remove();lastObserver.fn([{target:first[1],addedNodes:[],removedNodes:[new Node('div','rv-card')]}]);assert.ok(scheduled>1);paint();paint();assert.equal(first[1].querySelectorAll('.rv-card').length,1)});
+ok('mobile rebuild retains expanded non-private groups',()=>{const old=first[1].querySelector('.rv-card').querySelector('details[data-rv-group]');old.open=true;paint();const next=first[1].querySelector('.rv-card').querySelector('details[data-rv-group]');assert.equal(next.open,true)});
+ok('mobile paint follows replacement of entire chat DOM',()=>{mount();let [r,b]=row(0);rootNode.append(r);paint();assert.ok(b.querySelector('.rv-card'))});
+ok('coarse pointer uses standalone even with wide landscape viewport',()=>{window.visualViewport.width=1200;assert.equal(mobileCards(),true);coarse=false;assert.equal(mobileCards(),false);coarse=true});
+ok('Off keeps tagged history readable, Bubble stays intentionally inline-hidden, and no records are fabricated',()=>{c.chatMetadata.reverieV2.blockPrefs.Cast={mode:'Off',place:'Bubble'};assert.equal(historyPreferences().find(d=>d.key==='Cast').mode,'Display Only');c.chat=[{mes:'Prose only'}];assert.equal(historyPreferences().some(d=>d.key==='Cast'),false);assert.equal(displayPreferences(c).some(d=>d.record),false)});
+ok('saved On Demand local data remains readable after Off',()=>{const m={mes:'Prose'};m.extra={rvLocal:{[signature(m)]:{Cast:{text:'Roman | Goal=Learn'}}}};c.chat=[m];c.chatMetadata.reverieV2.blockPrefs.Cast={mode:'Off'};assert.equal(historyPreferences().find(d=>d.key==='Cast').record,true)});
+`,{assert,ok,console,index});
+ok('native text tail scanner skips independent Reverie cards',()=>{const render=fs.readFileSync(path.join(root,'src/blocks/render.js'),'utf8');assert.ok(render.includes('node.classList.contains("rv-card")'));});
+ok('mobile diagnostics expose tagged reply counts and independent settings without raw content',()=>{assert.ok(index.includes('count:rawCount(d),saved:d.record'));assert.ok(html.includes('Rebuild chat cards'));assert.ok(html.includes('No saved records. Set the groups you want to Integrated'));});
 console.log('Total checks: '+tests.length)

@@ -1,10 +1,13 @@
-// Reverie 2.4.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.4.1-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
 dot.type='button';dot.title='Reverie · Open settings';dot.setAttribute('aria-label','Open Reverie settings');dot.textContent='☾';
 dot.style.cssText='display:block!important;visibility:visible;opacity:1;pointer-events:auto;position:fixed;bottom:110px;right:9px;z-index:2147483600;border-radius:50%;color:#e9d9ff;background:#302444;border:1px solid #c1a2fb;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;font:26px Georgia;cursor:pointer;box-shadow:0 4px 18px #0006';
-panel.title='Reverie';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,1290px);height:min(100dvh,980px);max-width:100vw;max-height:100dvh;z-index:2147483601;border:0;background:#101017;border-radius:14px;display:none;box-shadow:0 0 0 100vmax #05050abb';
+panel.title='Reverie';panel.style.cssText='position:fixed;inset:0;margin:auto;width:min(100vw,1290px);height:min(100dvh,980px);max-width:100vw;max-height:100dvh;z-index:2147483601;border:0;background:#101017;border-radius:14px;display:block;visibility:hidden;pointer-events:none;box-shadow:0 0 0 100vmax #05050abb';
+panel.loading='eager';panel.tabIndex=-1;panel.setAttribute('aria-hidden','true');
+let panelOpen=false;
+function showPanel(value){panelOpen=value;panel.style.visibility=value?'visible':'hidden';panel.style.pointerEvents=value?'auto':'none';panel.setAttribute('aria-hidden',String(!value))}
 function fitPanelViewport(){
  const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,mobile=w<=900;
  const width=mobile?w:Math.min(w,1290),height=mobile?h:Math.min(h,980);
@@ -33,10 +36,10 @@ function save(id,state){
  c.saveSettingsDebounced();return true
 }
 function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({user:!!m.is_user,who:m.name||'Narrator',text:stripNotebook(m.mes).split('<Blocks>')[0].replace(/<RV_(?:Cast|World|Continuity)\b[^>]*>[\s\S]*?<\/RV_\w+\s*>/gi,'').slice(0,6000)}))}
-function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}panel.style.display='none';dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
+function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}showPanel(false);dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
-dot.onclick=()=>{dot.style.setProperty('display','none','important');panel.style.display='block';fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.4.0-beta',import.meta.url).href;document.body.append(dot,panel);
+dot.onclick=()=>{dot.style.setProperty('display','none','important');showPanel(true);fitPanelViewport();ui()?.refresh();ui()?.openModel()};
+panel.src=new URL('panel.html?v=2.4.1-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -89,7 +92,8 @@ function apply(data,type){
   globalThis.toastr?.warning('Megumin did not expand the story prompt. Enable it and reload before retrying.','Reverie')
   return
  }
- const app=ui(),active=!!(app?.isActiveRV?.()&&cache===key(ctx())&&JSON.parse(cache)[1])
+ const app=ui();if(app&&cache!==key(ctx()))app.refresh?.();
+ const active=!!(app?.isActiveRV?.()&&cache===key(ctx())&&JSON.parse(cache)[1])
  const cfg=settings.length===1?settings[0]:null,cast=casts.length===1?casts[0]:null
  const original=cfg?.content.match(frameSettings)?.[1]?.trim()||''
  const plan=active?app.compile(original,turn.content.match(frameTurn)[2]):{cast:'',turn:'',config:original,decisions:[],count:0}
@@ -125,11 +129,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+liveBlocks().filter(p=>p.mode==='Integrated').length+' records':'Records paused · check the registry or native format'
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.4.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.4.1-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.4.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.4.1-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -155,7 +159,7 @@ function applyNative(data,type){
  // In an unrelated preset, use Reverie's own guidance only. Do not fabricate
  // Megumin's built-in slots, rewrite user messages, or interfere with prefill.
  if(!messages.some(m=>typeof m.content==='string'&&frameTurn.test(m.content))){
-  const app=ui();
+  const app=ui();if(app&&cache!==key(ctx()))app.refresh?.();
   if(!app?.isActiveRV?.()||!app?.allowOtherPresets?.()||cache!==key(ctx())||!JSON.parse(cache)[1])return;
   const frame={role:'user',content:'<rv10_turn></rv10_turn>\n<rv10_format></rv10_format>\n<rv10_write/>'};
   let at=messages.length;
@@ -185,12 +189,60 @@ const megOn=()=>!!ctx().extensionSettings['Megumin-Suite']&&ctx().extensionSetti
 let nativeRegistry=null;
 const liveBlocks=()=>cache===key(ctx())&&megOn()&&ui()?.blockState?.()||[]
 const profiles=()=> (ctx().extensionSettings.connectionManager?.profiles||[]).filter(p=>p.id&&p.model).map(p=>({id:p.id,name:p.name+' · '+p.model}))
-function blockInfo(){const local=ctx().chatMetadata?.reverieV2?.aliases||{};const world=stateBridge?.getWorldState?.()?.cast||{};const native=Object.values(world).flatMap(x=>x?.aliases||[]);return {status:!megOn()?'Megumin paused':connected?'Megumin linked · Native tabs':'No compatible registry · Integrated paused',profiles:profiles(),aliasCount:new Set([...Object.keys(local),...native.map(nameKey)]).size}}
-const latest=()=>ctx().chat.findLast(m=>m&&!m.is_user&&!m.is_system&&m.mes)
+function blockInfo(){const local=ctx().chatMetadata?.reverieV2?.aliases||{};const world=stateBridge?.getWorldState?.()?.cast||{};const native=Object.values(world).flatMap(x=>x?.aliases||[]);return {status:!megOn()?'Megumin paused':connected?'Megumin linked · Native tabs':'Native tabs unavailable · standalone cards supported',profiles:profiles(),aliasCount:new Set([...Object.keys(local),...native.map(nameKey)]).size}}
+const latest=()=>{const chat=ctx().chat||[];for(let i=chat.length-1;i>=0;i--){const m=chat[i];if(m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&m.mes)return m}}
 const legacyGroups={Cast:['Growth','Perception','Intentions','Psyche','BondsLog','Health'],World:['Meanwhile','Timeline','Ripple','Scene','Objects','Calendar','Reputation'],Continuity:['Knowledge','Threads','Debts','Talk','Canon','Anchors'],Notebook:['Secrets']};
 function stripNotebook(text){return String(text??'').replace(/<RV_(Notebook|Secrets)\b[^>]*>[\s\S]*?<\/RV_\1\s*>/gi,'').replace(/<RV_(?:Notebook|Secrets)\b[^>]*>[\s\S]*$/i,'')}
 function rawTag(m,tag){return [...String(m?.mes||'').matchAll(new RegExp('<'+tag+'\\b[^>]*>([\\s\\S]*?)</'+tag+'\\s*>','gi'))].map(r=>r[1].trim()).filter(Boolean).join('\n')}
 function legacyText(m,d){return (legacyGroups[d.key]||[]).map(k=>{const edit=m.extra?.rvLocal?.[signature(m)]?.[k];return edit?.skip?'':edit?.text??rawTag(m,'RV_'+k)}).filter(Boolean).join('\n')}
+
+const displayFields={
+ Cast:'Present,Baseline,Current mood,Change,Evidence,Perception,Goal,Motivation,Strategy,Obstacle,Relationship notes,Status',
+ World:'Location,Time,Weather,Present,Positions,Condition,Carrying,Objects,Event,Cause,Consequence,Off-screen activity',
+ Continuity:'Subject,Fact,Source,Known by,Confidence,Misconception,Rumor,Open thread,Last clue,Stake,Promise or debt,Deadline,Status',
+ Notebook:'Secret,Known by,Source,Exposure,Last disclosure'
+}
+const displayDefs=[
+ {key:'Cast',emoji:'👥',label:'Cast & Relationships',tag:'RV_Cast',id:'rv_Cast',fields:displayFields.Cast.split(',').map(name=>({name,type:name==='Present'||name==='Status'?'Status':'Text'}))},
+ {key:'World',emoji:'🌍',label:'World & Timeline',tag:'RV_World',id:'rv_World',fields:displayFields.World.split(',').map(name=>({name,type:name==='Time'?'Timeline':name==='Location'?'Location':name==='Present'?'Tags':['Positions','Objects'].includes(name)?'List':'Text'}))},
+ {key:'Continuity',emoji:'🧩',label:'Knowledge & Open Threads',tag:'RV_Continuity',id:'rv_Continuity',fields:displayFields.Continuity.split(',').map(name=>({name,type:name==='Subject'?'Character':name==='Known by'?'Tags':['Confidence','Status'].includes(name)?'Status':'Text'}))},
+ {key:'Notebook',emoji:'🔒',label:'Private Notebook',tag:'RV_Notebook',id:'rv_Notebook',fields:displayFields.Notebook.split(',').map(name=>({name,type:name==='Secret'?'Spoiler':name==='Known by'?'Tags':name==='Exposure'?'Status':'Text'}))}
+]
+
+// History rendering must not wait for the iframe or native registry.
+function displayPreferences(c){
+ const p=c.chatMetadata?.reverieV2?.blockPrefs||{},chat=Array.isArray(c.chat)?c.chat:[];
+ const places=['Megumin','Reverie Card','Bubble','World State','Bonds'],modes=['Off','Integrated','Display Only','On Demand'],order=Array.isArray(p.order)?p.order:[];
+ const rank=k=>order.includes(k)?order.indexOf(k):Math.min(999,...(legacyGroups[k]||[]).map(x=>order.includes(x)?order.indexOf(x):999));
+ return displayDefs.map(def=>{
+  const prior=(legacyGroups[def.key]||[]).map(k=>p[k]).filter(Boolean);
+  const x=p[def.key]||{mode:['Integrated','On Demand','Display Only'].find(m=>prior.some(y=>y.mode===m)),place:prior.find(y=>y.place)?.place};
+  const mode=modes.includes(x.mode)?x.mode:'Off',place=def.key==='Notebook'?(x.place==='Bubble'?'Bubble':'Reverie Card'):places.includes(x.place)?x.place:'Megumin';
+  const record=chat.some(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,def.tag)||legacyText(m,def)||typeof m.extra?.rvLocal?.[signature(m)]?.[def.key]?.text==='string'));
+  return {...def,...x,key:def.key,tag:def.tag,id:def.id,label:def.label,emoji:def.emoji,fields:Array.isArray(x.fields)?x.fields:def.fields,mode,place,layout:p.layout||'Grouped',privacy:p.privacy||'Private Notebook',shareSecrets:p.shareSecrets===true,record};
+ }).sort((a,b)=>rank(a.key)-rank(b.key))
+}
+function historyPreferences(c=ctx()){
+ return displayPreferences(c).filter(d=>d.mode!=='Off'||d.record).map(d=>d.mode==='Off'?{...d,mode:'Display Only'}:d)
+}
+function mobileCards(){
+ return (window.visualViewport?.width||innerWidth)<=900||!!window.matchMedia?.('(pointer: coarse)').matches;
+}
+function messageBody(row){
+ const text=row.querySelector('.mes_text'),block=row.querySelector('.mes_block');
+ const visible=n=>n&&getComputedStyle(n).display!=='none'&&getComputedStyle(n).visibility!=='hidden';
+ return visible(text)?text:visible(block)?block:row;
+}
+function safeSection(d,t){
+ try{return section(d,t)}catch(e){
+  console.warn('Reverie record renderer used plain text fallback',e);
+  if(d.key==='Notebook'){
+   const fold=el('details','rv-read');fold.append(el('summary','','Reveal private notebook'));
+   fold.addEventListener('toggle',()=>{if(fold.open&&!fold.querySelector('div'))fold.append(el('div','',t));else if(!fold.open)fold.querySelector('div')?.remove()});return fold
+  }
+  return plainSection(d,t)
+ }
+}
 
 function read(m,d){
  if(!m||!d)return ''
@@ -203,7 +255,7 @@ function read(m,d){
  return world.split('\n').filter(line=>new RegExp('^[-*#\\s]*(?:'+label+')\\s*[*]*\\s*[:|]','i').test(line)).join('\n')
 }
 function result(k){
- const d=liveBlocks().find(d=>d.key===k)
+ const d=historyPreferences().find(d=>d.key===k)
  if(!d)return ''
  const part=ledger([d]).by.get(latest())?.parts.get(k)
  return part?.records.size?[...part.records].map(([n,a])=>n+' · '+[...a].map(([f,v])=>f+' '+v).join(' · ')).join('\n'):part?.raw||''
@@ -245,9 +297,9 @@ async function connect(){
 function syncBlocks(force=false){
  const next=liveBlocks().filter(d=>d.mode!=='Off')
  if(!force&&JSON.stringify(next)===JSON.stringify(blockState))return
- blockState=next;shortcuts()
+ blockState=next;schedulePaint()
+ try{shortcuts()}catch(e){console.warn('Reverie shortcut refresh skipped',e)}
  if(!connected)connect()
- schedulePaint()
 }
 function schedulePaint(){clearTimeout(paintTimer);paintTimer=setTimeout(paint,80)}
 function el(tag,cls,t){const node=document.createElement(tag);node.className=cls;if(t)node.textContent=t;return node}
@@ -267,8 +319,8 @@ function section(d,t){
  if(d.children){
  const box=el('div','rv-group')
  for(const [child,value] of d.children){
- if(d.children.length===1&&d.label===child.label)return section(child,value)
- const fold=el('details','rv-fold');fold.append(el('summary','',child.emoji+'  '+child.label),section(child,value));box.append(fold)
+ if(d.children.length===1&&d.label===child.label)return safeSection(child,value)
+ const fold=el('details','rv-fold');fold.append(el('summary','',child.emoji+'  '+child.label),safeSection(child,value));box.append(fold)
  }
  return box
  }
@@ -306,23 +358,38 @@ function nativeTabs(card,items){
  }
  return true
 }
+function shouldRepaint(change){
+ const target=change.target?.nodeType===1?change.target:change.target?.parentElement;
+ if(target?.closest('.rv-card,[data-rv-standalone],[data-rv-merged],[data-rv]'))return false;
+ const changed=[...change.addedNodes,...change.removedNodes];
+ if(changed.some(n=>n.nodeType===1&&(n.matches('#chat,.mes,.mes_text,.meg-blocks,.rv-card')||n.querySelector('#chat,.mes,.mes_text,.rv-card'))))return true;
+ return !!(target?.matches('.mes_text')&&target.closest('#chat'));
+}
+function blockDisplayInfo(){
+ const c=ctx(),chat=Array.isArray(c.chat)?c.chat:[],rows=document.querySelectorAll('#chat .mes[mesid]'),modes=displayPreferences(c);
+ const rawCount=d=>chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,d.tag)||legacyText(m,d))).length;
+ return {version:'2.4.1-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
+  rows:rows.length,cards:document.querySelectorAll('#chat .rv-card,#chat [data-rv-standalone],#chat [data-rv-merged],#chat .meg-blocks [data-rv].meg-blocks-tab').length,
+  raw: modes.map(d=>({label:d.label,mode:d.mode,place:d.place,count:rawCount(d),saved:d.record})),status
+ }
+}
 function paint(){
  const root=document.querySelector('#chat')
- if(!root)return
  observer?.disconnect()
  try{
- const c=ctx();if(!Array.isArray(c.chat))return;const prefs=(ui()?.historyBlocks?.()||liveBlocks()).filter(d=>d.mode!=='Off'||c.chat.some(m=>!m.is_user&&(rawTag(m,d.tag)||legacyText(m,d)))).map(d=>d.mode==='Off'?{...d,mode:'Display Only'}:d)
+ if(!root)return;const c=ctx();if(!Array.isArray(c.chat))return;const prefs=historyPreferences(c)
  const openGroups=new Set([...root.querySelectorAll('.rv-card details[data-rv-group][open]')].map(n=>n.closest('.mes[mesid]')?.getAttribute('mesid')+'|'+n.dataset.rvGroup));
  root.querySelectorAll('.rv-card,[data-rv-standalone],[data-rv-merged]').forEach(n=>n.remove())
  root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())
- if((window.visualViewport?.width||innerWidth)>700&&bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_'))){try{bridge.meguminRefreshBlocksInChat()}catch(e){console.warn('Reverie native record refresh failed; using standalone display',e)}}
+ if(!mobileCards()&&bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_'))){try{bridge.meguminRefreshBlocksInChat()}catch(e){console.warn('Reverie native record refresh failed; using standalone display',e)}}
  if(!prefs.length)return
  if(!prefs.some(d=>d.place!=='Bubble')){setTimeout(()=>reviewDuplicateNames(false),90);return}
- const book=ledger(prefs)
+ let book;try{book=ledger(prefs)}catch(e){console.warn('Reverie ledger fallback',e);book={by:new Map(c.chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string').map(m=>[m,{parts:new Map(prefs.map(d=>[d.key,rawTag(m,d.tag)||legacyText(m,d)]).filter(([,t])=>t).map(([k,t])=>[k,{raw:t,records:new Map(),delta:[]}]))}]))}}
  root.querySelectorAll('[data-rv-merged]').forEach(n=>n.remove())
  for(const row of root.querySelectorAll('.mes[mesid]')){
- const m=c.chat[Number(row.getAttribute('mesid'))],body=row.querySelector('.mes_text')||row.querySelector('.mes_block')||row
+ const m=c.chat[Number(row.getAttribute('mesid'))],body=messageBody(row)
  if(!m||m.is_user||m.is_system||!body||body.querySelector('textarea'))continue
+ try{
  const view=book.by.get(m)
  let pairs=[]
  for(const pref of prefs){
@@ -330,16 +397,16 @@ function paint(){
  const d={...pref,view,msg:m},part=view?.parts.get(d.key)
  if(!part)continue
  if(d.layout==='Integrated'&&d.place==='Megumin')d.place=({Cast:'Bonds',World:'World State',Continuity:'World State',Notebook:'Reverie Card'})[d.key]||d.place
- const mobile=(window.visualViewport?.width||innerWidth)<=700;
+ const mobile=mobileCards();
  const target=({Bonds:'bonds','World State':'world'})[d.place],pane=!mobile&&target&&body.querySelector('.meg-block-body[data-block-id="'+target+'"]')
- if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label),section(d,part.raw));pane.append(node)}
+ if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label),safeSection(d,part.raw));pane.append(node)}
  else{if(target)d.place='Megumin';pairs.push([d,part.raw])}
  }
  if(!pairs.length)continue
  pairs=groupedPairs(pairs)
- const native=pairs.filter(([d])=>d.place==='Megumin'),wide=(window.visualViewport?.width||innerWidth)>700;
+ const native=pairs.filter(([d])=>d.place==='Megumin'),wide=!mobileCards();
  const nativeCard=body.querySelector('.meg-blocks:not(.meg-blocks-empty)');
- let attached=wide&&native.length&&nativeCard&&getComputedStyle(nativeCard).display!=='none'&&nativeTabs(nativeCard,native)
+ let attached=false;try{attached=!!(wide&&native.length&&nativeCard&&getComputedStyle(nativeCard).display!=='none'&&nativeTabs(nativeCard,native))}catch(e){nativeCard?.rvCleanup?.();console.warn('Reverie native tabs unavailable; using standalone card',e)}
  if(wide&&native.length&&!attached&&makeCard){
   try{
    const box=makeCard(native.map(([d])=>({def:{id:d.id,emoji:d.emoji,label:d.label,tag:d.tag,visibility:'open'},body:'…',name:'',truncated:false})),{document})
@@ -350,19 +417,23 @@ function paint(){
  const separate=attached?pairs.filter(([d])=>d.place==='Reverie Card'):pairs
  if(!separate.length)continue
  const box=el('div','rv-card');box.append(el('b','','☾ Reverie'))
- for(const [d,t] of separate){const item=el('details','');item.dataset.rvGroup=d.id;item.open=d.key!=='Notebook'&&openGroups.has(row.getAttribute('mesid')+'|'+d.id);item.append(el('summary','',d.emoji+' '+d.label),section(d,t));box.append(item)}
- if(body===row)row.append(box);else body.after(box)
+ for(const [d,t] of separate){const item=el('details','');item.dataset.rvGroup=d.id;item.open=d.key!=='Notebook'&&openGroups.has(row.getAttribute('mesid')+'|'+d.id);item.append(el('summary','',d.emoji+' '+d.label),safeSection(d,t));box.append(item)}
+ if(mobileCards()||body===row)body.append(box);else body.after(box)
+ }catch(e){console.warn('Reverie skipped a message card',e)}
  }
  setTimeout(()=>reviewDuplicateNames(false),90)
  }finally{
- observer??=new MutationObserver(list=>{if(list.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&(n.matches('.mes,.meg-blocks,.mes_text')||n.querySelector('.mes,.meg-blocks')))))schedulePaint()})
- observer.observe(root,{childList:true,subtree:true})
+ observer??=new MutationObserver(list=>{if(list.some(shouldRepaint))schedulePaint()})
+ // Observe the document, not an old #chat node which Tavern can replace.
+ observer.observe(document.body,{childList:true,subtree:true})
  }
 }
 
-Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,reviewIdentities:reviewDuplicateNames,editLatest(k){const d=(ui()?.historyBlocks?.()||liveBlocks()).find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
-panel.addEventListener('load',()=>{connect();syncBlocks(true)})
-for(const name of ['APP_READY','CHAT_CHANGED','MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_SWIPED','CHARACTER_MESSAGE_RENDERED','MESSAGE_DELETED','MORE_MESSAGES_LOADED','MESSAGE_UPDATED','GENERATION_ENDED'])if(E[name])bus.on(E[name],()=>setTimeout(()=>{syncBlocks(true);ui()?.refreshBlocks()},15))
+Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
+panel.addEventListener('load',()=>{connect();syncBlocks(true);setTimeout(schedulePaint,300)})
+// Also paint before the settings panel loads, and after layout changes.
+schedulePaint();window.addEventListener('pageshow',schedulePaint);window.addEventListener('resize',schedulePaint);window.visualViewport?.addEventListener('resize',schedulePaint);document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePaint()})
+for(const name of ['APP_READY','CHAT_CHANGED','MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_SWIPED','CHARACTER_MESSAGE_RENDERED','MESSAGE_DELETED','MORE_MESSAGES_LOADED','MESSAGE_UPDATED','GENERATION_ENDED'])if(E[name])bus.on(E[name],()=>{schedulePaint();setTimeout(()=>{syncBlocks(true);ui()?.refreshBlocks()},15)})
 // Mirror quick controls in the Blocks editor. Keep its saved stack untouched.
 function shortcuts(){
  const api=ui()
@@ -409,7 +480,7 @@ dot.id='reverie-launcher'
 function position(x,y){
  const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight
  const a=Math.max(8,Math.min(w-54,x)),b=Math.max(40,Math.min(h-86,y))
- Object.assign(dot.style,{left:(a+(v?.offsetLeft||0))+'px',top:(b+(v?.offsetTop||0))+'px',bottom:'auto',right:'auto',padding:'0',minWidth:'46px',minHeight:'46px',opacity:'1',visibility:'visible',pointerEvents:'auto'});if(panel.style.display==='none'||!panel.style.display)dot.style.setProperty('display','block','important')
+ Object.assign(dot.style,{left:(a+(v?.offsetLeft||0))+'px',top:(b+(v?.offsetTop||0))+'px',bottom:'auto',right:'auto',padding:'0',minWidth:'46px',minHeight:'46px',opacity:'1',visibility:'visible',pointerEvents:'auto'});if(!panelOpen)dot.style.setProperty('display','block','important')
 }
 function posKey(){return innerWidth<700?'rvposMobile':'rvpos'}
 function restorePos(){let p;try{p=JSON.parse(localStorage.getItem(posKey()))}catch{}
@@ -554,7 +625,7 @@ function normalizeRecordValue(field,v){
 function ledger(prefs,skip){
  const state=new Map(),by=new Map(),presence=new Map();
  for(const m of ctx().chat){
-  if(m===skip||m.is_user||m.is_system||typeof m.mes!=='string')continue;
+  if(!m||m===skip||m.is_user||m.is_system||typeof m.mes!=='string')continue;
   const parts=new Map();
   for(const d of prefs){
    const raw=read(m,d),edit=m.extra?.rvLocal?.[signature(m)]?.[d.key],previous=state.get(d.key)||new Map();
@@ -743,7 +814,7 @@ function cleanRVDisplay(){
  const walk=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
  while(walk.nextNode()){
  const node=walk.currentNode
- if(!node.data.includes('^')||node.parentElement.closest('code,pre,math,script,style,textarea'))continue
+ if(!node.data.includes('^')||node.parentElement.closest('code,pre,math,script,style,textarea,.rv-card,.meg-blocks'))continue
  const clean=cleanRVWords(node.data);if(clean!==node.data)node.data=clean
  }
  }
@@ -760,7 +831,7 @@ let nativeOpen=false, nativeClosing=false;
 function fitNative(){
  if(!nativeOpen)return;
  const overlay=document.getElementById('prompt-slot-modal-overlay');
- if(!overlay||panel.style.display==='none')return;
+ if(!overlay||!panelOpen)return;
  const rect=panel.getBoundingClientRect();
  const main=panel.contentDocument?.querySelector('main')?.getBoundingClientRect();
  const narrow=rect.width<=850||!main||main.width<420;
@@ -798,7 +869,7 @@ apiHub.openNative=(id,label,section)=>{
  nav.onchange=async()=>{const dest=nav.value;nav.disabled=true;try{await window.ReverieNative.navigate?.(dest)}finally{nav.value=window.ReverieNative.activeTabId?.()||id;nav.disabled=false}};
  header.append(copy,nav,back);overlay.querySelector('.main-wrapper')?.prepend(header);
  overlay.classList.add('rv-native-tool');
- panel.style.display='block';dot.style.setProperty('display','none','important');nativeOpen=true;nativeClosing=false;
+ showPanel(true);dot.style.setProperty('display','none','important');nativeOpen=true;nativeClosing=false;
  if(!window.ReverieNative.open(id)){nativeOpen=false;header.remove();overlay.classList.remove('rv-native-tool');return;}
  if(returnButton)returnButton.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save & return';
  fitPanelViewport();fitNative();
@@ -818,7 +889,7 @@ apiHub.openMeg=()=>apiHub.openNative('setup');
 apiHub.bindMeg=()=>{};apiHub.unlinkMeg=()=>{};
 window.addEventListener('resize',schedulePaint);window.visualViewport?.addEventListener('resize',schedulePaint);
 window.visualViewport?.addEventListener('resize',schedulePaint);
-panel.addEventListener('load',()=>{if(panel.style.display==='block')ui()?.openModel()})
+panel.addEventListener('load',()=>{if(panelOpen)ui()?.openModel()})
 
 
 let captureId='',capturedText='',guide10='',activeModel='',provider10='',watch=null,promptStats10=null
@@ -1071,8 +1142,10 @@ window.ReverieHost.installationHealth=()=>{
 };
 window.ReverieHost.continuityAudit=()=>{
  if(cache!==key(ctx())||!JSON.parse(cache)[1])return null;
- const prefs=(ui()?.historyBlocks?.()||liveBlocks()).filter(d=>d.key!=='Notebook'&&(d.mode!=='Off'||ctx().chat.some(m=>!m.is_user&&(rawTag(m,d.tag)||legacyText(m,d))))).map(d=>d.mode==='Off'?{...d,mode:'Display Only'}:d);
+ const prefs=historyPreferences().filter(d=>d.key!=='Notebook');
  return auditContinuity(prefs);
 };
 
 css.textContent+='\n#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar{gap:10px;flex-wrap:wrap}#prompt-slot-modal-overlay.rv-native-tool .rv-native-select{flex:1 1 170px;width:auto;min-width:0;max-width:260px;padding:8px;border-radius:9px;min-height:38px}#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar>div{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}#prompt-slot-modal-overlay.rv-native-tool #ps_stage_content :is(h1,h2,h3,h4){color:#f3eefc!important}#prompt-slot-modal-overlay.rv-native-tool #ps_stage_content :is(label,small,.description){color:#cec8da!important}#prompt-slot-modal-overlay.rv-native-tool .hero-banner{background-image:none!important;background:#1b1827!important}#prompt-slot-modal-overlay.rv-native-tool .rv-native-back{color:#f5efff!important}@media(max-width:650px){#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}#prompt-slot-modal-overlay.rv-native-tool .rv-native-select{grid-column:1/-1;grid-row:2;width:100%;max-width:none}#prompt-slot-modal-overlay.rv-native-tool .rv-native-back{padding:7px 9px;white-space:normal}body .rv-card{max-width:100%;box-sizing:border-box;margin-inline:0}body .rv-card :is(button,summary){min-height:42px}body .rv-block-editor-dialog{height:calc(100dvh - 8px)!important;max-height:calc(100dvh - 8px)!important;max-width:calc(100vw - 8px)!important}body .rv-editor-footer{flex-wrap:wrap}}';
+
+css.textContent+='\n#chat .mes .rv-card{display:block!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;width:100%;max-width:100%;min-width:0;flex:0 0 auto;clear:both;overflow:visible;align-self:stretch;}#chat .mes .rv-card>details{display:block;max-width:100%;min-width:0;}#chat .mes .rv-card summary{white-space:normal;overflow-wrap:anywhere;}';
