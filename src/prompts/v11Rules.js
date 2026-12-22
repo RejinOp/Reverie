@@ -131,7 +131,7 @@ Write a dossier once for a character who meets all three of these in one scene:
 1. Named: they have a proper name, or one {{user}} will use again.
 2. Voiced: they say more than a passing line ("That'll be 5 credits" doesn't count).
 3. Staked: they want something, think something, or hold a place that can matter to the story later.
-Cashiers, bartenders, guards, crowds and one-line faces get none, and neither does anyone who is only there as scenery. A character gets one dossier, ever, and once written it is fixed.
+Cashiers, bartenders, guards, crowds and one-line faces get none, and neither does anyone who is only there as scenery. A character gets one dossier, ever. After that it changes only through <NPC_Update>.
 
 Write one <New_NPC> tag per character, inside <Blocks>, in this form. Keep it dense: short fragments everywhere, with full sentences only in Background and Secrets.
 
@@ -157,7 +157,7 @@ export const npcKnownNames = names => names.length
  * The update rules, from the NPC Bank's fields.
  * @param {{ updatable: string[], single: string[], multi: string[], locked: string[], template: string }} f
  */
-export function npcUpdateRulesSplit({ updatable, single, multi, locked, template }) {
+export function npcUpdateRulesSplit({ updatable, single, multi, locked, template, reaction = "" }) {
     if (!updatable.length) return "";
     const holds = list => (list.length === 1 ? "holds" : "hold");
     const lines = [
@@ -169,6 +169,7 @@ export function npcUpdateRulesSplit({ updatable, single, multi, locked, template
     ];
     if (single.length) lines.push(`${andList(single)} ${holds(single)} one value: use ~.`);
     if (multi.length) lines.push(`${andList(multi)} ${holds(multi)} a list: use +, - or ~.`);
+    if (reaction) lines.push("", reaction, "");
     if (locked.length) lines.push(`${andList(locked)} are written once and never change.`);
     lines.push("", template);
     return lines.join("\n");
@@ -249,7 +250,9 @@ The narration uses sound words for physical things, exact to what makes each one
 
     onomatoStyled: `<sound>
 The narration uses sound words for physical things, exact to what makes each one: the click of a latch, the thud of something heavy, the hiss of wind.
-Every sound word is coloured and animated with HTML and CSS, and the colour and animation match what the sound physically is: a repeating rub like "shush-shush" slides.
+Wrap each sound word in one ready-made span and pick the class that matches what the sound physically is: <span class="sfx sfx-spark">fzz-pop</span>
+Classes: sfx-spark (sparks, fire), sfx-slide (rubbing, dragging), sfx-thud (heavy impact), sfx-click (small, sharp), sfx-hiss (air, steam), sfx-drip (water), sfx-boom (blast), sfx-hum (engine, buzz), sfx-crack (breaking), sfx-ring (bells, metal).
+The animation is already built in. Never write CSS, a <style> tag, @keyframes or a class of your own for a sound.
 </sound>`,
 };
 

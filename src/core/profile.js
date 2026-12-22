@@ -476,6 +476,23 @@ export function initProfile() {
         //
         // What the reader owns — label, placeholder, order, persistent,
         // updatable — is never touched here.
+        // 2.6: a dossier follows the relationship. Done once, so a field the
+        // reader deletes or locks afterwards stays that way.
+        if (!localProfile.npcBank.reactiveFields) {
+            const fields = localProfile.npcBank.fields;
+            const voice = fields.find(f => f && f.id === "voice");
+            if (voice) voice.updatable = true;
+            const read = fields.findIndex(f => f && f.id === "readOnPc");
+            if (read >= 0 && fields[read].placeholder === "What this NPC currently thinks of the PC, and how that could shift") {
+                fields[read].placeholder = NPC_DEFAULT_FIELDS.find(f => f.id === "readOnPc").placeholder;
+            }
+            if (!fields.some(f => f && f.id === "withPc")) {
+                const added = JSON.parse(JSON.stringify(NPC_DEFAULT_FIELDS.find(f => f.id === "withPc")));
+                fields.splice(read >= 0 ? read + 1 : fields.length, 0, added);
+            }
+            localProfile.npcBank.reactiveFields = true;
+        }
+
         const npcDefaultById = new Map(NPC_DEFAULT_FIELDS.map(f => [f.id, f]));
         localProfile.npcBank.fields.forEach(f => {
             const def = npcDefaultById.get(f && f.id);

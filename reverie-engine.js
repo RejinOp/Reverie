@@ -1,4 +1,4 @@
-// Reverie 2.5.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.6.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -39,7 +39,7 @@ function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='str
 function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}showPanel(false);dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');showPanel(true);fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.5.0-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.6.0-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -208,11 +208,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+recordMerge.tags.length+' records verified · '+(recordMerge.mode==='shared'?'shared Megumin envelope':'standalone envelope'):'Records paused · '+(recordMerge?.reason||'Record assembly unavailable')
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.5.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.6.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.5.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.6.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -276,7 +276,7 @@ function rawTag(m,tag){return [...String(m?.mes||'').matchAll(new RegExp('<'+tag
 function legacyText(m,d){return (legacyGroups[d.key]||[]).map(k=>{const edit=m.extra?.rvLocal?.[signature(m)]?.[k];return edit?.skip?'':edit?.text??rawTag(m,'RV_'+k)}).filter(Boolean).join('\n')}
 
 const displayFields={
- Cast:'Present,Current mood,Goal,Obstacle,Perception,Relationship notes,Change,Evidence,Status',
+ Cast:'Present,Current mood,Goal,Obstacle,Perception,Relationship notes,Tone with player,Change,Evidence,Status',
  World:'Location,Time,Weather,Present,Positions,Condition,Objects,Event,Consequence,Off-screen activity',
  Continuity:'Fact,Source,Known by,Confidence,Misconception,Open thread,Promise or debt,Deadline,Status',
  Notebook:'Secret,Known by,Source,Exposure,Last disclosure'
@@ -449,7 +449,7 @@ function plainSection(d,t){
  node.append(el('div','',t))
  return node
 }
-const css=el('style','','.rv-show .meg-block-body:not([data-rv]){display:none!important}.rv-show .meg-blocks-panel{display:block!important}.rv-show .meg-blocks-tab:not([data-rv]){opacity:.7}.rv-show .meg-blocks-tab[data-rv].active{color:#d0baff;border-color:#b698ff}.rv-show .meg-blocks-tab:not([data-rv]).active{background:transparent!important;box-shadow:none!important;border-color:transparent!important}')
+const css=el('style','','.rv-show .meg-block-body:not([data-rv]){display:none!important}.rv-show .meg-blocks-panel{display:block!important}.rv-show .meg-blocks-tab:not([data-rv]){opacity:.7}.rv-show .meg-blocks-tab:not([data-rv]).active{background:transparent!important;box-shadow:none!important;border-color:transparent!important}')
 document.head.append(css)
 function nativeTabs(card,items){
  const strip=card?.querySelector('.meg-blocks-tabs'),panel=card?.querySelector('.meg-blocks-panel')
@@ -480,7 +480,7 @@ function shouldRepaint(change){
 function blockDisplayInfo(){
  const c=ctx(),chat=Array.isArray(c.chat)?c.chat:[],rows=document.querySelectorAll('#chat .mes[mesid]'),modes=displayPreferences(c);
  const rawCount=d=>chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,d.tag)||legacyText(m,d))).length;
- return {version:'2.5.0-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
+ return {version:'2.6.0-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
   rows:rows.length,cards:document.querySelectorAll('#chat .rv-card,#chat [data-rv-standalone],#chat [data-rv-merged],#chat .meg-blocks [data-rv].meg-blocks-tab').length,
   raw: modes.map(d=>({label:d.label,mode:d.mode,place:d.place,count:rawCount(d),saved:d.record})),status
  }
@@ -558,7 +558,7 @@ function paint(){
 }
 
 Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);for(const row of document.querySelectorAll('#chat .mes'))row.rvPaint=null;paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
-const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.5.0-beta',import.meta.url).href;document.head.append(themeSheet)
+const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.6.0-beta',import.meta.url).href;document.head.append(themeSheet)
 const chatLooks=['Reverie','Novel','Messages','RPG','Anime','Off']
 // Display only: a name on <body> that chat-themes.css reads.
 function applyTheme(){
@@ -761,6 +761,20 @@ function normalizeRecordValue(field,v){
  if(/^(known by|present|participants|witnesses|people)$/i.test(field)&&!/^yes$|^no$/i.test(v))return v.split(/\s*[,;]\s*/).map(canonicalName).join(', ');
  return v;
 }
+// Models sometimes write the first column as Field=value. The value is the name;
+// a real field (Location=…) is kept as a field too.
+function splitRecord(line){
+ const parts=line.split('|').map(x=>x.trim()),m=(parts[0]||'').match(/^([A-Za-z][A-Za-z -]{0,24})=(.+)$/)
+ if(!m)return [parts[0]||'',...parts.slice(1)]
+ return [m[2].trim(),...(/^(subject|name|character|title|scene)$/i.test(m[1].trim())?[]:[parts[0]]),...parts.slice(1)]
+}
+const placeWords=t=>new Set(String(t).toLowerCase().match(/[\p{L}\p{N}]+/gu)||[])
+function samePlace(name,records){
+ if(records.has(name))return name
+ const a=placeWords(name);if(a.size<2)return name
+ for(const old of [...records.keys()].reverse()){const b=placeWords(old);if(b.size<2)continue;const [s,l]=a.size<=b.size?[a,b]:[b,a];if([...s].every(w=>l.has(w)))return old}
+ return name
+}
 function ledger(prefs,skip){
  const state=new Map(),by=new Map(),presence=new Map();
  for(const m of ctx().chat){
@@ -773,8 +787,9 @@ function ledger(prefs,skip){
    const records=new Map(d.frequency==='Every Reply'||edit?.snapshot?[]:previous),delta=[],source=edit?.text??raw;
    for(const line of source.split('\n')){
     if(!line.trim()||/^[-—]+$/.test(line.trim()))continue;
-    const [rawName,...items]=line.split('|').map(x=>x.trim());
-    const name=d.key==='Cast'?rawName.split(/\s*→\s*/).map(canonicalName).join(' → '):canonicalName(rawName);
+    const [rawName,...items]=splitRecord(line);
+    let name=d.key==='Cast'?rawName.split(/\s*→\s*/).map(canonicalName).join(' → '):canonicalName(rawName);
+    if(d.key==='World'&&name)name=samePlace(name,records);
     if(!name||!items.some(x=>x.includes('=')))continue;
     const row=new Map(records.get(name)||[]);
     for(const item of items){let i=item.indexOf('=');if(i<=0)continue;const f=item.slice(0,i).trim(),v=normalizeRecordValue(f,item.slice(i+1).trim());
@@ -809,7 +824,7 @@ function saveLocal(m,d,value){
 }
 function parseEditableRecords(raw){
  return String(raw||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
-  const parts=line.split('|').map(x=>x.trim()),name=parts.shift()||'',fields=[]
+  const parts=splitRecord(line),name=parts.shift()||'',fields=[]
   for(const part of parts){const i=part.indexOf('=');if(i>0)fields.push({name:part.slice(0,i).trim(),value:part.slice(i+1).trim()})}
   return name?{name,fields}:null
  }).filter(Boolean)
@@ -874,52 +889,69 @@ function openBlockEditor(m,d,entry){
  dlg.addEventListener('close',()=>dlg.remove(),{once:true})
  showHistory();dlg.showModal()
 }
+const shortLabels={'Current mood':'Mood','Relationship notes':'Bond','Tone with player':'Tone','Open thread':'Open','Promise or debt':'Promise','Off-screen activity':'Off-screen','Misconception':'Wrong about','Last disclosure':'Last told'}
+const emptyValue=v=>/^\??\s*(none|unknown|no change|unchanged|n\/a|[-—~])\s*\.?$/i.test(v)
+// Drawn with the same classes as Megumin's World State board, so both read as one card.
 function detailView(d,t){
  const view=d.view,entry=view?.parts.get(d.key),m=d.msg
  if(!entry||!m)return plainSection(d,t)
- const wrap=el('div','rv-rich'),bar=el('div','rv-actions'),log=el('details',''),grid=el('div','rv-cols')
- const menu=el('details','rv-menu'),tools=el('div','rv-menu-list'),more=el('summary','','⋯');more.title='Record actions';more.setAttribute('aria-label','Record actions');menu.append(more,tools)
- wrap.append(bar,grid);if(entry.delta.length)wrap.append(log)
- const action=(txt,fn,to=tools)=>{let btn=el('button','',txt);btn.type='button';btn.onclick=e=>{e.stopPropagation();fn(btn)};to.append(btn)}
+ const icon=name=>{const i=el('i','fa-solid fa-'+name);i.setAttribute('aria-hidden','true');return i}
+ const wrap=el('div','meg-ws-pane rv-pane'),n=entry.delta.length,undone=entry.raw==='Reverted'
+ const strip=el(n?'details':'div','meg-wsdiff'+(n?' is-foldable':undone?' is-off':' is-quiet')),head=el(n?'summary':'div','meg-wsdiff-head'),title=el('span','meg-wsdiff-title'),acts=el('span','meg-wsdiff-actions')
+ title.append(icon(n?'code-compare':undone?'power-off':'equals'),document.createTextNode(n?'Changed in this reply':undone?'This record is switched off for this reply':'No changes in this reply'));if(n)title.append(el('span','meg-wsdiff-count',String(n)),el('i','fa-solid fa-chevron-down meg-wsdiff-caret'))
+ const tools=el('div','rv-tools');tools.hidden=true
+ const action=(txt,fn,to=tools,mark='')=>{const btn=el('button','meg-wsdiff-btn');btn.type='button';if(mark)btn.append(icon(mark),document.createTextNode(' '+txt));else btn.textContent=txt;btn.onclick=e=>{e.preventDefault();e.stopPropagation();fn(btn)};to.append(btn);return btn}
+ if(undone)action('Restore',()=>saveLocal(m,d,null),acts,'rotate-right');else action('Revert',()=>saveLocal(m,d,{skip:true}),acts,'rotate-left')
+ action('Edit',()=>openBlockEditor(m,d,entry),acts,'pen')
+ const more=action('⋯',btn=>{tools.hidden=!tools.hidden;btn.setAttribute('aria-expanded',String(!tools.hidden))},acts);more.title='More actions';more.setAttribute('aria-label','More actions');more.setAttribute('aria-expanded','false')
+ head.append(title,acts);strip.append(head)
+ const isSecret=f=>d.key==='Notebook'?['Hidden Titles','Blur'].includes(d.privacy):/secret|hidden/i.test(f)||!!d.fields?.some(x=>x.name===f&&x.type==='Spoiler')
+ function secret(node){node.classList.add('rv-blur');node.tabIndex=0;node.onclick=e=>{e.stopPropagation();node.classList.toggle('reveal')}}
+ if(n){const body=el('div','meg-wsdiff-body');for(const [who,f,o,v] of entry.delta){const line=el('div','meg-wsdiff-row');line.append(el('b','',who),el('span','meg-wsdiff-field',shortLabels[f]||f));if(o&&o!=='Unknown')line.append(el('span','meg-wsdiff-before',o),el('i','fa-solid fa-arrow-right meg-wsdiff-arrow'));line.append(el('span','meg-wsdiff-after',v==='~'?'cleared':v));if(isSecret(f))secret(line);body.append(line)}strip.append(body)}
+ wrap.append(strip,tools)
  let all=false,castView='All'
- const fieldsByView={All:null,Characters:/identity|name|role|age|appearance|outfit|mood|emotion|status|condition|health|trait|personality|location|activity/i,Relationships:/relation|bond|trust|attraction|affection|attachment|respect|fear|jealous|resent|depend|rival|tension|loyal/i,Perceptions:/perception|impression|observation|expectation|confidence|belief|opinion/i,Intentions:/goal|motivation|strategy|priority|flexibility|obstacle|intention|plan|desire/i,Development:/change|growth|reason|development|evidence|progress|arc/i}
- const visibleField=f=>f.toLowerCase()!=='present'&&(!fieldsByView[castView]||fieldsByView[castView].test(f))
+ const views={All:null,Relationships:/relation|bond|trust|affection|respect|fear|jealous|rival|tone|perception/i,Goals:/goal|motivation|strategy|obstacle|intention|plan/i,Changes:/change|growth|evidence|progress/i}
  if(d.key==='Cast'){
-  const nav=el('div','rv-record-tabs');if(entry.records.size>3)bar.append(nav)
-  for(const name of Object.keys(fieldsByView)){const button=el('button','',name);button.type='button';button.setAttribute('aria-pressed',String(name===castView));button.onclick=e=>{e.stopPropagation();castView=name;for(const btn of nav.children)btn.setAttribute('aria-pressed',String(btn===button));drawRows()};nav.append(button)}
+  if([...entry.records.keys()].some(x=>view.presence.get(x.split('→')[0].trim())===false))action('Show absent',btn=>{all=!all;btn.textContent=all?'Only in scene':'Show absent';drawRows()})
+  for(const name of Object.keys(views)){const btn=action(name,b=>{castView=name;tools.querySelectorAll('[data-rv-view]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawRows()});btn.dataset.rvView=name;btn.setAttribute('aria-pressed',String(name==='All'))}
+  action('Review names',()=>reviewDuplicateNames(true))
  }
- if(d.key==='Cast')action('Include absent',btn=>{all=!all;btn.textContent=all?'Only in scene':'Include absent';drawRows()},bar)
- action('Edit',()=>openBlockEditor(m,d,entry))
- action('Revert',()=>saveLocal(m,d,{skip:true}))
- action('Original',()=>saveLocal(m,d,null))
+ if(!undone)action('Back to original text',()=>saveLocal(m,d,null))
  if(d.key!=='Notebook')action('Pin to memory',()=>{const c=ctx();c.chatMetadata.rvPins??=[];c.chatMetadata.rvPins.push([d.label,[...entry.records].map(([n,f])=>n+' | '+[...f].map(([k,v])=>k+'='+v).join(' | ')).join('\n')||entry.raw,true]);c.saveMetadataDebounced();update('Pinned · '+d.label)})
- if(d.key==='Cast')action('Review names',()=>reviewDuplicateNames(true))
- bar.append(menu)
- log.append(el('summary','','Changed in this reply · '+entry.delta.length))
- function secret(node){node.classList.add('rv-blur');node.tabIndex=0;node.onclick=()=>node.classList.toggle('reveal')}
- for(const [n,f,o,v] of entry.delta){let line=el('div','rv-change',n+' · '+f+' ');line.append(el('del','',o),el('span','',' → '+v));if(d.key==='Notebook'?['Hidden Titles','Blur'].includes(d.privacy):/secret|hidden/i.test(f)||d.fields?.some(x=>x.name===f&&x.type==='Spoiler'))secret(line);log.append(line)}
+ const facts=d.key==='World'?sceneFacts(view):null
+ if(facts){const rail=el('div','meg-ws-rail');for(const [k,mark,lb] of [['Time','calendar-days','Time'],['Location','location-dot','Loc'],['Weather','cloud-sun','Wx']])if(facts[k]){const chip=el('div','meg-ws-chip'),ic=el('span','meg-ws-ic');ic.append(icon(mark));chip.append(ic,el('span','meg-ws-lb',lb),el('span','meg-ws-vl',facts[k]));rail.append(chip)}wrap.append(rail)}
+ const grid=el('div','meg-ws-grid');wrap.append(grid)
+ const rank=f=>{const i=d.fields?.findIndex(x=>x.name===f)??-1;return i<0?99:i}
  function drawRows(){
   grid.replaceChildren()
   for(const [name,row] of entry.records){
    if(d.key==='Cast'&&!all&&view.presence.get(name.split('→')[0].trim())===false)continue
-   if(castView!=='All'&&![...row.keys()].some(visibleField))continue
-   const box=el('article','rv-person'),title=el('strong','',name);box.append(title);if(d.key==='Notebook'&&['Hidden Titles','Blur'].includes(d.privacy))secret(title)
-   for(const [f,v] of row){
-    if(!visibleField(f))continue
-    const line=el('div','rv-field'),type=d.fields?.find(x=>x.name===f)?.type
-    const val=el('span','',v.startsWith('?')?v.slice(1).trim()+' (guess)':v)
-    if(v.startsWith('?'))val.classList.add('rv-guess')
-    if(d.key==='Notebook'?d.privacy==='Blur':/secret|hidden/i.test(f)||type==='Spoiler')secret(val)
+   let pill='',pillField=''
+   if(d.key==='Cast'){pill=String(row.get('Current mood')||'').replace(/^\?/,'').split(/[,;]| but | and /i)[0].trim();if(pill.length>18)pill=pill.split(/\s+/)[0]}
+   else if(d.key==='Continuity'){pillField=row.has('Status')?'Status':'Confidence';pill=String(row.get(pillField)||'').replace(/^\?/,'').trim();if(pill.length>18){pill='';pillField=''}}
+   if(emptyValue(pill))pill=''
+   const rows=[...row].filter(([f,v])=>f.toLowerCase()!=='present'&&!emptyValue(v)&&!(pill&&(f===pillField||f==='Current mood'&&v.trim().toLowerCase()===pill.toLowerCase()))&&!(facts&&['Location','Time','Weather'].includes(f)&&String(v).replace(/^\?/,'')===facts[f])&&(!views[castView]||views[castView].test(f))).sort((a,b)=>rank(a[0])-rank(b[0]))
+   if(!rows.length&&(d.key!=='Cast'||!pill))continue
+   const box=el('div','meg-ws-person'),top=el('div','meg-ws-person-head'),av=el('span','meg-ws-av'),nm=el('span','meg-ws-nm',name)
+   if(d.key==='Cast')av.textContent=(name.match(/[\p{L}\p{N}]/u)?.[0]||'?').toUpperCase();else av.append(icon(d.key==='World'?'location-dot':d.key==='Notebook'?'lock':'puzzle-piece'))
+   nm.title=name;top.append(av,nm);if(pill)top.append(el('span','meg-ws-mood',pill));box.append(top)
+   if(d.key==='Notebook'&&['Hidden Titles','Blur'].includes(d.privacy)){nm.title='';secret(nm)}
+   const list=el('div','meg-ws-rows')
+   for(const [f,v] of rows){
+    const line=el('div','meg-ws-row'),type=d.fields?.find(x=>x.name===f)?.type,guess=v.startsWith('?'),val=el('span','meg-ws-v'+(guess?' rv-guess':''),guess?v.slice(1).trim()+' (guess)':v),key=el('span','meg-ws-k',shortLabels[f]||f)
+    key.title=f
+    if(d.key==='Notebook'?d.privacy==='Blur':isSecret(f))secret(val)
     if(type==='Meter'){const meter=document.createElement('progress');meter.max=100;meter.value=parseFloat(v)||0;val.append(meter)}
-    if(type==='Tags'&&!v.startsWith('?')&&/[,;]/.test(v)){val.textContent='';val.classList.add('rv-pills');for(const x of v.split(/\s*[,;]\s*/).filter(Boolean))val.append(el('span','rv-pill',x))}
-    else if(type==='Tags'||type==='Status'||f==='Current mood')val.classList.add('rv-pill')
-    line.append(el('small','',f),val);box.append(line)
+    if(type==='Tags'&&!guess){val.textContent='';val.classList.add('rv-tags');for(const x of v.split(/\s*[,;]\s*/).filter(Boolean))val.append(el('span','rv-tag',x))}
+    line.append(key,val);list.append(line)
    }
+   if(rows.length)box.append(list)
    grid.append(box)
   }
-  if(!grid.childElementCount)grid.append(el('p','',castView!=='All'?'No matching fields in this view. Select All to see the complete record.':'No characters in the current scene. Use Include absent to see off-screen records.'))
+  if(!grid.childElementCount&&!facts)grid.append(el('p','rv-none',castView!=='All'?'Nothing recorded for this view.':'Nobody recorded in this scene.'))
  }
- if(entry.records.size)drawRows();else grid.append(plainSection(d,entry.raw))
+ if(entry.records.size)drawRows();else if(!undone)grid.append(plainSection(d,entry.raw))
+ wrap.addEventListener('click',e=>e.stopPropagation())
  return wrap
 }
 css.textContent+='\n.rv-block-editor-dialog,.rv-identity-dialog{width:min(1040px,calc(100vw - 24px));height:min(92dvh,980px);max-width:none;max-height:none;padding:0;border:1px solid #4a465a;border-radius:18px;background:#15151e;color:#eeeaf8;overflow:hidden}\n.rv-block-editor-dialog::backdrop,.rv-identity-dialog::backdrop{background:#05050bdc;backdrop-filter:blur(5px)}\n.rv-editor-shell{height:100%;min-height:0;display:flex;flex-direction:column}\n.rv-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 22px;border-bottom:1px solid #ffffff18}\n.rv-editor-head h2{margin:5px 0;font-size:22px}\n.rv-editor-head p{margin:0;color:#aaa6b9;font-size:13px}\n.rv-editor-kicker{color:#c4a8ff;font-size:10px;letter-spacing:1.4px;font-weight:700}\n.rv-editor-close{font-size:23px;line-height:1;padding:5px 11px}\n.rv-editor-tabs{display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid #ffffff18;overflow-x:auto}\n.rv-editor-tabs button{white-space:nowrap}\n.rv-editor-tabs button.active{color:#d7c2ff;border-color:#a98bdf;background:#a98bdf18}\n.rv-editor-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px}\n.rv-editor-hint{color:#aaa6b9;font-size:12px;margin:0 0 14px}\n.rv-edit-record{border:1px solid #3b3949;border-radius:13px;padding:13px;margin:0 0 12px;background:#1a1a24}\n.rv-edit-record-head{display:flex;align-items:end;gap:10px;justify-content:space-between}\n.rv-edit-record-head label{flex:1;min-width:0;font-size:12px;color:#aaa6b9}\n.rv-edit-record-head input{display:block;width:100%;margin-top:5px}\n.rv-edit-fields{display:grid;gap:8px;margin:10px 0}\n.rv-edit-field-row{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(0,1.6fr) 36px;gap:8px;align-items:start}\n.rv-edit-field-row input,.rv-edit-field-row textarea{width:100%;min-width:0;margin:0}\n.rv-edit-field-row textarea{min-height:42px;resize:vertical}\n.rv-edit-remove,.rv-edit-remove-subject{padding:7px 10px}\n.rv-editor-add{margin:4px 0 12px}\n.rv-editor-footer{display:flex;justify-content:flex-end;gap:9px;padding:13px 18px;border-top:1px solid #ffffff18;background:#14141c}\n.rv-editor-save,.rv-identity-actions .primary{background:#c4a5ff;color:#171222;font-weight:700}\n.rv-edit-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border:1px solid #3b3949;border-radius:12px;margin-bottom:10px;background:#1a1a24}\n.rv-edit-history-item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#bcb8c9;font-size:12px;max-height:150px;overflow:auto}\n.rv-identity-dialog{width:min(560px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);padding:0}\n.rv-identity-shell{padding:22px}\n.rv-identity-shell h2{margin:7px 0 10px}\n.rv-identity-shell label{display:block;font-size:12px;color:#bcb8c9;margin:16px 0}\n.rv-identity-shell select{display:block;width:100%;margin-top:7px}\n.rv-identity-note{font-size:12px;color:#aaa6b9}\n.rv-identity-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}\n@media(max-width:650px){\n .rv-block-editor-dialog{width:calc(100vw - 8px);height:calc(100dvh - 8px);max-height:calc(100dvh - 8px);border-radius:13px}\n .rv-editor-head{padding:13px}\n .rv-editor-content{padding:12px}\n .rv-edit-field-row{grid-template-columns:minmax(0,1fr) 34px}\n .rv-edit-field-row input{grid-column:1}\n .rv-edit-field-row textarea{grid-column:1}\n .rv-edit-field-row button{grid-column:2;grid-row:1/3}\n .rv-editor-footer{padding:10px}\n .rv-identity-dialog{width:calc(100vw - 16px)}\n .rv-identity-shell{padding:16px}\n}\n'

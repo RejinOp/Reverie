@@ -1,3 +1,14 @@
+# 2.6.0-beta — one card style, characters that react
+
+- Reverie records now use Megumin's World State design: change strip with Revert and Edit, scene chips, character cards with a mood badge. Tabs wrap instead of scrolling.
+- NPC Bank: Voice can change, "Read on the PC" follows the story in both directions, and a new "With the PC" field records how a character talks to and treats the player's character. Updates are sized to the event and can be undone. Saved field lists gain this once; later edits are respected.
+- Cast & Relationships has a "Tone with player" field, so the main character reacts too.
+- Animated sound words use ready-made classes. The model no longer writes CSS, and the paired preset removes sound CSS that already leaked into older replies.
+- Records whose first column was written as Subject=… or Location=… show the plain name, and one place no longer splits into two records.
+- New paired preset Reverie-2.6.0-beta (adds the two cleanup scripts).
+
+Tested with the simulated host and a mock chat page. Not tested with a real model.
+
 # 2.5.0-beta — people, pace and chat looks
 
 Writing

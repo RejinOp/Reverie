@@ -1,4 +1,4 @@
-Reverie 2.5.0-beta
+Reverie 2.6.0-beta
 
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
@@ -86,6 +86,7 @@ PASS mobile repaint rebuilds removed card without duplication
 PASS mobile rebuild retains expanded non-private groups
 PASS unchanged replies keep their card; a changed one is redrawn alone
 PASS streaming text does not trigger repaints
+PASS names written as Field=value are read as names, and one place keeps one record
 PASS chip hints never expose notebook contents
 PASS mobile paint follows replacement of entire chat DOM
 PASS coarse pointer uses standalone even with wide landscape viewport
@@ -93,4 +94,5 @@ PASS Off keeps tagged history readable, Bubble stays intentionally inline-hidden
 PASS saved On Demand local data remains readable after Off
 PASS native text tail scanner skips independent Reverie cards
 PASS mobile diagnostics expose tagged reply counts and independent settings without raw content
-Total checks: 90
+PASS leaked sound CSS is removed; other styles and prose stay
+Total checks: 92

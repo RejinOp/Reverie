@@ -147,7 +147,7 @@ export const NPC_DEFAULT_FIELDS = [
         icon: "fa-comment-dots", color: "#fbbf24",
         ownLine: true,
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         placeholder: "Short lines. Usual: rhythm, register and accent. Says: words or phrases they really use. Never says: what would sound wrong from them. Angry: how the speech changes. At ease or fond: how it changes. Dodges: topics they avoid. Sample: one plain, everyday line.",
         hint: "How this person sounds in different moods. The story model reads it, so keep it short and concrete."
     },
@@ -181,8 +181,15 @@ export const NPC_DEFAULT_FIELDS = [
         id: "readOnPc", label: "Read on the PC", type: "text",
         icon: "fa-magnifying-glass", color: "#60a5fa",
         persistent: false, updatable: true,
-        placeholder: "What this NPC currently thinks of the PC, and how that could shift",
+        placeholder: "What this NPC honestly feels about the PC right now (dislike, trust, love, fear, indifference), and the event behind it",
         hint: "Current, not permanent. Expected to move as the story does."
+    },
+    {
+        id: "withPc", label: "With the PC", type: "text",
+        icon: "fa-people-arrows", color: "#38bdf8",
+        persistent: false, updatable: true,
+        placeholder: "How they talk to and treat the PC now: warm or cold, what they call them, what they share or hold back, and what caused it",
+        hint: "Moves with the relationship. Rewritten when something the PC did changes how this person acts around them."
     },
     {
         id: "agenda", label: "Agenda", type: "text",
@@ -246,6 +253,25 @@ export function npcUpdatableFields() {
     return npcFields().filter(f => f.updatable);
 }
 
+// Fields that follow what the PC does, in the order they are named to the model.
+// Voice is here too: it changes only when the way someone speaks really has.
+export const NPC_REACTIVE_FIELDS = ["readOnPc", "withPc", "voice"];
+
+/** The rule that keeps a dossier in step with the relationship, or "". */
+export function npcReactionRule() {
+    const on = npcUpdatableFields().filter(f => NPC_REACTIVE_FIELDS.includes(f.id));
+    const label = id => on.find(f => f.id === id)?.label;
+    const now = ["readOnPc", "withPc"].map(label).filter(Boolean);
+    const lines = [];
+    if (now.length) {
+        lines.push(`${now.join(" and ")} must follow the story. After each scene, look at what {{user}} did or said that this character saw, heard about, or was helped or hurt by. If it moved how they feel, in either direction, write ~ ${now.join(" and ~ ")} with the new state and the event that caused it. This covers new dislike, hurt, distrust and fear as much as new trust, fondness and love.`);
+        lines.push("Keep the change the size of the event: a small kindness or insult moves things a little, a betrayal or a rescue can move them a lot. Old feelings do not vanish, and mixed feelings are allowed. When nothing moved them, write nothing.");
+    }
+    if (label("voice")) lines.push(`${label("voice")} changes only when the character now speaks differently in a lasting way, such as going cold, dropping formality, picking up a word, or losing their temper more easily. Then write one ~ ${label("voice")} line with the whole card on that line, keeping every part that is still true.`);
+    if (lines.length) lines.push("Write the next replies from the newest version on file.");
+    return lines.join("\n");
+}
+
 // Which operations make sense on a field, derived from its type rather than
 // listed by hand.
 //
@@ -256,6 +282,7 @@ export function npcUpdatableFields() {
 // edit here.
 export function npcFieldOps(f) {
     if (!f || !f.updatable) return [];
+    if (f.id === "voice") return ["~"]; // one card, rewritten whole
     return (f.type === "list" || f.type === "longtext") ? ["+", "-", "~"] : ["~"];
 }
 
@@ -442,6 +469,8 @@ export function npcBuildUpdateRules() {
     if (multi.length) {
         lines.push(`    ${multi.map(f => f.label).join(", ")} ${verb(multi)} a list: use +, - or ~.`);
     }
+    const reaction = npcReactionRule();
+    if (reaction) lines.push("", "  reactions_to_the_pc: >", ...reaction.split("\n").map(l => "    " + l));
     if (locked.length) {
         lines.push("", "  locked_fields: >", `    Never touch ${locked.map(f => f.label).join(", ")}. Those are written once and fixed.`);
     }
@@ -473,5 +502,6 @@ export function npcBuildUpdatePromptSplit() {
         multi: updatable.filter(f => npcFieldOps(f).length > 1).map(label),
         locked: npcBodyFields().filter(f => !f.updatable && f.system !== "imageTags").map(label),
         template: npcBuildUpdateTemplate(),
+        reaction: npcReactionRule(),
     });
 }

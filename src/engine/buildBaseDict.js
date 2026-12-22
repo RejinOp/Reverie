@@ -167,7 +167,7 @@ export function buildBaseDict(isTokenCount = false) {
     if (localProfile.onomatopoeia && localProfile.onomatopoeia.enabled) {
         let onoRule = `- Narration must utilize onomatopoeia. Use precise, context-specific phonetic representations for physical interactions (e.g., the click of a latch, the thud of a heavy object, the soughing of wind) rather than abstract descriptions of sound.`;
         if (localProfile.onomatopoeia.useStyling) {
-            onoRule += `\nAll onomatopoeic words must animated and colored using HTML and CSS. The selected style tag and color must objectively correspond to the physical nature or movement of the sound produced; for example, a repetitive friction sound such as "shush-shush" must utilize a sliding animation tag to represent the physical action.`;
+            onoRule += `\nWrap each sound word in one ready-made span whose class matches the sound, e.g. <span class="sfx sfx-spark">fzz-pop</span>. Classes: sfx-spark, sfx-slide, sfx-thud, sfx-click, sfx-hiss, sfx-drip, sfx-boom, sfx-hum, sfx-crack, sfx-ring. The animation is built in: never write CSS, a <style> tag, @keyframes or your own class for a sound.`;
         }
         onoBuiltin = onoRule;
         dict["[[onomato]]"] = onoRule;

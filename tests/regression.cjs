@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.5.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.6.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -281,6 +281,11 @@ ok('mobile repaint rebuilds removed card without duplication',()=>{first[1].quer
 ok('mobile rebuild retains expanded non-private groups',()=>{const old=first[1].querySelector('.rv-card').querySelector('details[data-rv-group]');old.open=true;paint();const next=first[1].querySelector('.rv-card').querySelector('details[data-rv-group]');assert.equal(next.open,true)});
 ok('unchanged replies keep their card; a changed one is redrawn alone',()=>{paint();const a=first[1].querySelector('.rv-card'),b=second[1].querySelector('.rv-card');c.chat[1].mes=c.chat[1].mes.replace('Morning','Evening');paint();assert.ok(first[1].querySelector('.rv-card')===a);assert.ok(second[1].querySelector('.rv-card')!==b)});
 ok('streaming text does not trigger repaints',()=>{const n=scheduled,t=first[1];replying=true;lastObserver.fn([{target:t,addedNodes:[],removedNodes:[]}]);assert.equal(scheduled,n);replying=false;lastObserver.fn([{target:t,addedNodes:[],removedNodes:[]}]);assert.equal(scheduled,n+1)});
+ok('names written as Field=value are read as names, and one place keeps one record',()=>{
+ const old=c.chat;c.chat=[{mes:'<RV_Continuity>Subject=Shoto Todoroki | Fact=Late</RV_Continuity><RV_World>Location=Todoroki garden courtyard, adjoining wall | Time=Autumn</RV_World>'},{mes:'<RV_World>Todoroki Garden | Event=A top broke</RV_World>'}];
+ const prefs=['World','Continuity'].map(k=>({...displayDefs.find(d=>d.key===k),mode:'Integrated'})),st=ledger(prefs).state;
+ assert.deepEqual([...st.get('Continuity').keys()],['Shoto Todoroki']);const w=[...st.get('World')];assert.equal(w.length,1);assert.equal(w[0][1].get('Event'),'A top broke');assert.ok(w[0][1].get('Location').startsWith('Todoroki garden'));c.chat=old;
+});
 ok('chip hints never expose notebook contents',()=>{const v=ledger(historyPreferences()).by.get(c.chat[0]);assert.equal(chipHint({key:'Notebook'},v),'hidden');assert.equal(chipHint({key:'Cast'},v),'1 changed')});
 ok('mobile paint follows replacement of entire chat DOM',()=>{mount();let [r,b]=row(0);rootNode.append(r);paint();assert.ok(b.querySelector('.rv-card'))});
 ok('coarse pointer uses standalone even with wide landscape viewport',()=>{window.visualViewport.width=1200;assert.equal(mobileCards(),true);coarse=false;assert.equal(mobileCards(),false);coarse=true});
@@ -289,4 +294,11 @@ ok('saved On Demand local data remains readable after Off',()=>{const m={mes:'Pr
 `,{assert,ok,console,index});
 ok('native text tail scanner skips independent Reverie cards',()=>{const render=fs.readFileSync(path.join(root,'src/blocks/render.js'),'utf8');assert.ok(render.includes('node.classList.contains("rv-card")'));});
 ok('mobile diagnostics expose tagged reply counts and independent settings without raw content',()=>{assert.ok(index.includes('count:rawCount(d),saved:d.record'));assert.ok(html.includes('Rebuild chat cards'));assert.ok(html.includes('No saved records. Set the groups you want to Integrated'));});
+ok('leaked sound CSS is removed; other styles and prose stay',()=>{
+ const x=preset.extensions.regex_scripts.find(s=>s.scriptName.includes('Sound CSS · display')),k=x.findRegex.lastIndexOf('/'),re=()=>new RegExp(x.findRegex.slice(1,k),x.findRegex.slice(k+1));
+ const css='@keyframes spark_flicker {\n0% { opacity: 0.7; transform: scale(0.98); }\n50% { opacity: 1; }\n}\n.sound-spark {\ndisplay: inline-block;\ncolor: #E25822;\n}';
+ assert.equal(('It snapped.\n\n'+css+'<span class="sound-spark">fzz-pop</span> went the top.').replace(re(),''),'It snapped.\n\n<span class="sound-spark">fzz-pop</span> went the top.');
+ assert.equal(('A <style>'+css+'</style>fzz').replace(re(),''),'A fzz');
+ for(const keep of ['<style>body{color:red} '+css+' .card{margin:0}</style><div class="card">x</div>','He said { nothing } at all. It cost .50 { maybe }.'])assert.equal(keep.replace(re(),''),keep);
+});
 console.log('Total checks: '+tests.length)
