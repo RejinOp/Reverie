@@ -1,4 +1,4 @@
-// Reverie 2.4.2-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.5.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -33,13 +33,13 @@ function save(id,state){
  const data=structuredClone({...c.chatMetadata.reverieV2,enabled:!!prefs.on,chat:layers.Chat||{},scene:layers.Scene||{},once:layers['Next Reply']||{},notes,pins,blockPrefs:blockPrefs||{},aliases:structuredClone(aliases||c.chatMetadata.reverieV2?.aliases||{}),identityDecisions:structuredClone(identityDecisions||c.chatMetadata.reverieV2?.identityDecisions||{})});
  if(JSON.stringify(data)!==JSON.stringify(c.chatMetadata.reverieV2||{chat:{},scene:{},once:{},notes:{},pins:[],blockPrefs:{}})){c.chatMetadata.reverieV2=data;c.saveMetadataDebounced()}
  }
- c.saveSettingsDebounced();return true
+ window.ReverieHost.applyTheme?.();c.saveSettingsDebounced();return true
 }
 function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='string').slice(-80).map(m=>({user:!!m.is_user,who:m.name||'Narrator',text:stripNotebook(m.mes).split('<Blocks>')[0].replace(/<RV_(?:Cast|World|Continuity)\b[^>]*>[\s\S]*?<\/RV_\w+\s*>/gi,'').slice(0,6000)}))}
 function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}showPanel(false);dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');showPanel(true);fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.4.2-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.5.0-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -208,11 +208,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+recordMerge.tags.length+' records verified · '+(recordMerge.mode==='shared'?'shared Megumin envelope':'standalone envelope'):'Records paused · '+(recordMerge?.reason||'Record assembly unavailable')
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.4.2-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.5.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.4.2-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.5.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -276,9 +276,9 @@ function rawTag(m,tag){return [...String(m?.mes||'').matchAll(new RegExp('<'+tag
 function legacyText(m,d){return (legacyGroups[d.key]||[]).map(k=>{const edit=m.extra?.rvLocal?.[signature(m)]?.[k];return edit?.skip?'':edit?.text??rawTag(m,'RV_'+k)}).filter(Boolean).join('\n')}
 
 const displayFields={
- Cast:'Present,Baseline,Current mood,Change,Evidence,Perception,Goal,Motivation,Strategy,Obstacle,Relationship notes,Status',
- World:'Location,Time,Weather,Present,Positions,Condition,Carrying,Objects,Event,Cause,Consequence,Off-screen activity',
- Continuity:'Subject,Fact,Source,Known by,Confidence,Misconception,Rumor,Open thread,Last clue,Stake,Promise or debt,Deadline,Status',
+ Cast:'Present,Current mood,Goal,Obstacle,Perception,Relationship notes,Change,Evidence,Status',
+ World:'Location,Time,Weather,Present,Positions,Condition,Objects,Event,Consequence,Off-screen activity',
+ Continuity:'Fact,Source,Known by,Confidence,Misconception,Open thread,Promise or debt,Deadline,Status',
  Notebook:'Secret,Known by,Source,Exposure,Last disclosure'
 }
 const displayDefs=[
@@ -380,6 +380,9 @@ function syncBlocks(force=false){
  try{shortcuts()}catch(e){console.warn('Reverie shortcut refresh skipped',e)}
  if(!connected)connect()
 }
+// While a reply streams, the text node is rewritten many times a second. Cards
+// are drawn once when it lands.
+let replying=false
 function schedulePaint(){clearTimeout(paintTimer);paintTimer=setTimeout(paint,80)}
 function el(tag,cls,t){const node=document.createElement(tag);node.className=cls;if(t)node.textContent=t;return node}
 function groupedPairs(pairs){
@@ -410,13 +413,43 @@ function section(d,t){
  }
  return detailView(d,t)
 }
+// Build a record's contents the first time it is opened. A long chat keeps only
+// the closed chips in the page.
+function lazyFold(node,d,t){
+ let filled=false;const fill=()=>{if(filled)return;filled=true;node.append(safeSection(d,t))}
+ if(node.open)fill();node.addEventListener('toggle',()=>{if(node.open)fill()});return node
+}
+const shortText=(v,n)=>{const x=String(v||'').replace(/^\?/,'').trim();return x.length>n?x.slice(0,n-1).trimEnd()+'…':x}
+// The few words beside a closed record. Never shows notebook contents.
+function chipHint(d,view){
+ const list=(d.children||[[d]]).map(([x])=>x);
+ if(d.key==='Notebook'||list.some(x=>x.key==='Notebook'))return 'hidden';
+ const parts=list.map(x=>view?.parts?.get(x.key)).filter(Boolean),first=list[0]?.key;
+ if(first==='World'){const s=sceneFacts(view);return shortText(s?.Time||s?.Location,20)}
+ if(first==='Continuity'){let open=0;for(const p of parts)for(const f of p.records.values())if((f.has('Open thread')||f.has('Promise or debt'))&&!/^(closed|resolved|completed?|done|kept)\b/i.test(f.get('Status')||''))open++;return open?open+' open':''}
+ const n=new Set(parts.flatMap(p=>p.delta.map(x=>x[0]))).size;return n?n+' changed':''
+}
+function sceneFacts(view){
+ const part=view?.parts?.get('World');if(!part)return null
+ // The latest line that places the scene. Older places keep their own lines.
+ let place=null;for(const x of part.records)if(x[1].has('Location')||x[1].has('Time'))place=x
+ if(!place)return null
+ const out={};for(const k of ['Location','Time','Weather','Present']){const v=place[1].get(k);if(v&&!/^\??(unknown|yes|no|~)$/i.test(v))out[k]=String(v).replace(/^\?/,'')}
+ if(!out.Location)out.Location=place[0]
+ return out.Location||out.Time?out:null
+}
+function sceneBar(facts,changed){
+ const bar=el('div','rv-scene'+(changed?'':' rv-scene-same'));
+ for(const [k,mark] of [['Location','📍'],['Time','🕰️'],['Weather','☁️'],['Present','👥']])if(facts[k]){const s=el('span','rv-scene-'+k.toLowerCase());s.append(el('i','',mark),el('b','',shortText(facts[k],k==='Present'?60:40)));bar.append(s)}
+ return bar
+}
 function plainSection(d,t){
  const node=el(d.key==='Notebook'?'details':'div','rv-read')
  if(d.key==='Notebook')node.append(el('summary','','Reveal private notebook'))
  node.append(el('div','',t))
  return node
 }
-const css=el('style','','.rv-card{margin:8px 0;border:1px solid #ad9af255;border-radius:12px;padding:8px;background:#171422;color:#e3dff4;font:14px/1.5 system-ui}.rv-card summary,.rv-read summary{cursor:pointer;color:#c8b4ff;padding:5px}.rv-read{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}.rv-show .meg-block-body:not([data-rv]){display:none!important}.rv-show .meg-blocks-panel{display:block!important}.rv-show .meg-blocks-tab:not([data-rv]){opacity:.7}.rv-show .meg-blocks-tab[data-rv].active{color:#d0baff;border-color:#b698ff}.rv-show .meg-blocks-tab:not([data-rv]).active{background:transparent!important;box-shadow:none!important;border-color:transparent!important}')
+const css=el('style','','.rv-show .meg-block-body:not([data-rv]){display:none!important}.rv-show .meg-blocks-panel{display:block!important}.rv-show .meg-blocks-tab:not([data-rv]){opacity:.7}.rv-show .meg-blocks-tab[data-rv].active{color:#d0baff;border-color:#b698ff}.rv-show .meg-blocks-tab:not([data-rv]).active{background:transparent!important;box-shadow:none!important;border-color:transparent!important}')
 document.head.append(css)
 function nativeTabs(card,items){
  const strip=card?.querySelector('.meg-blocks-tabs'),panel=card?.querySelector('.meg-blocks-panel')
@@ -439,7 +472,7 @@ function nativeTabs(card,items){
 }
 function shouldRepaint(change){
  const target=change.target?.nodeType===1?change.target:change.target?.parentElement;
- if(target?.closest('.rv-card,[data-rv-standalone],[data-rv-merged],[data-rv]'))return false;
+ if(target?.closest('.rv-card,.rv-scene,[data-rv-standalone],[data-rv-merged],[data-rv]'))return false;
  const changed=[...change.addedNodes,...change.removedNodes];
  if(changed.some(n=>n.nodeType===1&&(n.matches('#chat,.mes,.mes_text,.meg-blocks,.rv-card')||n.querySelector('#chat,.mes,.mes_text,.rv-card'))))return true;
  return !!(target?.matches('.mes_text')&&target.closest('#chat'));
@@ -447,7 +480,7 @@ function shouldRepaint(change){
 function blockDisplayInfo(){
  const c=ctx(),chat=Array.isArray(c.chat)?c.chat:[],rows=document.querySelectorAll('#chat .mes[mesid]'),modes=displayPreferences(c);
  const rawCount=d=>chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,d.tag)||legacyText(m,d))).length;
- return {version:'2.4.2-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
+ return {version:'2.5.0-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
   rows:rows.length,cards:document.querySelectorAll('#chat .rv-card,#chat [data-rv-standalone],#chat [data-rv-merged],#chat .meg-blocks [data-rv].meg-blocks-tab').length,
   raw: modes.map(d=>({label:d.label,mode:d.mode,place:d.place,count:rawCount(d),saved:d.record})),status
  }
@@ -457,33 +490,48 @@ function paint(){
  observer?.disconnect()
  try{
  if(!root)return;const c=ctx();if(!Array.isArray(c.chat))return;const prefs=historyPreferences(c)
- const openGroups=new Set([...root.querySelectorAll('.rv-card details[data-rv-group][open]')].map(n=>n.closest('.mes[mesid]')?.getAttribute('mesid')+'|'+n.dataset.rvGroup));
- root.querySelectorAll('.rv-card,[data-rv-standalone],[data-rv-merged]').forEach(n=>n.remove())
- root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())
- if(!mobileCards()&&bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_'))){try{bridge.meguminRefreshBlocksInChat()}catch(e){console.warn('Reverie native record refresh failed; using standalone display',e)}}
- if(!prefs.length)return
- if(!prefs.some(d=>d.place!=='Bubble')){setTimeout(()=>reviewDuplicateNames(false),90);return}
+ const mobile=mobileCards(),openGroups=new Set([...root.querySelectorAll('.rv-card details[data-rv-group][open]')].map(n=>n.closest('.mes[mesid]')?.getAttribute('mesid')+'|'+n.dataset.rvGroup));
+ const wipe=box=>box.querySelectorAll('.rv-card,.rv-scene,[data-rv-standalone],[data-rv-merged]').forEach(n=>n.remove())
+ if(!prefs.length||!prefs.some(d=>d.place!=='Bubble')){
+  wipe(root);root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())
+  for(const row of root.querySelectorAll('.mes[mesid]'))row.rvPaint=null
+  if(prefs.length)setTimeout(()=>reviewDuplicateNames(false),90)
+  return
+ }
  let book;try{book=ledger(prefs)}catch(e){console.warn('Reverie ledger fallback',e);book={by:new Map(c.chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string').map(m=>[m,{parts:new Map(prefs.map(d=>[d.key,rawTag(m,d.tag)||legacyText(m,d)]).filter(([,t])=>t).map(([k,t])=>[k,{raw:t,records:new Map(),delta:[]}]))}]))}}
- root.querySelectorAll('[data-rv-merged]').forEach(n=>n.remove())
- for(const row of root.querySelectorAll('.mes[mesid]')){
+ const sceneOf=m=>{const f=sceneFacts(book.by.get(m));return f?JSON.stringify([f.Location,f.Time]):''}
+ let lastScene='';const sceneChanged=new Map();for(const m of c.chat){const s=book.by.has(m)?sceneOf(m):'';if(s){sceneChanged.set(m,s!==lastScene);lastScene=s}}
+ // Redraw only the replies whose records, settings or page nodes changed.
+ const setup=JSON.stringify([mobile,!!makeCard,prefs.map(d=>[d.key,d.mode,d.place,d.layout,d.privacy,d.bundle,d.fields])])
+ const stamp=m=>{const v=book.by.get(m);return v?setup+JSON.stringify([sceneChanged.get(m),[...v.parts].map(([k,p])=>[k,p.raw,p.delta,[...p.records].map(([n,f])=>[n,...f])]),[...(v.presence||[])]]):''}
+ const fresh=row=>{const p=row.rvPaint,m=c.chat[Number(row.getAttribute('mesid'))];return !!p&&p.msg===m&&p.stamp===stamp(m)&&(mobile||p.native===row.querySelector('.meg-blocks'))&&p.nodes.every(n=>n.isConnected!==false&&row.contains(n))}
+ const stale=new Set([...root.querySelectorAll('.mes[mesid]')].filter(row=>!fresh(row)))
+ if(!stale.size)return
+ // The native card is rebuilt for the whole chat, so its tabs are too.
+ if(!mobile){for(const row of root.querySelectorAll('.mes[mesid]'))stale.add(row);root.querySelectorAll('.meg-blocks').forEach(n=>n.rvCleanup?.())}
+ stale.forEach(wipe)
+ if(!mobile&&bridge&&megOn()&&c.chat.some(m=>typeof m?.mes==='string'&&m.mes.includes('<RV_'))){try{bridge.meguminRefreshBlocksInChat()}catch(e){console.warn('Reverie native record refresh failed; using standalone display',e)}}
+ for(const row of stale){
  const m=c.chat[Number(row.getAttribute('mesid'))],body=messageBody(row)
- if(!m||m.is_user||m.is_system||!body||body.querySelector('textarea'))continue
+ if(body?.querySelector('textarea')){row.rvPaint=null;continue}
+ const mark=()=>{row.rvPaint={msg:m,stamp:stamp(m),native:row.querySelector('.meg-blocks'),nodes:[...row.querySelectorAll('.rv-card,.rv-scene,[data-rv-standalone],[data-rv-merged],[data-rv]')]}}
+ if(!m||m.is_user||m.is_system||!body){row.rvPaint={msg:m,stamp:stamp(m),native:row.querySelector('.meg-blocks'),nodes:[]};continue}
  try{
  const view=book.by.get(m)
+ const facts=sceneFacts(view);if(facts){const bar=sceneBar(facts,sceneChanged.get(m));if(body.classList?.contains('mes_text')&&body.before)body.before(bar);else body.prepend?.(bar)}
  let pairs=[]
  for(const pref of prefs){
  if(pref.place==='Bubble')continue
  const d={...pref,view,msg:m},part=view?.parts.get(d.key)
  if(!part)continue
  if(d.layout==='Integrated'&&d.place==='Megumin')d.place=({Cast:'Bonds',World:'World State',Continuity:'World State',Notebook:'Reverie Card'})[d.key]||d.place
- const mobile=mobileCards();
  const target=({Bonds:'bonds','World State':'world'})[d.place],pane=!mobile&&target&&body.querySelector('.meg-block-body[data-block-id="'+target+'"]')
- if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label),safeSection(d,part.raw));pane.append(node)}
+ if(pane){const node=el('details','');node.dataset.rvMerged=d.key;node.append(el('summary','',d.emoji+' '+d.label));lazyFold(node,d,part.raw);pane.append(node)}
  else{if(target)d.place='Megumin';pairs.push([d,part.raw])}
  }
- if(!pairs.length)continue
+ if(!pairs.length){mark();continue}
  pairs=groupedPairs(pairs)
- const native=pairs.filter(([d])=>d.place==='Megumin'),wide=!mobileCards();
+ const native=pairs.filter(([d])=>d.place==='Megumin'),wide=!mobile;
  const nativeCard=body.querySelector('.meg-blocks:not(.meg-blocks-empty)');
  let attached=false;try{attached=!!(wide&&native.length&&nativeCard&&getComputedStyle(nativeCard).display!=='none'&&nativeTabs(nativeCard,native))}catch(e){nativeCard?.rvCleanup?.();console.warn('Reverie native tabs unavailable; using standalone card',e)}
  if(wide&&native.length&&!attached&&makeCard){
@@ -494,21 +542,33 @@ function paint(){
   }catch{}
  }
  const separate=attached?pairs.filter(([d])=>d.place==='Reverie Card'):pairs
- if(!separate.length)continue
- const box=el('div','rv-card');box.append(el('b','','☾ Reverie'))
- for(const [d,t] of separate){const item=el('details','');item.dataset.rvGroup=d.id;item.open=d.key!=='Notebook'&&openGroups.has(row.getAttribute('mesid')+'|'+d.id);item.append(el('summary','',d.emoji+' '+d.label),safeSection(d,t));box.append(item)}
- if(mobileCards()||body===row)body.append(box);else body.after(box)
+ if(!separate.length){mark();continue}
+ const box=el('div','rv-card')
+ for(const [d,t] of separate){const item=el('details','');item.dataset.rvGroup=d.id;item.open=d.key!=='Notebook'&&openGroups.has(row.getAttribute('mesid')+'|'+d.id);const quiet=d.key==='Notebook'||!(d.children||[[d]]).some(([x])=>view.parts.get(x.key)?.delta.length),sum=el('summary',''),hint=quiet?'':chipHint(d,view);if(quiet)item.className='rv-quiet';sum.title=d.label;sum.append(el('span','rv-chip-icon',d.emoji),el('span','rv-chip-name',d.label));if(hint)sum.append(el('small','',hint));item.append(sum);lazyFold(item,d,t);box.append(item)}
+ if(mobile||body===row)body.append(box);else body.after(box)
+ mark()
  }catch(e){console.warn('Reverie skipped a message card',e)}
  }
  setTimeout(()=>reviewDuplicateNames(false),90)
  }finally{
- observer??=new MutationObserver(list=>{if(list.some(shouldRepaint))schedulePaint()})
+ observer??=new MutationObserver(list=>{if(!replying&&list.some(shouldRepaint))schedulePaint()})
  // Observe the document, not an old #chat node which Tavern can replace.
  observer.observe(document.body,{childList:true,subtree:true})
  }
 }
 
-Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
+Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);for(const row of document.querySelectorAll('#chat .mes'))row.rvPaint=null;paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
+const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.5.0-beta',import.meta.url).href;document.head.append(themeSheet)
+const chatLooks=['Reverie','Novel','Messages','RPG','Anime','Off']
+// Display only: a name on <body> that chat-themes.css reads.
+function applyTheme(){
+ const c=ctx(),meta=c.chatMetadata?.reverieV2,db=c.extensionSettings.reverieV2?.ui,want=meta?.blockPrefs?.chatTheme||db?.chatThemeDefault||'Reverie'
+ document.body.dataset.rvChat=((meta?.enabled??db?.on??true)&&chatLooks.includes(want)?want:'Off').toLowerCase()
+}
+window.ReverieHost.applyTheme=applyTheme;applyTheme()
+for(const name of ['APP_READY','CHAT_CHANGED'])if(E[name])bus.on(E[name],applyTheme)
+bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(!dry&&type!=='quiet')replying=true})
+for(const name of ['GENERATION_ENDED','GENERATION_STOPPED','MESSAGE_RECEIVED','CHAT_CHANGED'])if(E[name])bus.on(E[name],()=>{replying=false;schedulePaint()})
 panel.addEventListener('load',()=>{connect();syncBlocks(true);setTimeout(schedulePaint,300)})
 // Also paint before the settings panel loads, and after layout changes.
 schedulePaint();window.addEventListener('pageshow',schedulePaint);window.addEventListener('resize',schedulePaint);window.visualViewport?.addEventListener('resize',schedulePaint);document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePaint()})
@@ -818,21 +878,23 @@ function detailView(d,t){
  const view=d.view,entry=view?.parts.get(d.key),m=d.msg
  if(!entry||!m)return plainSection(d,t)
  const wrap=el('div','rv-rich'),bar=el('div','rv-actions'),log=el('details',''),grid=el('div','rv-cols')
- wrap.append(bar,log,grid)
- const action=(txt,fn)=>{let btn=el('button','',txt);btn.type='button';btn.onclick=e=>{e.stopPropagation();fn(btn)};bar.append(btn)}
+ const menu=el('details','rv-menu'),tools=el('div','rv-menu-list'),more=el('summary','','⋯');more.title='Record actions';more.setAttribute('aria-label','Record actions');menu.append(more,tools)
+ wrap.append(bar,grid);if(entry.delta.length)wrap.append(log)
+ const action=(txt,fn,to=tools)=>{let btn=el('button','',txt);btn.type='button';btn.onclick=e=>{e.stopPropagation();fn(btn)};to.append(btn)}
  let all=false,castView='All'
  const fieldsByView={All:null,Characters:/identity|name|role|age|appearance|outfit|mood|emotion|status|condition|health|trait|personality|location|activity/i,Relationships:/relation|bond|trust|attraction|affection|attachment|respect|fear|jealous|resent|depend|rival|tension|loyal/i,Perceptions:/perception|impression|observation|expectation|confidence|belief|opinion/i,Intentions:/goal|motivation|strategy|priority|flexibility|obstacle|intention|plan|desire/i,Development:/change|growth|reason|development|evidence|progress|arc/i}
  const visibleField=f=>f.toLowerCase()!=='present'&&(!fieldsByView[castView]||fieldsByView[castView].test(f))
  if(d.key==='Cast'){
-  const nav=el('div','rv-record-tabs');wrap.insertBefore(nav,log)
+  const nav=el('div','rv-record-tabs');if(entry.records.size>3)bar.append(nav)
   for(const name of Object.keys(fieldsByView)){const button=el('button','',name);button.type='button';button.setAttribute('aria-pressed',String(name===castView));button.onclick=e=>{e.stopPropagation();castView=name;for(const btn of nav.children)btn.setAttribute('aria-pressed',String(btn===button));drawRows()};nav.append(button)}
  }
- if(d.key==='Cast')action('All Characters',btn=>{all=!all;btn.textContent=all?'In scene':'All Characters';drawRows()})
+ if(d.key==='Cast')action('Include absent',btn=>{all=!all;btn.textContent=all?'Only in scene':'Include absent';drawRows()},bar)
  action('Edit',()=>openBlockEditor(m,d,entry))
  action('Revert',()=>saveLocal(m,d,{skip:true}))
  action('Original',()=>saveLocal(m,d,null))
  if(d.key!=='Notebook')action('Pin to memory',()=>{const c=ctx();c.chatMetadata.rvPins??=[];c.chatMetadata.rvPins.push([d.label,[...entry.records].map(([n,f])=>n+' | '+[...f].map(([k,v])=>k+'='+v).join(' | ')).join('\n')||entry.raw,true]);c.saveMetadataDebounced();update('Pinned · '+d.label)})
  if(d.key==='Cast')action('Review names',()=>reviewDuplicateNames(true))
+ bar.append(menu)
  log.append(el('summary','','Changed in this reply · '+entry.delta.length))
  function secret(node){node.classList.add('rv-blur');node.tabIndex=0;node.onclick=()=>node.classList.toggle('reveal')}
  for(const [n,f,o,v] of entry.delta){let line=el('div','rv-change',n+' · '+f+' ');line.append(el('del','',o),el('span','',' → '+v));if(d.key==='Notebook'?['Hidden Titles','Blur'].includes(d.privacy):/secret|hidden/i.test(f)||d.fields?.some(x=>x.name===f&&x.type==='Spoiler'))secret(line);log.append(line)}
@@ -845,21 +907,21 @@ function detailView(d,t){
    for(const [f,v] of row){
     if(!visibleField(f))continue
     const line=el('div','rv-field'),type=d.fields?.find(x=>x.name===f)?.type
-    const val=el('span','',v.startsWith('?')?'◇ Inferred · '+v.slice(1):v)
-    if(v.startsWith('?'))val.style.color='#eebc73'
+    const val=el('span','',v.startsWith('?')?v.slice(1).trim()+' (guess)':v)
+    if(v.startsWith('?'))val.classList.add('rv-guess')
     if(d.key==='Notebook'?d.privacy==='Blur':/secret|hidden/i.test(f)||type==='Spoiler')secret(val)
     if(type==='Meter'){const meter=document.createElement('progress');meter.max=100;meter.value=parseFloat(v)||0;val.append(meter)}
-    if(type==='Tags'||type==='Status')val.classList.add('rv-pill')
+    if(type==='Tags'&&!v.startsWith('?')&&/[,;]/.test(v)){val.textContent='';val.classList.add('rv-pills');for(const x of v.split(/\s*[,;]\s*/).filter(Boolean))val.append(el('span','rv-pill',x))}
+    else if(type==='Tags'||type==='Status'||f==='Current mood')val.classList.add('rv-pill')
     line.append(el('small','',f),val);box.append(line)
    }
    grid.append(box)
   }
-  if(!grid.childElementCount)grid.append(el('p','',castView!=='All'?'No matching fields in this view. Select All to see the complete record.':'No characters in the current scene. Use All Characters to include off-screen records.'))
+  if(!grid.childElementCount)grid.append(el('p','',castView!=='All'?'No matching fields in this view. Select All to see the complete record.':'No characters in the current scene. Use Include absent to see off-screen records.'))
  }
  if(entry.records.size)drawRows();else grid.append(plainSection(d,entry.raw))
  return wrap
 }
-css.textContent+='.rv-rich{padding:12px;color:#e5e2ee;font:14px/1.55 system-ui;overflow-wrap:anywhere}.rv-actions,.rv-cols{display:flex;gap:8px;flex-wrap:wrap}.rv-actions button,.rv-pill{background:#302936;color:#e0cdfd;border:1px solid #75638f66;padding:5px 10px;border-radius:10px;cursor:pointer}.rv-rich summary{color:#efc477;cursor:pointer;margin:10px 0}.rv-person{flex:1 1 235px;min-width:0;background:#191921;border:1px solid #373644;border-top:2px solid #b59ae7;border-radius:12px;padding:13px}.rv-person:nth-child(even){border-top-color:#72dcca}.rv-field{display:grid;grid-template-columns:32% 1fr;gap:8px;margin-top:8px}.rv-field small{text-transform:uppercase;color:#aaa5c1}.rv-blur{filter:blur(6px);cursor:pointer}.rv-blur:hover,.rv-blur.reveal,.rv-blur:focus{filter:none}.rv-change del{opacity:.6}.rv-change span{color:#8edac8}'
 css.textContent+='\n.rv-block-editor-dialog,.rv-identity-dialog{width:min(1040px,calc(100vw - 24px));height:min(92dvh,980px);max-width:none;max-height:none;padding:0;border:1px solid #4a465a;border-radius:18px;background:#15151e;color:#eeeaf8;overflow:hidden}\n.rv-block-editor-dialog::backdrop,.rv-identity-dialog::backdrop{background:#05050bdc;backdrop-filter:blur(5px)}\n.rv-editor-shell{height:100%;min-height:0;display:flex;flex-direction:column}\n.rv-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px 22px;border-bottom:1px solid #ffffff18}\n.rv-editor-head h2{margin:5px 0;font-size:22px}\n.rv-editor-head p{margin:0;color:#aaa6b9;font-size:13px}\n.rv-editor-kicker{color:#c4a8ff;font-size:10px;letter-spacing:1.4px;font-weight:700}\n.rv-editor-close{font-size:23px;line-height:1;padding:5px 11px}\n.rv-editor-tabs{display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid #ffffff18;overflow-x:auto}\n.rv-editor-tabs button{white-space:nowrap}\n.rv-editor-tabs button.active{color:#d7c2ff;border-color:#a98bdf;background:#a98bdf18}\n.rv-editor-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:18px}\n.rv-editor-hint{color:#aaa6b9;font-size:12px;margin:0 0 14px}\n.rv-edit-record{border:1px solid #3b3949;border-radius:13px;padding:13px;margin:0 0 12px;background:#1a1a24}\n.rv-edit-record-head{display:flex;align-items:end;gap:10px;justify-content:space-between}\n.rv-edit-record-head label{flex:1;min-width:0;font-size:12px;color:#aaa6b9}\n.rv-edit-record-head input{display:block;width:100%;margin-top:5px}\n.rv-edit-fields{display:grid;gap:8px;margin:10px 0}\n.rv-edit-field-row{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(0,1.6fr) 36px;gap:8px;align-items:start}\n.rv-edit-field-row input,.rv-edit-field-row textarea{width:100%;min-width:0;margin:0}\n.rv-edit-field-row textarea{min-height:42px;resize:vertical}\n.rv-edit-remove,.rv-edit-remove-subject{padding:7px 10px}\n.rv-editor-add{margin:4px 0 12px}\n.rv-editor-footer{display:flex;justify-content:flex-end;gap:9px;padding:13px 18px;border-top:1px solid #ffffff18;background:#14141c}\n.rv-editor-save,.rv-identity-actions .primary{background:#c4a5ff;color:#171222;font-weight:700}\n.rv-edit-history-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border:1px solid #3b3949;border-radius:12px;margin-bottom:10px;background:#1a1a24}\n.rv-edit-history-item p{white-space:pre-wrap;overflow-wrap:anywhere;color:#bcb8c9;font-size:12px;max-height:150px;overflow:auto}\n.rv-identity-dialog{width:min(560px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 24px);padding:0}\n.rv-identity-shell{padding:22px}\n.rv-identity-shell h2{margin:7px 0 10px}\n.rv-identity-shell label{display:block;font-size:12px;color:#bcb8c9;margin:16px 0}\n.rv-identity-shell select{display:block;width:100%;margin-top:7px}\n.rv-identity-note{font-size:12px;color:#aaa6b9}\n.rv-identity-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}\n@media(max-width:650px){\n .rv-block-editor-dialog{width:calc(100vw - 8px);height:calc(100dvh - 8px);max-height:calc(100dvh - 8px);border-radius:13px}\n .rv-editor-head{padding:13px}\n .rv-editor-content{padding:12px}\n .rv-edit-field-row{grid-template-columns:minmax(0,1fr) 34px}\n .rv-edit-field-row input{grid-column:1}\n .rv-edit-field-row textarea{grid-column:1}\n .rv-edit-field-row button{grid-column:2;grid-row:1/3}\n .rv-editor-footer{padding:10px}\n .rv-identity-dialog{width:calc(100vw - 16px)}\n .rv-identity-shell{padding:16px}\n}\n'
 // Whole, valid rows only. Prioritize recent subjects and reserve a turn for each record type.
 function memory(prefs,kind){
@@ -900,7 +962,6 @@ function cleanRVDisplay(){
 }
 for(const name of ['APP_READY','CHAT_CHANGED','CHARACTER_MESSAGE_RENDERED','GENERATION_ENDED','MESSAGE_SWIPED'])if(E[name])bus.on(E[name],()=>setTimeout(cleanRVDisplay,120))
 panel.addEventListener('load',cleanRVDisplay)
-css.textContent+='.rv-group,.rv-book{padding:10px;display:grid;gap:10px}.rv-fold{background:#15151e;border:1px solid #afa2df38;border-radius:12px;overflow:hidden}.rv-fold>summary{padding:14px;color:#d1bcff;font-weight:600;cursor:pointer}.rv-fold[open]>summary{border-bottom:1px solid #ffffff18}.rv-book button{padding:12px;border:1px solid #d9ac6666;color:#f3c880;background:#291f18;border-radius:10px}.rv-field>*{min-width:0;overflow-wrap:anywhere}@media(max-width:650px){.rv-cols{display:grid!important;grid-template-columns:minmax(0,1fr)}.rv-actions{flex-wrap:wrap}}'
 const apiHub=window.ReverieHost;
 apiHub.storyField=id=>window.ReverieNative?.storyField?.(id)||null;
 apiHub.setStoryField=(chatId,id,value)=>chatId===key(ctx())&&!nativeOpen&&window.ReverieNative?.setStoryField?.(id,value)===true;
@@ -1021,7 +1082,7 @@ const stock10=[
   [
     "Keep the story from becoming predictable with the tension curve: Simmer, Build, Build, Peak, Breather. If the last three turns in the history each raised the tension, the next turn is a breather or a turn in a different direction. The curve never interrupts a scene in progress. If a fight, a sex scene, or a confrontation is still going, the next turn continues it from where it stopped, and the breather comes after the scene has ended.",
     "natural",
-    "Let pressure rise or ease as a consequence of existing events."
+    "Let each scene keep its own pace. Pressure rises or eases only because of existing events, and a calm stretch needs no reason to exist. A scene in progress continues from where it stopped."
   ],
   [
     "Skip time in which nothing happens. After a time skip, show what changed during it.",
@@ -1031,12 +1092,12 @@ const stock10=[
   [
     "Give characters no composed lines: no punchline, no polished simile, no rhetorical question built to sting, no exactly right word on the first try. Wit belongs to your narration.",
     "voice",
-    "Give wit or hesitation to speakers whose established voices support it."
+    "Give characters no composed lines: no punchline, no polished simile, no exactly right word on the first try. Only a speaker the sheet makes witty or eloquent gets to be, and even they miss sometimes."
   ],
   [
     "Give characters no composed lines: no punchline, no polished simile, no rhetorical question built to sting, no exactly right word on the first try. Wit belongs to the narration.",
     "voice",
-    "Give wit or hesitation to speakers whose established voices support it."
+    "Give characters no composed lines: no punchline, no polished simile, no exactly right word on the first try. Only a speaker the sheet makes witty or eloquent gets to be, and even they miss sometimes."
   ],
   [
     "Use narratorial commentary. Judge the situation, the characters' plans, and their chances, with irony and understatement where they fit. Use gnomic statements: general remarks about people and the world that place the moment in a larger pattern. Never explain a character's motive or name the feeling behind an action. The reader infers those.",
@@ -1054,11 +1115,6 @@ const stock10=[
     "Respect established lore. Keep invented details within the selected canon limits."
   ],
   [
-    "Play every trait the sheet gives a character, and show it in what the character says and does in the turn. A shy character acts shy and a cruel character acts cruel. Do not soften a trait or reduce it to a generic version of itself. A trait changes how a character acts. It never makes the character empty or passive. When the sheet states what a character feels or wants most, play that before the character's job or role.",
-    "voice",
-    "Let relevant traits color behavior without reciting the character sheet."
-  ],
-  [
     "Narrate in retrospect, as if you already know how this story ends. Give your narration an idiom: its diction and rhythm are those of a person talking, fitted to the setting and genre of the story.",
     "quiet",
     "Keep narration close to the present situation."
@@ -1067,6 +1123,11 @@ const stock10=[
     "Narrate in retrospect, as a teller who already knows this story. Give the narration an idiom: its diction and rhythm are those of a person talking, fitted to the setting and genre of the story.",
     "quiet",
     "Keep narration close to the present situation."
+  ],
+  [
+    "Do not let the story become predictable. Follow the tension curve Simmer, Build, Build, Peak, Breather. If the last three turns in the history each raised the tension, the next turn must be a breather or a turn in a different direction.",
+    "natural",
+    "Let each scene keep its own pace. Pressure rises or eases only because of existing events, and a calm stretch needs no reason to exist. A scene in progress continues from where it stopped."
   ]
 ]
 function reconcile10(t,flags,changes){
@@ -1100,7 +1161,7 @@ body .rv-block-editor-dialog :focus-visible{outline:2px solid #c9b2ff!important;
 #prompt-slot-modal-overlay.rv-native-tool{z-index:2147483602!important;--primary-color:#c9b2ff;}
 #prompt-slot-modal-overlay.rv-native-tool .ps-modern-btn{color:#f2eaff;}
 @media(max-width:700px){
-#chat .rv-card{display:block!important;visibility:visible!important;opacity:1!important;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere;}
+#chat .rv-card{display:flex!important;visibility:visible!important;opacity:1!important;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow-wrap:anywhere;}
 #chat .rv-card details{max-width:100%;min-width:0}
 body .rv-block-editor-dialog .rv-edit-field-row{grid-template-columns:minmax(0,1fr) 38px!important}
 body .rv-block-editor-dialog .rv-edit-field-name{grid-column:1 / -1}
@@ -1141,10 +1202,7 @@ css.textContent+=`
 #prompt-slot-modal-overlay.rv-native-tool.rv-native-mobile .rv-native-bar{padding:10px 12px}
 #prompt-slot-modal-overlay.rv-native-tool.rv-native-mobile .hero-banner{padding:8px 12px!important}
 #prompt-slot-modal-overlay.rv-native-tool.rv-native-mobile #ps_stage_content{padding:10px!important}
-.rv-identity-match-note{color:#c8b7e7;font-size:12px}.rv-record-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:.5rem 0}
-#chat .rv-record-tabs button{color:#dcd3eb!important;background:#211d2e!important;border:1px solid #51455e!important;padding:6px 10px;border-radius:7px;cursor:pointer}
-#chat .rv-record-tabs button[aria-pressed=true]{color:#231934!important;background:#cfb8ff!important;border-color:#cfb8ff!important}
-`;
+.rv-identity-match-note{color:#c8b7e7;font-size:12px}`;
 
 function auditContinuity(prefs,chat=ctx().chat){
  const safePrefs=prefs.filter(d=>d.key!=='Notebook'),{by,state}=ledger(safePrefs),changes=[],records=[],warnings=[],seen=new Map();
@@ -1232,4 +1290,4 @@ window.ReverieHost.continuityAudit=()=>{
 
 css.textContent+='\n#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar{gap:10px;flex-wrap:wrap}#prompt-slot-modal-overlay.rv-native-tool .rv-native-select{flex:1 1 170px;width:auto;min-width:0;max-width:260px;padding:8px;border-radius:9px;min-height:38px}#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar>div{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}#prompt-slot-modal-overlay.rv-native-tool #ps_stage_content :is(h1,h2,h3,h4){color:#f3eefc!important}#prompt-slot-modal-overlay.rv-native-tool #ps_stage_content :is(label,small,.description){color:#cec8da!important}#prompt-slot-modal-overlay.rv-native-tool .hero-banner{background-image:none!important;background:#1b1827!important}#prompt-slot-modal-overlay.rv-native-tool .rv-native-back{color:#f5efff!important}@media(max-width:650px){#prompt-slot-modal-overlay.rv-native-tool .rv-native-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}#prompt-slot-modal-overlay.rv-native-tool .rv-native-select{grid-column:1/-1;grid-row:2;width:100%;max-width:none}#prompt-slot-modal-overlay.rv-native-tool .rv-native-back{padding:7px 9px;white-space:normal}body .rv-card{max-width:100%;box-sizing:border-box;margin-inline:0}body .rv-card :is(button,summary){min-height:42px}body .rv-block-editor-dialog{height:calc(100dvh - 8px)!important;max-height:calc(100dvh - 8px)!important;max-width:calc(100vw - 8px)!important}body .rv-editor-footer{flex-wrap:wrap}}';
 
-css.textContent+='\n#chat .mes .rv-card{display:block!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;width:100%;max-width:100%;min-width:0;flex:0 0 auto;clear:both;overflow:visible;align-self:stretch;}#chat .mes .rv-card>details{display:block;max-width:100%;min-width:0;}#chat .mes .rv-card summary{white-space:normal;overflow-wrap:anywhere;}';
+css.textContent+='\n#chat .mes .rv-card{display:flex!important;box-sizing:border-box!important;visibility:visible!important;opacity:1!important;width:100%;max-width:100%;min-width:0;flex:0 0 auto;clear:both;overflow:visible;align-self:stretch;}#chat .mes .rv-card>details{display:block;max-width:100%;min-width:0;}#chat .mes .rv-card summary{white-space:normal;overflow-wrap:anywhere;}';

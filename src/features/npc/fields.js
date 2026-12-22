@@ -73,6 +73,10 @@ export const NPC_SYSTEM_ROLES = ["name", "vitals", "imageTags"];
 //   Canon Lock  editable in the tab, but never updatable by the model. A fact
 //               that can be revised is not a canon lock.
 //   Agenda      editable and updatable, and not persistent at all.
+// The one-line Voice placeholder shipped before 2.5. A profile still holding it
+// word for word gets the fuller voice card; an edited one is left alone.
+export const NPC_OLD_VOICE_PLACEHOLDER = "How they speak — cadence, accent, verbal tics, topics they dodge";
+
 export const NPC_DEFAULT_FIELDS = [
     {
         id: "name", label: "Name", type: "text", system: "name",
@@ -139,11 +143,13 @@ export const NPC_DEFAULT_FIELDS = [
         hint: "Sent to ComfyUI, withheld from the model's text so it does not copy the tag syntax into prose."
     },
     {
-        id: "voice", label: "Voice", type: "text",
+        id: "voice", label: "Voice", type: "longtext",
         icon: "fa-comment-dots", color: "#fbbf24",
+        ownLine: true,
         fixed: true,
         persistent: true, updatable: false,
-        placeholder: "How they speak — cadence, accent, verbal tics, topics they dodge"
+        placeholder: "Short lines. Usual: rhythm, register and accent. Says: words or phrases they really use. Never says: what would sound wrong from them. Angry: how the speech changes. At ease or fond: how it changes. Dodges: topics they avoid. Sample: one plain, everyday line.",
+        hint: "How this person sounds in different moods. The story model reads it, so keep it short and concrete."
     },
     {
         id: "background", label: "Background", type: "longtext",

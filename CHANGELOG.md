@@ -1,3 +1,31 @@
+# 2.5.0-beta — people, pace and chat looks
+
+Writing
+- Rewrite the core guidance around human-scale reactions: dislike survives one kind act, affection is not poetry, calm scenes may stay calm, and a turn ends where the moment ends.
+- Remove the fixed tension curve from the bundled V11 engines while Reverie is active, and ask the thinking steps to size reactions and pace to the scene.
+- Keep the engine's full "play every trait" rule when a Character Voice option is selected. Earlier builds replaced it with a weaker line.
+- Tune the short per-family model notes to each family's usual habits.
+- New paired preset Reverie-2.5.0-beta: thinking steps on (can be turned off in the preset), response limit 8192.
+
+Characters and ban list
+- The NPC Bank Voice field is now a short voice card: usual, says, never says, angry, at ease, dodges, sample. Customized Voice fields are left alone.
+- The manual ban scan looks for repeated openings, endings, gestures, sentence shapes and oversized reactions, ignores a character's own catchphrases, and no longer breaks rules that contain a hyphen.
+
+Story records
+- Shorter, plainer instructions and fewer default fields. Edited instructions and fields are kept; untouched saved copies of the old defaults follow the new text.
+- Records are compact chips under the reply; actions moved to a menu. Contents are built when opened, only changed replies are redrawn, and nothing is redrawn while a reply streams.
+- A scene bar shows place, time, weather and who is present when World & Timeline is on.
+
+Chat looks
+- Reverie, Novel, Messages, RPG, Anime and Off, saved per chat or for all chats. Display only, no added tokens. See chat-themes.css.
+
+Settings
+- Merge three duplicate categories: Narrative distance into Narrator, Narrative focus into Social dynamics, Emotion on page into Character Insight. Saved choices, profiles, custom options and prompt edits move with them.
+- Say so when Arabic text is removed from an English-only instruction. Fix clipped depth menus and the stale version label.
+- Older presets moved to Presets/Legacy.
+
+Tested with the simulated host and a mock chat page in a browser. Not tested in a live SillyTavern, with a real model, or on a physical phone.
+
 # 2.4.2-beta — Prompt integration fix
 
 - Fix the false nested-Blocks detection caused by the standard Megumin V11 prose heading naming the tag before the actual envelope.

@@ -1,0 +1,167 @@
+/* Reverie 2.5 · chat looks and story records.
+   Display only. A look is the data-rv-chat name on <body>; every look sets the
+   same few variables, and the records, the scene bar and the prose read them. */
+
+/* ── Variables ─────────────────────────────────────────────────────────── */
+body #chat {
+  --rvc-bg: color-mix(in srgb, var(--SmartThemeBlurTintColor, #1a1a1f) 88%, #888 12%);
+  --rvc-raise: color-mix(in srgb, var(--SmartThemeBlurTintColor, #1a1a1f) 78%, #999 22%);
+  --rvc-line: var(--SmartThemeBorderColor, #ffffff30);
+  --rvc-ink: var(--SmartThemeBodyColor, #e8e6ee);
+  --rvc-dim: color-mix(in srgb, var(--rvc-ink) 72%, transparent);
+  --rvc-accent: var(--SmartThemeQuoteColor, #c9b2ff);
+  --rvc-guess: #eebc73;
+  --rvc-good: #8edac8;
+  --rvc-radius: 12px;
+  --rvc-font: inherit;
+}
+body[data-rv-chat="reverie"] #chat {
+  --rvc-bg: #1b1730; --rvc-raise: #272142; --rvc-line: #57497f; --rvc-ink: #ebe7f7; --rvc-dim: #b9b0d3; --rvc-accent: #cbb4ff;
+  --SmartThemeBodyColor: #e6e2f1; --SmartThemeQuoteColor: #d7c4ff; --SmartThemeEmColor: #a9b6dd;
+  --rvc-page: linear-gradient(180deg, #15122af2, #100e1cf2);
+}
+body[data-rv-chat="novel"] #chat {
+  --rvc-bg: #24201c; --rvc-raise: #302b25; --rvc-line: #4d453b; --rvc-ink: #e9e1d4; --rvc-dim: #b3a897; --rvc-accent: #d9bf94; --rvc-radius: 6px;
+  --SmartThemeBodyColor: #ddd4c5; --SmartThemeQuoteColor: #f4eadb; --SmartThemeEmColor: #bdb09c;
+  --rvc-page: #1a1714f5; --rvc-font: Georgia, "Iowan Old Style", "Noto Serif", serif;
+}
+body[data-rv-chat="messages"] #chat {
+  --rvc-bg: #1c2229; --rvc-raise: #29313a; --rvc-line: #3a4550; --rvc-ink: #e9edf1; --rvc-dim: #a6b1bc; --rvc-accent: #7db4ff; --rvc-radius: 14px;
+  --SmartThemeBodyColor: #e9edf1; --SmartThemeQuoteColor: #ffffff; --SmartThemeEmColor: #a9b5c1;
+  --rvc-page: #0f1317f5;
+}
+body[data-rv-chat="rpg"] #chat {
+  --rvc-bg: #171c23; --rvc-raise: #232a33; --rvc-line: #7d6435; --rvc-ink: #e4e7ea; --rvc-dim: #a7b0ba; --rvc-accent: #e2b866; --rvc-radius: 3px;
+  --SmartThemeBodyColor: #d9dde1; --SmartThemeQuoteColor: #f0cd85; --SmartThemeEmColor: #9fb6c4;
+  --rvc-page: linear-gradient(180deg, #11151af5, #0c0f13f5);
+}
+body[data-rv-chat="anime"] #chat {
+  --rvc-bg: #211c4a; --rvc-raise: #302863; --rvc-line: #5e4fa3; --rvc-ink: #f3f0ff; --rvc-dim: #beb6e6; --rvc-accent: #ff8fc0; --rvc-radius: 16px;
+  --SmartThemeBodyColor: #efecfb; --SmartThemeQuoteColor: #ffa3cc; --SmartThemeEmColor: #8fdcff;
+  --rvc-page: linear-gradient(160deg, #17143af5, #24123af5);
+}
+
+/* ── Prose shared by every look ────────────────────────────────────────── */
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat { background: var(--rvc-page); }
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat .mes { background: transparent; border-color: transparent; box-shadow: none; }
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat .mes_text { color: var(--SmartThemeBodyColor); line-height: 1.7; overflow-wrap: anywhere; }
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat .mes_text > p { margin: 0 0 .85em; }
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat .mes_text > p:last-of-type { margin-bottom: .2em; }
+:where(body[data-rv-chat]:not([data-rv-chat="off"])) #chat .name_text { color: var(--rvc-accent); }
+
+/* Reverie */
+body[data-rv-chat="reverie"] #chat .mes { padding-block: 16px; border-bottom: 1px solid #ffffff12; }
+body[data-rv-chat="reverie"] #chat .name_text { font: 600 1.12em Georgia, "Noto Serif", serif; }
+body[data-rv-chat="reverie"] #chat .mes[is_user="true"] .name_text { color: #a9b6dd; }
+
+/* Novel */
+body[data-rv-chat="novel"] #chat .mes { padding-block: 10px; }
+body[data-rv-chat="novel"] #chat .mes .avatar { display: none; }
+body[data-rv-chat="novel"] #chat .mes_block { max-width: 72ch; margin-inline: auto; }
+body[data-rv-chat="novel"] #chat .mes_text { font-family: var(--rvc-font); font-size: 1.08em; line-height: 1.82; }
+body[data-rv-chat="novel"] #chat .mes_text > p { margin: 0 0 .5em; }
+body[data-rv-chat="novel"] #chat .mes_text > p + p { text-indent: 1.5em; }
+body[data-rv-chat="novel"] #chat .name_text { font: 500 .9em var(--rvc-font); color: var(--rvc-dim); }
+body[data-rv-chat="novel"] #chat .mes[is_user="true"] .mes_text { color: var(--rvc-dim); }
+
+/* Messages */
+body[data-rv-chat="messages"] #chat .mes { padding-block: 6px; }
+body[data-rv-chat="messages"] #chat .mes_block { box-sizing: border-box; flex: 0 1 auto; width: auto; min-width: min(230px, 70%); max-width: min(82%, 70ch); margin-right: auto; padding: 9px 13px 10px; border-radius: 5px 18px 18px 18px; background: #212932; }
+body[data-rv-chat="messages"] #chat .mes[is_user="true"] { flex-direction: row-reverse; }
+body[data-rv-chat="messages"] #chat .mes[is_user="true"] .mes_block { margin: 0 0 0 auto; border-radius: 18px 5px 18px 18px; background: #1f4f96; }
+body[data-rv-chat="messages"] #chat .mes[is_user="true"] .avatar { display: none; }
+body[data-rv-chat="messages"] #chat .mes_text { line-height: 1.55; }
+body[data-rv-chat="messages"] #chat .mes_text > p { margin-bottom: .6em; }
+body[data-rv-chat="messages"] #chat .name_text { font-size: .86em; font-weight: 600; }
+body[data-rv-chat="messages"] #chat .mes[is_user="true"] .name_text { color: #cfe1ff; }
+
+/* RPG */
+body[data-rv-chat="rpg"] #chat .mes { margin-block: 10px; padding: 14px; background: #151a20; border: 1px solid #333c46; border-radius: 3px; }
+body[data-rv-chat="rpg"] #chat .mes[is_user="true"] { background: #11161b; border-color: #28303a; }
+body[data-rv-chat="rpg"] #chat .avatar, body[data-rv-chat="rpg"] #chat .avatar img { border-radius: 3px; }
+body[data-rv-chat="rpg"] #chat .avatar img { outline: 1px solid var(--rvc-line); outline-offset: 2px; }
+body[data-rv-chat="rpg"] #chat .name_text { font-weight: 700; }
+body[data-rv-chat="rpg"] #chat .mes[is_user="true"] .name_text { color: #9fc3d6; }
+
+/* Anime */
+body[data-rv-chat="anime"] #chat .mes { padding-block: 14px; }
+body[data-rv-chat="anime"] #chat .name_text { display: inline-block; padding: 2px 13px; border-radius: 9px 9px 9px 2px; background: #ff8fc0; color: #2b0d22; font-weight: 800; }
+body[data-rv-chat="anime"] #chat .mes[is_user="true"] .name_text { background: #8fdcff; color: #06263a; }
+body[data-rv-chat="anime"] #chat .avatar img { box-shadow: 0 0 0 2px #17143a, 0 0 0 4px #ff8fc0; }
+body[data-rv-chat="anime"] #chat .mes[is_user="true"] .avatar img { box-shadow: 0 0 0 2px #17143a, 0 0 0 4px #8fdcff; }
+body[data-rv-chat="anime"] #chat .mes_text q { font-weight: 600; }
+
+/* ── Scene bar ─────────────────────────────────────────────────────────── */
+#chat .rv-scene { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 6px 0 12px; color: var(--rvc-dim); font: 13px/1.45 system-ui, sans-serif; }
+#chat .rv-scene-same { display: none; }
+#chat .rv-scene span { display: inline-flex; gap: 5px; min-width: 0; }
+#chat .rv-scene i { font-style: normal; }
+#chat .rv-scene b { font-weight: 600; color: var(--rvc-ink); overflow-wrap: anywhere; }
+body[data-rv-chat="novel"] #chat .rv-scene { justify-content: center; margin: 12px 0 20px; font: italic 14px/1.5 var(--rvc-font); }
+body[data-rv-chat="novel"] #chat .rv-scene i, body[data-rv-chat="novel"] #chat .rv-scene-weather, body[data-rv-chat="novel"] #chat .rv-scene-present { display: none; }
+body[data-rv-chat="novel"] #chat .rv-scene b { font-weight: 400; color: var(--rvc-dim); }
+body[data-rv-chat="messages"] #chat .rv-scene { font-size: 12px; margin-bottom: 8px; }
+body[data-rv-chat="rpg"] #chat .rv-scene { display: flex; padding: 8px 11px; background: var(--rvc-raise); border: 1px solid var(--rvc-line); border-radius: 2px; }
+body[data-rv-chat="anime"] #chat .rv-scene { width: fit-content; max-width: 100%; padding: 6px 14px; box-sizing: border-box; border-radius: 99px; background: var(--rvc-raise); }
+
+/* ── Story records ─────────────────────────────────────────────────────── */
+#chat .rv-card { display: flex !important; flex-wrap: wrap; gap: 7px; box-sizing: border-box; margin: 14px 0 4px; padding: 0; color: var(--rvc-ink); font: 14px/1.5 system-ui, sans-serif; text-indent: 0; }
+#chat .rv-card > details { box-sizing: border-box; min-width: 0; max-width: 100%; border: 1px solid var(--rvc-line); border-radius: var(--rvc-radius); background: var(--rvc-bg); }
+#chat .rv-card > details[open] { flex: 1 0 100%; }
+#chat .rv-card > details > summary { display: flex; align-items: center; gap: 7px; min-height: 40px; box-sizing: border-box; padding: 7px 12px; cursor: pointer; list-style: none; color: var(--rvc-ink); }
+#chat .rv-card > details > summary::-webkit-details-marker { display: none; }
+#chat .rv-card > details:not([open]) .rv-chip-name { display: none; }
+#chat .rv-card > details:not([open]) > summary:not(:has(small)) .rv-chip-name { display: inline; font-size: 13px; color: var(--rvc-dim); }
+/* Nothing new in this reply: the icon alone, still one tap away. */
+#chat .rv-card > details.rv-quiet:not([open]) { opacity: .6; }
+#chat .rv-card > details.rv-quiet:not([open]) .rv-chip-name { display: none !important; }
+#chat .rv-card > details[open] > summary { font-weight: 650; border-bottom: 1px solid var(--rvc-line); }
+#chat .rv-card > details > summary small { font-size: 13px; font-weight: 400; color: var(--rvc-dim); }
+#chat .rv-card > details[open] > summary small { margin-left: auto; }
+#chat .rv-card :is(summary, button):focus-visible, #chat .rv-rich :is(summary, button):focus-visible { outline: 2px solid var(--rvc-accent); outline-offset: 2px; }
+
+#chat .rv-rich { padding: 12px; color: var(--rvc-ink); font: 14px/1.55 system-ui, sans-serif; overflow-wrap: anywhere; }
+#chat .rv-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; margin-bottom: 12px; }
+#chat .rv-record-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+#chat .rv-rich button, #chat .rv-book button, #chat .rv-menu > summary { min-height: 34px; box-sizing: border-box; padding: 5px 11px; border: 1px solid var(--rvc-line); border-radius: calc(var(--rvc-radius) * .7); background: var(--rvc-raise); color: var(--rvc-ink); font: inherit; font-size: 13px; cursor: pointer; }
+#chat .rv-record-tabs button[aria-pressed="true"] { background: var(--rvc-accent); border-color: var(--rvc-accent); color: #17131f; font-weight: 650; }
+#chat .rv-menu { position: relative; margin-left: auto; }
+#chat .rv-menu > summary { display: grid; place-items: center; min-width: 40px; list-style: none; font-size: 18px; line-height: 1; }
+#chat .rv-menu > summary::-webkit-details-marker { display: none; }
+#chat .rv-menu[open] { flex: 1 0 100%; }
+#chat .rv-menu[open] > summary { width: 40px; margin-left: auto; }
+#chat .rv-menu-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 7px; }
+
+#chat .rv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 9px; }
+#chat .rv-person { min-width: 0; padding: 12px 13px; border: 1px solid var(--rvc-line); border-radius: var(--rvc-radius); background: color-mix(in srgb, var(--rvc-bg) 70%, #000 30%); }
+#chat .rv-person > strong { display: block; margin-bottom: 7px; color: var(--rvc-accent); font-size: 15px; }
+#chat .rv-field { display: grid; grid-template-columns: minmax(82px, 31%) minmax(0, 1fr); gap: 9px; margin-top: 6px; }
+#chat .rv-field small { padding-top: 1px; color: var(--rvc-dim); font-size: 12.5px; }
+#chat .rv-field > * { min-width: 0; overflow-wrap: anywhere; }
+#chat .rv-pill { justify-self: start; padding: 1px 9px; border: 1px solid var(--rvc-line); border-radius: 99px; background: var(--rvc-raise); color: var(--rvc-ink); font-size: 13px; }
+#chat .rv-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+#chat .rv-guess { color: var(--rvc-guess); }
+#chat .rv-rich progress { width: 100%; height: 7px; accent-color: var(--rvc-accent); }
+#chat .rv-rich > details > summary { margin-top: 12px; padding: 5px 0; color: var(--rvc-dim); font-size: 13px; cursor: pointer; }
+#chat .rv-change { padding: 3px 0; font-size: 13px; }
+#chat .rv-change del { opacity: .65; }
+#chat .rv-change span { color: var(--rvc-good); }
+#chat .rv-read { padding: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#chat .rv-group, #chat .rv-book { display: grid; gap: 9px; padding: 10px; }
+#chat .rv-fold { overflow: hidden; border: 1px solid var(--rvc-line); border-radius: var(--rvc-radius); }
+#chat .rv-fold > summary { padding: 11px 13px; font-weight: 600; cursor: pointer; }
+#chat .rv-blur { filter: blur(6px); cursor: pointer; }
+#chat .rv-blur:is(:hover, :focus, .reveal) { filter: none; }
+
+/* Megumin's own cards follow the look too. */
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat .meg-blocks { --border-color: var(--rvc-line); --text-main: var(--rvc-ink); --text-muted: var(--rvc-dim); background: var(--rvc-bg); border-radius: var(--rvc-radius); text-indent: 0; font-family: system-ui, sans-serif; }
+body[data-rv-chat]:not([data-rv-chat="off"]) #chat .meg-blocks-tab.active { background: var(--rvc-raise); border-bottom-color: var(--rvc-accent); }
+#chat details.rv9-thought { margin: 0 0 12px; color: var(--rvc-dim); font-size: .92em; }
+#chat details.rv9-thought > summary { cursor: pointer; }
+
+@media (max-width: 700px) {
+  body[data-rv-chat="messages"] #chat .mes_block { max-width: 92%; }
+  body[data-rv-chat="messages"] #chat .mes:not([is_user="true"]) .avatar { display: none; }
+  body[data-rv-chat="rpg"] #chat .mes { padding: 11px; }
+  #chat .rv-rich button, #chat .rv-menu > summary { min-height: 40px; }
+}

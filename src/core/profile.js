@@ -21,7 +21,7 @@ import { meguminSparsifyProfilePrompts, meguminRehydrateProfilePrompts } from ".
 import { DEFAULT_PROMPTS } from "../prompts/defaults.js";
 import { hardcodedLogic } from "../../data/database.js";
 import { MEGUMIN_BLOCK_REGISTRY, meguminSyncLegacyBlockIds } from "../features/blocks/registry.js";
-import { NPC_DEFAULT_FIELDS, NPC_SYSTEM_ROLES } from "../features/npc/fields.js";
+import { NPC_DEFAULT_FIELDS, NPC_SYSTEM_ROLES, NPC_OLD_VOICE_PLACEHOLDER } from "../features/npc/fields.js";
 import { npcRollbackHistoryFrom } from "../features/npc/updates.js";
 import { WORLD_SETTINGS_DEFAULTS } from "../state/index.js";
 import { mergeCustomLibrary } from "../state/modules/custom/model.js";
@@ -484,6 +484,11 @@ export function initProfile() {
             if (def.system) f.system = def.system; else delete f.system;
             if (def.ownLine) f.ownLine = true;
             if (def.itemFormat && !f.itemFormat) f.itemFormat = def.itemFormat;
+            if (f.id === "voice" && f.placeholder === NPC_OLD_VOICE_PLACEHOLDER) {
+                f.type = def.type;
+                f.placeholder = def.placeholder;
+                f.hint = def.hint;
+            }
             if (!f.icon) f.icon = def.icon;
             if (!f.color) f.color = def.color;
         });

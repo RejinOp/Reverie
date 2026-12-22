@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.4.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.5.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -26,6 +26,20 @@ ok('legacy relationship prompt edits and custom choices migrate with their categ
  s.edits={'Gemini Pro:71:4:Green flag':{original:'old',text:'{choices} keep this custom rule'}};s.customOptions={71:{'Black flag':'Custom relationship rule','My moral choice':'Keep this'}};
  migrateFlagCustomizations();assert.ok(s.edits['Gemini Pro:74:4:Green flag']);assert.ok(!s.edits['Gemini Pro:71:4:Green flag']);assert.equal(s.customOptions[74]['Black flag'],'Custom relationship rule');assert.equal(s.customOptions[71]['My moral choice'],'Keep this');
 });
+ok('merged categories carry choices, custom options and prompt edits',()=>{
+ const d={55:['Distant'],57:['Ensemble'],64:['Explicit']};convert12(d);assert.deepEqual(Array.from(d[17]),['Objective']);assert.deepEqual(Array.from(d[23]),['Ensemble Cast']);assert.deepEqual(Array.from(d[38]),['Open Thoughts']);
+ const e={17:['Humorous'],55:['Balanced'],38:['Observable Only'],64:['Explicit']};convert12(e);assert.deepEqual(Array.from(e[17]),['Humorous']);assert.deepEqual(Array.from(e[38]),['Observable Only']);
+ for(const i of [55,57,64])assert.ok(!usable(i));
+ s.customOptions={57:{'My focus':'Watch the dog.'}};s.edits={'Universal:64:2:Implicit':{text:'mine'}};s.layers={Chat:{57:['My focus']}};migrate12();
+ assert.equal(s.customOptions[23]['My focus'],'Watch the dog.');assert.deepEqual(Array.from(s.layers.Chat[23]),['My focus']);assert.equal(s.edits['Universal:38:2:Observable Only'].text,'mine');s.customOptions={};s.edits={};s.layers={Chat:{}};
+});
+ok('human-scale guidance reaches the prompt at every depth and pacing is always natural',()=>{
+ for(const level of levels){s.layers={Chat:{42:[level]}};const p=compile('','');assert.ok(p.text.includes('people, not performances'));assert.equal(p.flags.natural,true)}s.layers={Chat:{}};
+});
+ok('saved copies of the old block defaults follow the new text; edited ones stay',()=>{
+ s.blockPrefs={Cast:{mode:'Integrated',instruction:'My own rule',fields:[{name:'Mood',type:'Text'}]}};migrateBlockPrefs();assert.equal(s.blockPrefs.Cast.instruction,'My own rule');assert.equal(s.blockPrefs.Cast.fields.length,1);s.blockPrefs={};
+});
+ok('chat look is saved per chat or as the default',()=>{hostInfo={chat:true};s.blockPrefs={};setChatTheme('Novel');assert.equal(s.blockPrefs.chatTheme,'Novel');setChatTheme('RPG',true);assert.equal(themeNow(),'RPG');assert.equal(s.blockPrefs.chatTheme,undefined);setChatTheme('nope');assert.equal(themeNow(),'RPG');hostInfo=null;delete s.chatThemeDefault});
 ok('backup envelope contains portable Reverie settings only',()=>{
  s.layers={Global:{1:['Faithful']},Chat:{74:['Red flag']}};s.profiles=[{name:'Test',data:{1:['Faithful']}}];
  const backup=backupObject();assert.equal(backup.format,'reverie-suite-backup');assert.equal(backup.schema,1);assert.ok(backup.settings.layers.Chat);assert.ok(!Object.hasOwn(backup.settings,'bg'));
@@ -43,7 +57,7 @@ ok('prompt health identifies exact repeated lines only',()=>{
 });
 ok('new dark guidance only selected as explicit themes',()=>{
  s.layers={Chat:{71:['Morally gray'],72:['Obsession','Yandere'],73:['Dead Dove'],74:['Black flag'],42:['Experimental']}};s.scope='Chat';let p=compile('','');assert.ok(p.text.includes('Dead Dove'));assert.ok(p.text.includes('Yandere'));assert.ok(p.text.includes('Black flag'));assert.ok(p.text.includes('Moral Alignment'));assert.ok(p.text.includes('Relationship Conduct'));assert.ok(!p.text.includes('Technique example only'));assert.equal(p.count,4);
- s.layers={Chat:{}};p=compile('','');assert.ok(!p.text.includes('Dark Fiction & Themes —'));assert.ok(p.text.includes('Character range'));
+ s.layers={Chat:{}};p=compile('','');assert.ok(!p.text.includes('Dark Fiction & Themes —'));assert.ok(p.text.includes('never imply consent'));
 });
 ok('custom group guidance independently active',()=>{s.layers={Chat:{rvGroupPrompts:{world:'UNIQUE_CUSTOM_GUIDANCE'}}};assert.ok(compile('','').text.includes('UNIQUE_CUSTOM_GUIDANCE'))});
 ok('model classifier avoids hosted Llama=Local and all Kimi=reasoning',()=>{host={modelInfo:()=>({model:'meta-llama/llama-3.3-70b',provider:'openrouter'})};assert.equal(modelChoice(),'Big Open Models');host={modelInfo:()=>({model:'kimi-k2-instruct',provider:'openrouter'})};assert.equal(modelChoice(),'Big Open Models');host={modelInfo:()=>({model:'deepseek-r1',provider:'openrouter'})};assert.equal(modelChoice(),'Overthinkers');host=null});
@@ -242,7 +256,10 @@ class Node {
  closest(s){return this.matches(s)?this:this.parentElement?.closest(s)||null}
  querySelectorAll(s){return this.children.flatMap(n=>[...(s.split(',').some(q=>{const parts=q.trim().split(/\s+/);return n.matches(parts.pop())&&(!parts.length||n.parentElement?.closest(parts.join(' ')))})?[n]:[]),...n.querySelectorAll(s)])}
  querySelector(s){return this.querySelectorAll(s)[0]||null}
- addEventListener(){}
+ addEventListener(k,f){(this.on??={})[k]=f}
+ contains(n){for(let x=n;x;x=x.parentElement)if(x===this)return true;return false}
+ get isConnected(){let x=this;while(x.parentElement)x=x.parentElement;return x===body}
+ show(){this.open=true;this.on?.toggle?.()}
 }
 let body=new Node('body'),rootNode=null,lastObserver=null,observations=0,scheduled=0,innerWidth=390,coarse=true;
 const window={visualViewport:{width:390},matchMedia:()=>({matches:coarse})},key=()=>JSON.stringify(['card','mobile-chat']),cache='',ui=()=>undefined,megOn=()=>true;
@@ -250,7 +267,7 @@ const document={body,createElement:t=>new Node(t),querySelector:s=>body.querySel
 const getComputedStyle=n=>({display:n.style.display||'block',visibility:'visible'});
 class MutationObserver{constructor(fn){this.fn=fn;lastObserver=this}disconnect(){}observe(target){assert.equal(target,body);observations++}}
 let observer,bridge={meguminRefreshBlocksInChat(){throw Error('mobile should not refresh native cards')}},makeCard=null,status='Ready',paintTimer;
-const schedulePaint=()=>scheduled++,setTimeout=()=>0,reviewDuplicateNames=()=>{},nativeTabs=()=>{throw Error('mobile should not attach native tabs')};
+let replying=false;const schedulePaint=()=>scheduled++,setTimeout=()=>0,reviewDuplicateNames=()=>{},nativeTabs=()=>{throw Error('mobile should not attach native tabs')};
 function detailView(d,t){return el('div','rv-rendered',t)}
 function row(i){const m=new Node('div','mes');m.attrs.mesid=String(i);const b=new Node('div','mes_block'),t=new Node('div','mes_text');m.append(b);b.append(t);return [m,t]}
 function mount(){rootNode?.remove();rootNode=new Node('div','');rootNode.attrs.id='chat';body.append(rootNode);return rootNode}
@@ -259,9 +276,12 @@ c.chatMetadata={reverieV2:{blockPrefs:{Cast:{mode:'Integrated',place:'Megumin'},
 ok('mobile display loads saved groups without iframe, including legacy settings',()=>{const prefs=historyPreferences();assert.equal(prefs.find(d=>d.key==='Cast').mode,'Integrated');assert.equal(prefs.find(d=>d.key==='World').place,'World State');assert.equal(prefs.find(d=>d.key==='Notebook').place,'Reverie Card');assert.equal(prefs.length,3)});
 ok('mobile paint starts before #chat exists and observes document for later chat creation',()=>{paint();assert.ok(observations>0);const root=mount();lastObserver.fn([{target:body,addedNodes:[root],removedNodes:[]}]);assert.equal(scheduled,1)});
 let first,second,user;
-ok('mobile renders actual saved records as a grouped standalone card in the message body',()=>{[first,second,user]=[row(0),row(1),row(2)];rootNode.append(first[0],second[0],user[0]);paint();assert.ok(first[1].querySelector('.rv-card'));assert.ok(second[1].querySelector('.rv-card'));assert.equal(user[1].querySelector('.rv-card'),null);assert.equal(first[1].querySelectorAll('.rv-card').length,1);assert.ok(first[1].querySelector('.rv-rendered').textContent.includes('Mood=Calm'));assert.ok(!first[1].querySelectorAll('.rv-rendered').some(n=>n.textContent.includes('HIDDEN_DATA')))});
+ok('mobile renders actual saved records as a grouped standalone card in the message body',()=>{[first,second,user]=[row(0),row(1),row(2)];rootNode.append(first[0],second[0],user[0]);paint();assert.ok(first[1].querySelector('.rv-card'));assert.ok(second[1].querySelector('.rv-card'));assert.equal(user[1].querySelector('.rv-card'),null);assert.equal(first[1].querySelectorAll('.rv-card').length,1);assert.equal(first[1].querySelector('.rv-rendered'),null);first[1].querySelector('details[data-rv-group]').show();assert.ok(first[1].querySelector('.rv-rendered').textContent.includes('Mood=Calm'));assert.ok(!first[1].querySelectorAll('.rv-rendered').some(n=>n.textContent.includes('HIDDEN_DATA')))});
 ok('mobile repaint rebuilds removed card without duplication',()=>{first[1].querySelector('.rv-card').remove();lastObserver.fn([{target:first[1],addedNodes:[],removedNodes:[new Node('div','rv-card')]}]);assert.ok(scheduled>1);paint();paint();assert.equal(first[1].querySelectorAll('.rv-card').length,1)});
 ok('mobile rebuild retains expanded non-private groups',()=>{const old=first[1].querySelector('.rv-card').querySelector('details[data-rv-group]');old.open=true;paint();const next=first[1].querySelector('.rv-card').querySelector('details[data-rv-group]');assert.equal(next.open,true)});
+ok('unchanged replies keep their card; a changed one is redrawn alone',()=>{paint();const a=first[1].querySelector('.rv-card'),b=second[1].querySelector('.rv-card');c.chat[1].mes=c.chat[1].mes.replace('Morning','Evening');paint();assert.ok(first[1].querySelector('.rv-card')===a);assert.ok(second[1].querySelector('.rv-card')!==b)});
+ok('streaming text does not trigger repaints',()=>{const n=scheduled,t=first[1];replying=true;lastObserver.fn([{target:t,addedNodes:[],removedNodes:[]}]);assert.equal(scheduled,n);replying=false;lastObserver.fn([{target:t,addedNodes:[],removedNodes:[]}]);assert.equal(scheduled,n+1)});
+ok('chip hints never expose notebook contents',()=>{const v=ledger(historyPreferences()).by.get(c.chat[0]);assert.equal(chipHint({key:'Notebook'},v),'hidden');assert.equal(chipHint({key:'Cast'},v),'1 changed')});
 ok('mobile paint follows replacement of entire chat DOM',()=>{mount();let [r,b]=row(0);rootNode.append(r);paint();assert.ok(b.querySelector('.rv-card'))});
 ok('coarse pointer uses standalone even with wide landscape viewport',()=>{window.visualViewport.width=1200;assert.equal(mobileCards(),true);coarse=false;assert.equal(mobileCards(),false);coarse=true});
 ok('Off keeps tagged history readable, Bubble stays intentionally inline-hidden, and no records are fabricated',()=>{c.chatMetadata.reverieV2.blockPrefs.Cast={mode:'Off',place:'Bubble'};assert.equal(historyPreferences().find(d=>d.key==='Cast').mode,'Display Only');c.chat=[{mes:'Prose only'}];assert.equal(historyPreferences().some(d=>d.key==='Cast'),false);assert.equal(displayPreferences(c).some(d=>d.record),false)});

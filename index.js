@@ -1049,7 +1049,7 @@ jQuery(async () => {
                 return true;
             }
         };
-        await import("./reverie-engine.js?v=2.4.2-beta");
+        await import("./reverie-engine.js?v=2.5.0-beta");
         boot.loading = false;
         console.info("[Reverie Suite] Startup complete (2.4 beta).");
     } catch (e) {

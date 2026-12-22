@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Reverie 2.4.2-beta · Roleplay companion</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Reverie 2.5.0-beta · Roleplay companion</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090910;color:#f6f4ff;font:14px/1.5 system-ui,sans-serif;color-scheme:dark;--a:#c4a5ff;--t:color-mix(in srgb,var(--a) 13%,#101018);--b:#393747;--m:#bdb8cc;--rv-text:#f5f2fc;--rv-muted:#c9c3d7;--rv-surface:#181723}button,input,select,textarea{font:inherit;color:inherit;background:#1b1b27;border:1px solid var(--b);border-radius:10px;padding:9px 13px;max-width:100%}button,select{cursor:pointer}button:hover,select:hover{border-color:var(--a)}button:active{transform:scale(.98)}button svg{vertical-align:-4px}svg{flex-shrink:0}button.on,.selected{background:var(--t);color:var(--a);border-color:color-mix(in srgb,var(--a) 65%,transparent)}.plain,nav button,.tab button{background:none;border:1px solid transparent;color:var(--m)}.primary{background:var(--a);color:#171122;font-weight:700}.flex,.wrap,header,nav button{display:flex;align-items:center;gap:9px}.wrap{flex-wrap:wrap}.between{justify-content:space-between}small,p,.dim{color:var(--m);font-size:13px}p{margin:5px 0 14px}.label,small.label{letter-spacing:1.6px;text-transform:uppercase;font-weight:700;font-size:10px;color:var(--a)}h1,h2,h3{margin:0;font-weight:600}h1,.brand{font:36px Georgia,serif}h2{font-size:21px}h3{font-size:15px}#shell{max-width:1480px;margin:auto;background:#101017;min-height:100dvh;display:grid;grid-template-columns:218px 1fr}aside{background:#13131d;border-right:1px solid var(--b);padding:20px 14px;position:sticky;top:0;height:100dvh;overflow:auto}.brand{font-size:30px;letter-spacing:-1px;margin:0 9px 26px}.brand svg,.accent{color:var(--a)}nav button{width:100%;gap:13px;margin:3px 0;text-align:left;padding:10px 12px;font-weight:500}nav .label{display:block;margin:21px 13px 8px;color:#88889f}nav button.on{border-color:transparent}header{padding:15px 3%;border-bottom:1px solid var(--b);background:#12121bee;position:sticky;top:0;z-index:4;flex-wrap:wrap;backdrop-filter:blur(15px)}main{min-width:0}#search{width:190px}#area{padding:22px 3% 60px}.hero{position:relative;overflow:hidden;border-radius:18px;isolation:isolate;padding:26px 28px;margin-bottom:22px;border:1px solid #ffffff14;background:linear-gradient(100deg,#211d34,var(--t))}.hero>svg,.hero:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2}.hero:before{content:"";background:linear-gradient(90deg,#171524 2%,#171524e0 24%,transparent 80%);z-index:-1}.hero p{margin-bottom:0;color:#d4d1e1;max-width:65%}.hero h1{margin-top:6px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:20px}.box,dialog{padding:18px 20px;background:#181822;border:1px solid var(--b);border-radius:16px;margin-bottom:13px}.box .wrap button{font-size:13px}.box .wrap button.on:before{content:'✓ ';font-weight:bold}.bar{margin:0 0 14px}.tab{border-radius:11px;padding:3px;background:#0c0c13;display:inline-flex}.tab button{font-size:13px;padding:6px 12px}.tab button.on{border-color:#ffffff10}.star{padding:4px 7px;font-size:20px;line-height:1.1}.preview{position:sticky;top:90px}.line{height:1px;background:var(--b);margin:16px 0}.preview .box:first-child{background:linear-gradient(150deg,var(--t),#181822 75%)}.tiny{font-size:12px;padding:6px 9px}.tag{font-size:12px;background:#ffffff0a;border-radius:8px;padding:5px 8px}.ok{color:#80dfc2}textarea{width:100%;min-height:110px;margin:10px 0}dialog{width:440px;margin:auto;max-width:94vw;padding:25px}dialog::backdrop{background:#06060bbd;backdrop-filter:blur(6px)}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--a);color:#16121d;padding:10px 18px;border-radius:20px;z-index:7;pointer-events:none}#bubble{position:fixed;right:18px;bottom:18px;border-radius:50%;width:60px;height:60px;box-shadow:0 0 40px #9872ec55;background:var(--t);color:var(--a);border-color:var(--a)}#menu,.mobile{display:none}#device{max-width:380px;margin:auto;border:6px solid #383745;box-shadow:0 12px 40px #0006;border-radius:38px;padding:20px;background:linear-gradient(var(--t),#101017);min-height:500px}.msg{max-width:85%;border-radius:17px;padding:10px 13px;background:#30303f;margin:12px 0;overflow-wrap:anywhere}.mine{margin-left:auto;background:var(--a);color:#16131e}.dot{height:18px;width:18px;display:inline-block;vertical-align:middle;border-radius:50%;margin-right:7px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d5d1df}button{text-align:center}#shell[hidden],[hidden]{display:none!important}#closed{padding:20vh 8%;max-width:700px;margin:auto}#mode{margin-left:auto}.box{overflow-wrap:anywhere}#cover{display:none}
 @media(max-width:1100px){.grid{grid-template-columns:1fr}.preview{position:static}#search{width:155px}}
@@ -156,7 +156,18 @@ dialog{width:min(720px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh
 }
 
 
-/* Reverie 2.4.2-beta refinements */
+/* 2.5 */
+.depthPanel>.wrap:not(.between){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px}.rvDepth{min-width:0}
+.rv-look-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px}
+.rv-look{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;background:#171622;border:1px solid var(--b);border-radius:13px;color:var(--rv-text)}
+.rv-look small{color:var(--rv-muted);font-size:12px;line-height:1.4}.rv-look[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+.rv-look-demo{display:grid;gap:5px;padding:11px;border-radius:8px;background:#17132a;min-height:58px;align-content:center}.rv-look-demo i{height:5px;border-radius:3px;background:#8c80b8;width:88%}.rv-look-demo i:first-child{width:38%;background:#cbb4ff}.rv-look-demo i:last-child{width:64%}
+.rv-look-novel .rv-look-demo{background:#1c1916}.rv-look-novel i{background:#a59a8a}.rv-look-novel i:first-child{background:#e8dcc6;margin:auto}
+.rv-look-messages .rv-look-demo{background:#101418}.rv-look-messages i{height:12px;border-radius:7px;background:#2b333c;width:62%}.rv-look-messages i:first-child{background:#2b333c;width:48%}.rv-look-messages i:nth-child(2){background:#2f6fd6;margin-left:auto}
+.rv-look-rpg .rv-look-demo{background:#12151a;border:1px solid #a5813f;border-radius:2px}.rv-look-rpg i{background:#7c8794;border-radius:0}.rv-look-rpg i:first-child{background:#d9ad5b;width:100%}
+.rv-look-anime .rv-look-demo{background:linear-gradient(120deg,#1a1840,#2e1540)}.rv-look-anime i{background:#8fdcff}.rv-look-anime i:first-child{background:#ff7eb6;height:10px}
+.rv-look-off .rv-look-demo{background:#232323}.rv-look-off i,.rv-look-off i:first-child{background:#777}
+/* Reverie refinements */
 .depthPanel{display:block!important;position:relative}
 .depthPanel>div:first-child{align-items:flex-start}
 .depthPanel p{margin:10px 0}
@@ -247,7 +258,7 @@ body .rv-other-preset{color:var(--rv-text)!important}
 @media(max-width:640px){.rv-engine-grid{grid-template-columns:1fr}.rv-owner label{width:100%}.rv-owner select{flex:1;min-width:0}.rv-engine-card{min-height:68px}}
 
 
-/* Reverie 2.4.2-beta · intelligence, identity and recovery surfaces */
+/* Reverie 2.5.0-beta · intelligence, identity and recovery surfaces */
 
 .rv-char-axis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
 .rv-char-axis label{min-width:0;font-size:12px;color:var(--m)}
@@ -418,6 +429,7 @@ function exportCustom(data){
 }
 function importCustom(defs){
  for(const [i,items] of Object.entries(defs||{})){
+  if(Object.hasOwn(merged12,i)&&rows[i]&&items&&typeof items==='object'){importCustom({[merged12[i]]:items});continue}
   if(!rows[i]||!usable(i)||!items||typeof items!=='object')continue;
   for(const [name,note] of Object.entries(items)){
    if(!name||name.length>80||/[<>|\r\n]/.test(name)||['__proto__','constructor','prototype'].includes(name)||typeof note!=='string'||!note.trim()||note.length>3000)continue;
@@ -433,7 +445,7 @@ function sidebarMarkup(){
  const toolBtn=(name,i)=>`<button onclick="nav10(${i})" class="${workspace===name?'on':''}"><span class=flex style="color:${colors[(i+7)%colors.length]}">${icon([8,3,11,10,7,6,10][i])}</span>${name}</button>`
  const activeExtra=extraPages.includes(page)||!!workspace
  const open=!!s.extraOpen
- return `<div class="brand flex">${icon(12,31)}Reverie</div><nav><span class=label>Roleplay</span>${core.map(pageBtn).join('')}<button class="extraToggle ${open?'on':''}" aria-expanded="${open}" onclick="s.extraOpen=!s.extraOpen;draw()"><span class=flex>${icon(11)}</span><span>Extra</span><span class=extraChevron>${open?'−':'+'}</span></button><div class="extraLinks" ${open?'':'hidden'}><span class=label>Tools</span>${tools10.map((name,i)=>name?toolBtn(name,i):'').join('')}${extraPages.map(pageBtn).join('')}</div></nav><div class=line></div><small>Reverie · v2.2.0-beta<br>${host?'Integrated Megumin 11.5 engine':'Offline workspace · 0 API calls'}</small>`
+ return `<div class="brand flex">${icon(12,31)}Reverie</div><nav><span class=label>Roleplay</span>${core.map(pageBtn).join('')}<button class="extraToggle ${open?'on':''}" aria-expanded="${open}" onclick="s.extraOpen=!s.extraOpen;draw()"><span class=flex>${icon(11)}</span><span>Extra</span><span class=extraChevron>${open?'−':'+'}</span></button><div class="extraLinks" ${open?'':'hidden'}><span class=label>Tools</span>${tools10.map((name,i)=>name?toolBtn(name,i):'').join('')}${extraPages.map(pageBtn).join('')}</div></nav><div class=line></div><small>Reverie · v2.5.0-beta<br>${host?'Integrated Megumin 11.5 engine':'Offline workspace · 0 API calls'}</small>`
 }
 function draw(write=true){customSync();s.blockPrefs??={};migrateBlockPrefs();for(const p of s.profiles)p.uid??=Date.now()+Math.random()+"";for(const x of s.elements||[])if(!rows[46].o.includes(x))rows[46].o.push(x);
 document.body.style.setProperty('--a',themes[s.theme]);$('power').textContent=s.on?'● On':'○ Off';$('power').className=s.on?'ok':''
@@ -495,15 +507,15 @@ function cardBody(i){
 let r=rows[i],v=values(i),source=src(i)
 return `<article class=box><div class="flex between"><h3 class=flex><span style="color:${colors[r.p]}">${icon(r.p||8,17)}</span>${r.n}</h3><button aria-label="Favorite ${r.n}" class="plain star ${s.fav.includes(i)?'accent':''}" onclick="toggle('fav',${i})">${s.fav.includes(i)?'★':'☆'}</button></div><p>${r.d}</p><small class=money style="display:block;margin-bottom:7px">≈ ${estimate(rule(i,v.length?v:[r.o[0]],activeNotes()))} tokens · ${v.length?"selected":"first choice"}</small>${i===46?motifs():''}${i===60?customDialogueRatio():''}${choiceMarkup(i)}${v.length?'<div class=rv-choice-guide>'+v.map(x=>'<div><b>'+esc(x)+'</b> · '+esc(optionGuide(i,x))+'</div>').join('')+'</div>':''}<div class="flex between" style="margin-top:10px"><small>${source? (v.length?source+' · '+v.length+' selected':'Off · '+source):'From Megumin'}</small><div><button class="tiny plain" onclick="resetRow(${i})">Inherit</button><button class="tiny plain" onclick="layer()[${i}]=[];draw()">Off</button></div></div>${nativeOwnerMarkup(i)}${s.adv?'<button onclick="promptEdit('+i+')">View / edit prompt</button><details><summary class=dim>Additional note</summary><textarea aria-label="Prompt" onchange="editNote('+i+',this.value)">'+esc(activeNotes()[i]||'')+'</textarea><small>Saved in this scope. Inherits until overridden. Included only while active.</small></details>':''}</article>`}
 const fields={
- Cast:'Present,Baseline,Current mood,Change,Evidence,Perception,Goal,Motivation,Strategy,Obstacle,Relationship notes,Status',
- World:'Location,Time,Weather,Present,Positions,Condition,Carrying,Objects,Event,Cause,Consequence,Off-screen activity',
- Continuity:'Subject,Fact,Source,Known by,Confidence,Misconception,Rumor,Open thread,Last clue,Stake,Promise or debt,Deadline,Status',
+ Cast:'Present,Current mood,Goal,Obstacle,Perception,Relationship notes,Change,Evidence,Status',
+ World:'Location,Time,Weather,Present,Positions,Condition,Objects,Event,Consequence,Off-screen activity',
+ Continuity:'Fact,Source,Known by,Confidence,Misconception,Open thread,Promise or debt,Deadline,Status',
  Notebook:'Secret,Known by,Source,Exposure,Last disclosure'
 }
 const rvDefs=[
- {key:'Cast',emoji:'👥',label:'Cast & Relationships',task:'One shared character record for the people relevant to the current scene, their earned development, individual perceptions, intentions and relationship dynamics.',tag:'RV_Cast',id:'rv_Cast',instruction:'Use the canonical character name supplied by Megumin Known_Names whenever it clearly identifies the person. Keep one record per person and use the exact same spelling in every group. Do not create a second record for a shortened name, nickname or title when it is clearly the same established character. If identity is uncertain, do not merge or invent an identity. Track only people relevant to the current scene or a meaningful recent change. Preserve baseline personality, competence, values, flaws and independent goals. Distinguish momentary mood from lasting development. Attribute perceptions to the observer. Keep intentions separate from outcomes. Use Present=yes for people in the current scene and Present=no for relevant off-screen people. Never assign thoughts, feelings, dialogue, consent or decisions to the player.',fields:fields.Cast.split(',').map(name=>({name,type:name==='Present'||name==='Status'?'Status':'Text'}))},
- {key:'World',emoji:'🌍',label:'World & Timeline',task:'One shared record for the active scene, time, physical continuity, objects, independent activity and consequences.',tag:'RV_World',id:'rv_World',instruction:'Maintain physical and temporal continuity. Track only details that affect what can happen next: location, time, weather, presence, positions, condition, carrying, objects, schedules and established events. Follow consequences from actual earlier choices. Off-screen activity must fit elapsed time and known schedules; keep its information private until it reaches someone through a plausible channel. Do not duplicate character motives or knowledge already tracked in other groups.',fields:fields.World.split(',').map(name=>({name,type:name==='Time'?'Timeline':name==='Location'?'Location':name==='Present'?'Tags':['Positions','Objects'].includes(name)?'List':'Text'}))},
- {key:'Continuity',emoji:'🧩',label:'Knowledge & Open Threads',task:'One shared record for who knows what, evidence, misunderstandings, unresolved questions, clues, promises and deadlines.',tag:'RV_Continuity',id:'rv_Continuity',instruction:'Separate confirmed facts, sources, assumptions, rumors and unknowns for each person. Information shown to the reader is not automatically known by the cast. Use the same canonical character names as the Cast group and Megumin Known_Names. Keep unresolved questions, conversations and promises open until evidence or action resolves them. Retire completed threads. Never manufacture a clue, rumor or answer merely to create momentum.',fields:fields.Continuity.split(',').map(name=>({name,type:name==='Subject'?'Character':name==='Known by'?'Tags':['Confidence','Status'].includes(name)?'Status':'Text'}))},
+ {key:'Cast',emoji:'👥',label:'Cast & Relationships',task:'One shared character record for the people relevant to the current scene, their earned development, individual perceptions, intentions and relationship dynamics.',tag:'RV_Cast',id:'rv_Cast',instruction:'One line per character who matters right now. Current mood is a few plain words at its real size, such as mildly annoyed or tired but fine, never a dramatic label. Goal is what they want in this scene, which can be as small as finishing lunch. Perception is what they honestly think of someone at the moment, fair or not. Relationship notes and Change move only when something in this reply moved them; give the cause in Evidence. One kind or cruel act shifts things a little, it does not flip them, and most replies change nothing. Keep directions separate: how A sees B is not how B sees A. Leave out anything already obvious from the character sheet.',fields:fields.Cast.split(',').map(name=>({name,type:name==='Present'||name==='Status'?'Status':'Text'}))},
+ {key:'World',emoji:'🌍',label:'World & Timeline',task:'One shared record for the active scene, time, physical continuity, objects, independent activity and consequences.',tag:'RV_World',id:'rv_World',instruction:'Keep the scene physically true. Use one line for the scene itself, named after the place, with Location, Time and Weather as short labels. Add lines only for things that affect what can happen next: who is here, where they are, injuries or tiredness, objects that moved or were taken. Event is something that actually happened, Consequence what it already led to. Off-screen activity is ordinary life going on elsewhere, fits the time that passed, and stays unknown to the cast until it reaches them.',fields:fields.World.split(',').map(name=>({name,type:name==='Time'?'Timeline':name==='Location'?'Location':name==='Present'?'Tags':['Positions','Objects'].includes(name)?'List':'Text'}))},
+ {key:'Continuity',emoji:'🧩',label:'Knowledge & Open Threads',task:'One shared record for who knows what, evidence, misunderstandings, unresolved questions, clues, promises and deadlines.',tag:'RV_Continuity',id:'rv_Continuity',instruction:'Record what will matter later. One line per fact, open thread or promise, named with a short title. Source is how it became known, Known by lists only people who saw it, heard it or were told. A reader or narrator knowing something puts nobody on that list. Misconception is what someone wrongly believes, and it stands until they learn better. Keep a thread open until events close it, then set Status to Closed once. Never invent a clue, rumor or answer to create momentum.',fields:fields.Continuity.split(',').map(name=>({name,type:name==='Subject'?'Character':name==='Known by'?'Tags':['Confidence','Status'].includes(name)?'Status':'Text'}))},
  {key:'Notebook',emoji:'🔒',label:'Private Notebook',task:'A private record for established secrets and restricted information, kept hidden until the user reveals the notebook.',tag:'RV_Notebook',id:'rv_Notebook',instruction:'Store only secrets already established in the story or explicitly supplied by the user. Record who knows, how they learned it and whether it has been revealed. Never invent a secret to add drama. Keep this entire group private in the display by default. Do not expose its contents to other characters unless disclosure occurs in the story. Do not use this group for ordinary character motives or public facts.',fields:fields.Notebook.split(',').map(name=>({name,type:name==='Secret'?'Spoiler':name==='Known by'?'Tags':name==='Exposure'?'Status':'Text'}))}
 ]
 function moveBlock(k,n){let list=configured().filter(d=>d.mode!=='Off').map(d=>d.key),i=list.indexOf(k);if(list[i+n]){[list[i],list[i+n]]=[list[i+n],list[i]];s.blockPrefs.order=list;draw()}}
@@ -526,7 +538,7 @@ function editBlockConfig(k){
  root.querySelector('#rvCfgSave').onclick=()=>{
   const nextFields=[...fieldRoot.querySelectorAll('.rv-config-field')].map(row=>({name:row.querySelector('.rv-field-name').value.trim(),type:row.querySelector('.rv-field-type').value})).filter(x=>x.name&&!/[|=<>]/.test(x.name))
   if(!nextFields.length)return toastMsg('Add at least one valid field.')
-  const instruction=englishOnly(root.querySelector('#rvCfgPrompt').value)
+  const instruction=englishNotice(root.querySelector('#rvCfgPrompt').value)
   const next={...s.blockPrefs[k],mode:root.querySelector('#rvCfgMode').value,place:root.querySelector('#rvCfgPlace').value,frequency:root.querySelector('#rvCfgFrequency').value,fields:nextFields,instruction}
   if(root.querySelector('#rvCfgSize'))next.size=root.querySelector('#rvCfgSize').value
   if(root.querySelector('#rvCfgShareSecrets'))s.blockPrefs.shareSecrets=root.querySelector('#rvCfgShareSecrets').checked
@@ -537,10 +549,13 @@ function blockFormat(d){
  const names=d.fields?.map(f=>f.name+(f.type==='Text'?'':' ('+f.type+')')).join(', ')||fields[d.key]
  return englishOnly((d.instruction||d.task)+' Fields: '+names+'. '+(d.frequency==='Every Reply'?'Refresh relevant fields for each relevant subject this turn.':d.frequency==='Scene Change'?'Refresh only when time, location, cast or a consequential event changes.':'Only changed fields. Omit unchanged entries.'))
 }
-function protocol(){return 'Write all tracker content in English. Use the canonical character spelling supplied by Megumin Known_Names and keep it identical across all groups. Never create a second character record for a shortened name, nickname or title when it clearly refers to an established person. If identity is uncertain, preserve the distinction and do not merge. Inside each RV tag, use one compact line per subject or event: Name | Field=value | Field=?inference with reason. Distinguish confirmed facts from reasonable inferences. Keep each person’s knowledge separate. Do not invent player thoughts, choices, relationships, biography or exact dates. Use Unknown when unsupported and ~ to clear a stale field. Keep tag names, field keys and yes/no values literal. Do not use | or = inside values. Follow the update frequency specified for each group. Omit unchanged fields only for changes-only updates. Do not duplicate facts already tracked in another group.\n'}
+function protocol(){return 'Write tracker content in English, brief and factual, in plain words. Inside each RV tag use one line per subject: Name | Field=value | Field=?guess with reason. Use the exact name spelling from Megumin Known_Names in every group, and never open a second record for a nickname, title or short form of the same person. If identity is uncertain, keep records apart. Write only what this reply showed or caused. Follow the update frequency given for each group. Use Unknown when unsupported and ~ to clear a field that no longer holds. Never record the player’s thoughts, feelings or unmade choices. Do not repeat a fact in two groups. Keep tag names, field keys and yes/no literal, and never use | or = inside a value.\n'}
 const modes=['Off','Integrated','Display Only','On Demand'],places=['Megumin','Reverie Card','Bubble','World State','Bonds']
 function spec(d){const x=s.blockPrefs?.[d.key];return {mode:modes.includes(x?.mode)?x.mode:'Off',place:d.key==='Notebook'?(x?.place==='Bubble'?'Bubble':'Reverie Card'):places.includes(x?.place)?x.place:places[0]}}
 function configured(){const order=s.blockPrefs?.order||[];return rvDefs.map(d=>({...d,...s.blockPrefs?.[d.key],...spec(d),layout:s.blockPrefs.layout||"Grouped",privacy:s.blockPrefs.privacy||"Private Notebook",shareSecrets:s.blockPrefs.shareSecrets===true})).sort((a,b)=>(order.includes(a.key)?order.indexOf(a.key):99)-(order.includes(b.key)?order.indexOf(b.key):99))}
+// Saving the block editor used to store the default text as if it were custom. Those copies are recognized by hash and follow the current defaults; edited text is kept.
+const fnv=t=>{let x=0x811c9dc5;for(let i=0;i<t.length;i++)x=Math.imul(x^t.charCodeAt(i),0x01000193)>>>0;return x}
+const oldBlockText={"Cast": 2432243234, "World": 2807466090, "Continuity": 1223972656},oldBlockFields={"Cast": "Present,Baseline,Current mood,Change,Evidence,Perception,Goal,Motivation,Strategy,Obstacle,Relationship notes,Status", "World": "Location,Time,Weather,Present,Positions,Condition,Carrying,Objects,Event,Cause,Consequence,Off-screen activity", "Continuity": "Subject,Fact,Source,Known by,Confidence,Misconception,Rumor,Open thread,Last clue,Stake,Promise or debt,Deadline,Status"}
 function migrateBlockPrefs(){
  const p=s.blockPrefs??={},map={Cast:['Growth','Perception','Intentions','Psyche','BondsLog','Health'],World:['Meanwhile','Timeline','Ripple','Scene','Objects','Calendar','Reputation'],Continuity:['Knowledge','Threads','Debts','Talk','Canon','Anchors'],Notebook:['Secrets']}
  for(const [target,oldKeys] of Object.entries(map)){
@@ -550,6 +565,7 @@ function migrateBlockPrefs(){
   const place=prior.find(x=>x.place)?.place||'Megumin'
   p[target]={mode,place}
  }
+ for(const [k,sum] of Object.entries(oldBlockText)){const x=p[k];if(x&&typeof x.instruction==='string'&&fnv(x.instruction)===sum){delete x.instruction;if(Array.isArray(x.fields)&&x.fields.map(f=>f.name).join(',')===oldBlockFields[k])delete x.fields}}
  const valid=['Cast','World','Continuity','Notebook'],oldOrder=Array.isArray(p.order)?p.order:[]
  if(oldOrder.some(k=>valid.includes(k))){p.order=[...oldOrder.filter(k=>valid.includes(k)),...valid.filter(k=>!oldOrder.includes(k))]}
  else{
@@ -582,6 +598,7 @@ function blocksPage(){
  const options=(list,v)=>list.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')
  return `<div class="wrap between bar"><div><h2>Story blocks</h2><p class=dim>Four connected groups · one compact record per group</p></div>${layoutTools()}<b class=money>${live.length}/4 enabled · ≈ ${blockCost()} input tokens</b></div>
  <p>${esc(info.status||'Waiting for Megumin V11…')} · Settings apply to this chat. Older records remain readable.</p>
+ ${themePicker()}
  ${blockDisplayDiagnostics(displayInfo)}
  <details class=box><summary>How storage and privacy work</summary><p>Integrated adds the group instructions to the same story reply. Display Only reads existing records. On Demand sends the latest scene to a selected connection only after confirmation. Off stops new records but does not delete old ones.</p><p>Private Notebook hides the entire group until revealed. Notebook carry is opt-in. Local-only entries are excluded from Reverie memory. Facts also written in prose or saved by other extensions may still reach the provider.</p></details>
  ${live.some(d=>d.mode==='On Demand')&&host?`<article class=box><label>On Demand connection<select style="display:block;width:100%" onchange="s.rvConnection=this.value;draw()"><option value="">Choose a profile…</option>${opts.map(o=>`<option value="${esc(o.id)}" ${o.id===s.rvConnection?'selected':''}>${esc(o.name)}</option>`).join('')}</select></label><small>Only configured connections are listed. No automatic fallback.</small></article>`:''}
@@ -610,11 +627,11 @@ function render09(){
 search.placeholder=page===12?'Search blocks':page===11?'Search profiles':'Search settings'
 let q=page===11||page===12?'':search.value.toLowerCase().trim(),w=warnings(),ids=rows.map((r,i)=>i).filter(usable).filter(i=>q?[arRows[i],rows[i].n,rows[i].d,...rows[i].o].join(' ').toLowerCase().includes(q):page===9?s.fav.includes(i):page===0?s.adv||i<8||i>=32&&i<=36:rows[i].p===page).filter(i=>filter==='All'||filter==='Modified'&&src(i)===s.scope||filter==='Active'&&values(i).length||filter==='Inactive'&&!values(i).length||filter==='Conflicts'&&w.some(a=>a[0]===i||a[2]===i))
 $('rvWarn').textContent='⚠ '+w.length;$('rvWarn').disabled=!w.length
-let top=`<div class=hero>${mountain()}<div class=label>Reverie 2.4.2-beta &nbsp; / &nbsp; ${s.scope} scope</div><h1>${q?'Search results':page?pages[page]:'Story settings'}</h1><p>${page===0?'Set your roleplay preferences or apply a profile.':page===4?'Character-specific bonds, psychology and darker dynamics.':'Refine the settings that matter to your story.'}</p></div>`
+let top=`<div class=hero>${mountain()}<div class=label>Reverie 2.5.0-beta &nbsp; / &nbsp; ${s.scope} scope</div><h1>${q?'Search results':page?pages[page]:'Story settings'}</h1><p>${page===0?'Set your roleplay preferences or apply a profile.':page===4?'Character-specific bonds, psychology and darker dynamics.':'Refine the settings that matter to your story.'}</p></div>`
 let controls=`<div class="wrap bar between"><h2>${page===0&&!q?'Fine-tune your story':'Preferences'}</h2><div class=flex><select aria-label="Filter" onchange="filter=this.value;render()">${['All','Active','Inactive','Modified','Conflicts'].map(x=>'<option '+(filter===x?'selected':'')+'>'+x+'</option>').join('')}</select><button class="tiny flex" onclick="saveProfile()">${icon(11,16)} Save as</button></div></div>`
 let active=rows.map((r,i)=>i).filter(i=>usable(i)&&values(i).length)
 let right=''
-area.innerHTML=`<div class="actions rv-toolbar"><button class="on rv-current-model" onclick="modelPicker()">☾ ${esc(fam())}</button><button onclick="promptCheck()">Prompt inspector</button>${navActions()}</div>`+top+(!q?nativeTools(page):nativeDirectory(q))+(!q&&page===0?controls09():'')+(!q&&[0,7].includes(page)?depthPanel():'')+(!q&&page===0?budgetBar():'')+(!q&&[1,2,3,5,7].includes(page)?placedStudio(page):'')+'<p class="dim" id="linkStatus">'+esc(actual)+'</p>'+(!s.on?'<p>Reverie guidance is paused. Megumin and the selected JSON preset still apply.</p>':'')+(w.length?'<p style="color:#ffc797">'+w.length+' possible conflict(s) · Your selections are kept.</p>':'')+(page===8&&!q?toolsPage():page===12?blocksPage():!q&&page===7?pricing():!q&&page===10?settings():!q&&page===11?profiles():`<div><div>${['Scene','Next Reply'].includes(s.scope)?'<button onclick="endScope()">End temporary scope</button>':''}${!q&&page===6?(continuityPanel()+(host?liveJournal():journal())):''}${controls}<div class=wrap><button onclick="expanded=[0,1,2];render();foldAll(true)">Expand all</button><button onclick="opened.clear();expanded=[];render()">Collapse all</button><button onclick="filter='Active';render();foldAll(true)">Expand active</button><button onclick="filter='Modified';render()">Modified</button></div><div style="height:16px"></div>${grouped(ids)||'<div class=box>No matching settings. Try another filter or star a preference.</div>'}</div>${right}</div>`)
+area.innerHTML=`<div class="actions rv-toolbar"><button class="on rv-current-model" onclick="modelPicker()">☾ ${esc(fam())}</button><button onclick="promptCheck()">Prompt inspector</button>${navActions()}</div>`+top+(!q?nativeTools(page):nativeDirectory(q))+(!q&&page===0?themePicker()+controls09():'')+(!q&&[0,7].includes(page)?depthPanel():'')+(!q&&page===0?budgetBar():'')+(!q&&[1,2,3,5,7].includes(page)?placedStudio(page):'')+'<p class="dim" id="linkStatus">'+esc(actual)+'</p>'+(!s.on?'<p>Reverie guidance is paused. Megumin and the selected JSON preset still apply.</p>':'')+(w.length?'<p style="color:#ffc797">'+w.length+' possible conflict(s) · Your selections are kept.</p>':'')+(page===8&&!q?toolsPage():page===12?blocksPage():!q&&page===7?pricing():!q&&page===10?settings():!q&&page===11?profiles():`<div><div>${['Scene','Next Reply'].includes(s.scope)?'<button onclick="endScope()">End temporary scope</button>':''}${!q&&page===6?(continuityPanel()+(host?liveJournal():journal())):''}${controls}<div class=wrap><button onclick="expanded=[0,1,2];render();foldAll(true)">Expand all</button><button onclick="opened.clear();expanded=[];render()">Collapse all</button><button onclick="filter='Active';render();foldAll(true)">Expand active</button><button onclick="filter='Modified';render()">Modified</button></div><div style="height:16px"></div>${grouped(ids)||'<div class=box>No matching settings. Try another filter or star a preference.</div>'}</div>${right}</div>`)
 if(s.bg){let hero=area.querySelector('.hero');hero.querySelector('svg').remove();hero.style.background='center / cover url('+s.bg+')'}
 }
 // Hand-written illustrations, independent of the actual chat. No model call.
@@ -797,7 +814,8 @@ function activeNotes(){
  }
  return map
 }
-function editNote(i,t){(layer().rvNotes??={})[i]=t.trim();draw()}
+function englishNotice(v){const out=englishOnly(v);if(out!==String(v??'').trim()&&/[\u0600-\u06FF]/.test(v))toastMsg('Reverie sends English only. Arabic text was removed from this instruction.');return out}
+function editNote(i,t){const v=englishNotice(t);(layer().rvNotes??={})[i]=v;draw()}
 function ownership(){return s.blockPrefs?.rvOwnership||'Auto'}
 function normalizeOwners(input){const out={};for(const [i,v] of Object.entries(input||{}))if(routes.has(+i)&&['Auto','Megumin','Reverie'].includes(v))out[i]=v;return out}
 function ownerFor(i){
@@ -933,22 +951,26 @@ const loadouts={
  'Universal':{icon:'✨',models:'GPT and any unlisted, mixed or uncertain model family',description:'Balanced character-first writing and continuity for broad compatibility.'}
 }
 const stylesRV={
- 'Gemini Pro':'Use long-context continuity and explicit cause-and-effect. Keep each character’s motives distinct. Let analysis improve the scene without appearing as analysis.',
- 'Gemini Flash':'Lead with the nearest useful consequence. Keep speaker changes clear, dialogue direct and the handoff open for the player.',
- 'Claude':'Preserve speaker-specific rhythm, subtext and restraint. Let behavior carry emotion; do not explain every implication.',
- 'Big Open Models':'State priorities plainly. Keep instructions compact and structured, preserve canonical names and avoid conflicting secondary rules.',
- 'Fast Models':'Use short, targeted directions. Choose one supported continuation, avoid branching alternatives and keep repeated context minimal.',
- 'Overthinkers':'Keep deliberation, planning and alternative drafts internal. Output only the selected scene, grounded in established evidence and character motives.',
- 'Local':'Make essential active facts and constraints explicit. Avoid relying on provider-side memory or hidden context; keep the scene self-contained.',
- 'Universal':'Keep the response grounded in the current scene. Preserve character agency, distinct voices and established continuity.'
+ 'Gemini Pro':'Keep intensity low until events earn it. Avoid stacked metaphors, recurring motifs and a dramatic last line. Remember earlier details through behavior, not recaps.',
+ 'Gemini Flash':'Answer the actual moment first. Keep speakers distinct and sentences varied. Avoid stock gestures and repeating the player’s words.',
+ 'Claude':'Let people be blunt, petty, wrong or uninterested when it fits. Avoid tidy emotional insight, gentle reassurance and balanced speeches. Leave subtext unexplained.',
+ 'Big Open Models':'Follow the card over genre habit. Use plain wording, stable names and one clear development at a time. Avoid clichés, sudden devotion and escalation without cause.',
+ 'Fast Models':'Choose one believable reaction and follow it through. Keep it specific, brief where the moment is brief, and free of filler.',
+ 'Overthinkers':'Keep planning out of the reply. Take the simplest reaction this person would really have over the cleverest one.',
+ 'Local':'Keep names, places and who is present explicit. Write simple concrete actions and speech. Do not repeat phrases from recent replies.',
+ 'Universal':'Stay with the current moment. Prefer the specific, slightly imperfect thing this person would say or do over the polished one.'
 }
 const families=Object.fromEntries(Object.entries(stylesRV).map(([name,v])=>[name,[v,'']]))
 const oldFamilyMap={'Gemini Flash Lite':'Gemini Flash','Claude Opus':'Claude','Claude Haiku':'Claude','GPT':'Universal','GPT Reasoning':'Overthinkers','DeepSeek':'Fast Models','DeepSeek Reasoning':'Overthinkers','GLM':'Big Open Models','GLM Reasoning':'Overthinkers','Qwen':'Big Open Models','Qwen Reasoning':'Overthinkers','Grok':'Universal','Kimi':'Overthinkers','MiMo':'Overthinkers','Custom':'Universal'}
 function migrateModelFamilies(){s.adapters??={};for(const [old,next] of Object.entries(oldFamilyMap))if(s.adapters[old]?.trim()&&!s.adapters[next]?.trim())s.adapters[next]=s.adapters[old];if(oldFamilyMap[s.family])s.family=oldFamilyMap[s.family]}
 const fam=()=>s.autoModel?modelChoice():Object.hasOwn(families,s.family)?s.family:'Universal'
-const baseCore=`Write in English only. All narration, dialogue, labels, notes and generated tracker values must be in English. Use idiomatic English. Continue an inhabited world. Keep card identity, ability limits and established events consistent with the current branch. Plans and guesses are not outcomes. Each person acts on what reached them and can be wrong. Leave the player's unprovided speech, choices and inner life unwritten.
-Resume the action already under way. Let someone answer, refuse, finish a task or miss a cue for a reason of their own. A brief player message does not set the scene length. Stop before a new commitment by the player. Keep instructions out of the story.`
-const shortCore='Write the story and trackers in English. Keep established voices and events. Each person knows only what reached them. Leave the player’s unwritten choices, speech and thoughts open.'
+const baseCore=`Write in English only: narration, dialogue, labels and tracker values.
+Write people, not performances. Each person reacts at the size of what happened, in their own way, on top of whatever mood, work or worry they already had. Most feeling is ordinary: a short answer, a changed subject, a joke that misses, getting on with the task. Boredom, pettiness, ease and good humor are as real as pain.
+Feelings have weight and move slowly. Someone who dislikes the player’s character still dislikes them after one kind act or one good line; they may take the help, stay civil, or be annoyed that it worked. Loving someone does not make a person eloquent. It shows in what this person would really do: remember a detail, nag, tease, turn up, get it slightly wrong. No declarations, poetry or speeches from anyone who does not already talk that way.
+Let each thing take its own pace. A calm scene may stay calm and a small moment may stay small. Nothing has to deepen, escalate, teach or resolve. When events do bring drama, let it land in full, then let life go on. Stop where the moment stops, on a plain or unfinished line as readily as a strong one.
+Do not retell the player’s message, explain what a gesture meant, or sum up the scene.
+Keep card identity, ability limits and established events consistent. Plans and guesses are not outcomes. Each person acts on what reached them and can be wrong. Leave the player’s speech, choices and inner life unwritten.`
+const shortCore='Write the story and trackers in English. Write people, not performances: reactions the size of what happened, feelings that move slowly, plain speech unless this person really talks otherwise. Liking someone is not poetry and one kind act does not undo dislike. Let calm scenes stay calm and end where the moment stops. Each person knows only what reached them. Leave the player’s unwritten choices, speech and thoughts open.'
 const registerText={
  Natural:'Write in clear, idiomatic English. Use distinct registers, consistent names and natural sentence structure. Avoid literal calques and automatic glosses.',
  'English · Close prose':'Prefer concrete verbs and speech that suits the speaker. Let subtext survive without an explanatory sentence. Preserve deliberate fragments.'
@@ -959,7 +981,7 @@ function core(data=snapshot()){
  const n=levels.indexOf(data[42]?.[0]||'Balanced'),m=fam()
  const family=s.adapters?.[m]?.trim()||stylesRV[m],exact=exactCue()
  return [n<=1?shortCore:baseCore,
- 'Character range: portray coherent people across compassionate, flawed, morally gray, antagonistic or dangerous dispositions as supported by their established characterization. Moral alignment describes values and ethical choices; relationship conduct describes how a person treats someone they are close to; attachment describes emotional patterns. These dimensions are independent. Affection, fear, jealousy, obsession, loyalty, resentment and conflicting motives can coexist. Let harmful behavior have believable consequences and preserve the player’s agency. Do not impose a darker disposition, romance or redemption on a character because of genre alone.',
+ 'Any character can be kind, flawed, morally gray, hostile or dangerous, as their characterization supports. Morals, treatment of others and attachment are separate things. Fear, jealousy, dependency or danger never imply consent or love in return. Do not add darkness, romance or redemption because of genre.',
  family,exact?'Exact model guidance: '+exact:'',
  n>=2||voiceRegister()!=='Natural'?registerText[voiceRegister()]:'',
  n>=3?'Give affection, respect, distrust and fear separate histories. Show a shift through the next choice it affects.':'',
@@ -1018,6 +1040,13 @@ function journal(){return '<div class=box><h2>Timeline</h2><p>No connected chat 
 function adapter(){
  const family=fam()
  dialog(`<h2>${family} · Writing instructions</h2><p>These instructions apply whenever this family is selected. Keep them focused on the model's output behavior; core character and world rules remain active separately.</p><textarea rows=9 id=rvAdapt>${esc(s.adapters?.[family]||families[family][0])}</textarea><div class=wrap between><button onclick="s.adapters??={};delete s.adapters['${family}'];pop.close();draw()">Restore default</button><button class=primary onclick="s.adapters??={};s.adapters['${family}']=$('rvAdapt').value.trim();pop.close();draw()">Save instructions</button></div><details><summary>Current compiled core</summary><pre>${esc(core())}</pre></details>`)
+}
+const chatThemes=[['Reverie','Moonlit violet, soft serif names'],['Novel','A quiet page: serif text, wide spacing, no portraits'],['Messages','Bubbles, yours on the right'],['RPG','Game panels, gold accents, scene bar always shown'],['Anime','Bright name tags and vivid dialogue'],['Off','Your own SillyTavern look']]
+const themeNow=()=>s.blockPrefs?.chatTheme||s.chatThemeDefault||'Reverie'
+function setChatTheme(name,all=false){if(!chatThemes.some(x=>x[0]===name))return;if(all||!hostInfo?.chat){s.chatThemeDefault=name;if(s.blockPrefs)delete s.blockPrefs.chatTheme}else (s.blockPrefs??={}).chatTheme=name;draw();host?.applyTheme?.()}
+function themePicker(){
+ const now=themeNow()
+ return '<article class="box rv-chat-look"><div class="wrap between"><div><h2>Chat look</h2><p class=dim>'+(hostInfo?.chat?'Saved for this chat. ':'Saved as the default. ')+'Changes the display only and adds no tokens.</p></div><button class=tiny onclick="setChatTheme(themeNow(),true)">Use for all chats</button></div><div class=rv-look-grid>'+chatThemes.map(([n,d])=>'<button class="rv-look rv-look-'+n.toLowerCase()+'" aria-pressed="'+(n===now)+'" onclick="setChatTheme(\''+n+'\')"><span class=rv-look-demo><i></i><i></i><i></i></span><b>'+n+'</b><small>'+d+'</small></button>').join('')+'</div></article>'
 }
 function layoutTools(){
  return [['layout',['Grouped','Individual','Integrated','Custom']],['privacy',['Private Notebook','Hidden Titles','Blur','Visible']]].map(([k,a])=>`<label>${k==='layout'?'Chat tabs':'Notebook privacy'} <select onchange="s.blockPrefs.${k}=this.value;draw()">${a.map(x=>'<option '+(s.blockPrefs[k]===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>`).join(' ')
@@ -1095,7 +1124,7 @@ function depthPanel(){
  const data=snapshot()
  return '<section class="box depthPanel"><div class="wrap between"><div><b>Instruction depth</b><p class="dim">Always visible · choose how much guidance each active setting sends</p></div><small class=money>Character First</small></div><p><label><input type=checkbox onchange="s.adaptive=this.checked;draw()" '+(s.adaptive?'checked':'')+'> Adaptive · shorten optional risk guidance in quiet scenes</label> Choose how much detail Reverie sends for active settings. Custom group instructions remain active independently.</p><div class=wrap>'+['Overall',...(s.adv?groupNames:[])].map((name,j)=>{
  let k=42+j
- return '<label style="flex:1;min-width:195px"><small>'+name+'</small><br><select style="width:100%" aria-label="'+name+' depth" onchange="if(this.value)layer()['+k+']=[this.value];else delete layer()['+k+'];draw()"><option value="">Inherit · '+(data[k]?.[0]||data[42]?.[0]||'Balanced')+'</option>'+levels.map(t=>'<option value="'+t+'" '+(layer()[k]?.[0]===t?'selected':'')+'>'+t+' · ~'+cost({...data,[k]:[t]},activeNotes())+'</option>').join('')+'</select></label>'
+ return '<label class=rvDepth><small>'+name+'</small><br><select style="width:100%" aria-label="'+name+' depth" onchange="if(this.value)layer()['+k+']=[this.value];else delete layer()['+k+'];draw()"><option value="">'+(data[k]?.[0]||data[42]?.[0]||'Balanced')+' (inherited)</option>'+levels.map(t=>'<option value="'+t+'" '+(layer()[k]?.[0]===t?'selected':'')+'>'+t+' · ~'+cost({...data,[k]:[t]},activeNotes())+'</option>').join('')+'</select></label>'
  }).join('')+'</div><small>Estimates cover writing settings in this scope, before overlap resolution. Blocks and history are separate. <button class="tiny" onclick="depthComparison()">Compare depth impact</button></small></section>'
 }
 function estimate(t){return Math.ceil(t.replace(/[^\x00-\x7F]/g,'xxx').length/3.8)}
@@ -1190,7 +1219,7 @@ function integrationHealth(){
  ];
  return checks.concat(host?.installationHealth?.()||[]);
 }
-function backupObject(){return {format:'reverie-suite-backup',schema:1,appVersion:'2.4.2-beta',exportedAt:new Date().toISOString(),settings:JSON.parse(portable())}}
+function backupObject(){return {format:'reverie-suite-backup',schema:1,appVersion:'2.5.0-beta',exportedAt:new Date().toISOString(),settings:JSON.parse(portable())}}
 const chatBackupKeys=['blockPrefs','notes','pins','aliases','identityDecisions'];
 const localBackupKeys=['scope','branch','messages','bg'];
 const transferableScopes=['Global','Character','Chat','Scene','Next Reply'];
@@ -1297,7 +1326,7 @@ function groupPromptPanel(meta){
 }
 function saveGroupPrompt(k){
  const el=$('groupPrompt_'+k);if(!el)return
- const value=englishOnly(el.value)
+ const value=englishNotice(el.value)
  commit(()=>{layer().rvGroupPrompts??={};if(value)layer().rvGroupPrompts[k]=value;else delete layer().rvGroupPrompts[k]})
 }
 function resetGroupPrompt(k){commit(()=>{if(layer().rvGroupPrompts)delete layer().rvGroupPrompts[k]})}
@@ -1458,7 +1487,7 @@ function contextual(data,notes,config){
  const omit=(i,why)=>{if(d[i]?.length){delete d[i];decisions.push(rows[i].n+' → '+why)}}
  
  const transient=[9,11,20,32,33,34,35,47,48,49,50,51,52,54]
- const optional={Action:[48,53,36,41,27,28],Mystery:[48,49,50,34,53],Intimate:[47,51,52,64,37],Transition:[53,65,41,29],Ensemble:[57,67,14,23],Conversation:[67,14,37]}[mode]
+ const optional={Action:[48,53,36,41,27,28],Mystery:[48,49,50,34,53],Intimate:[47,51,52,38,37],Transition:[53,18,41,29],Ensemble:[14,23],Conversation:[14,37]}[mode]
  if(s.sceneAdaptive===true&&optional)for(const id of [25,28,36,53,65])if(!optional.includes(id)&&!notes[id]&&!routes.has(id)&&d[id]?.length&&['Default','Foundation'].includes(src(id))&&d[id].every(x=>['Auto','Adaptive'].includes(x))&&!s.edits?.[editKey(id,-1,data)])omit(id,'opt-in adaptive default · '+mode)
  if(optional)decisions.push('Scene focus → '+mode+(s.sceneAdaptive===true?' · adaptive default filtering enabled':' · selected settings preserved'))
  for(const [i,x,j,y] of pairs)if(usable(i)&&usable(j)&&d[i]?.includes(x)&&d[j]?.includes(y)&&i!==j){
@@ -1495,7 +1524,7 @@ function contextual(data,notes,config){
   plan.text=[plan.cast,plan.turn].filter(Boolean).join('\n')
  }
  plan.decisions.push(...decisions)
- plan.flags={natural:stage!=null||!!d[26]?.length,voice:stage!=null||!!d[32]?.length,quiet:stage===2||stage===3||d[4]?.includes('Literal language')||d[17]?.includes('Objective'),canon:stage===0||!!d[2]?.some(x=>/Canon Timeline|Minor Divergence/.test(x)),pause:!!cue?.stay||d[18]?.includes('Moment by Moment'),outsider:!!cue?.off||!!d[25]?.some(x=>/Cutaways|Multiple/.test(x)),inside:d[38]?.[0]}
+ plan.flags={natural:true,voice:stage!=null||!!d[32]?.length,quiet:stage===2||stage===3||d[4]?.includes('Literal language')||d[17]?.includes('Objective'),canon:stage===0||!!d[2]?.some(x=>/Canon Timeline|Minor Divergence/.test(x)),pause:!!cue?.stay||d[18]?.includes('Moment by Moment'),outsider:!!cue?.off||!!d[25]?.some(x=>/Cutaways|Multiple/.test(x)),inside:d[38]?.[0]}
  plan.timer=JSON.stringify(cue||{})
  return plan
 }
@@ -1682,7 +1711,7 @@ function decorate10(){
 
 
 // Stable numeric IDs are kept for migration; aliases are collapsed before compilation.
-const merged12={33:1,35:8,34:11,49:11,50:11,39:2,54:2,70:6,68:7,67:14,63:38,58:4,59:4,61:4,62:4,65:18};
+const merged12={33:1,35:8,34:11,49:11,50:11,39:2,54:2,70:6,68:7,67:14,63:38,58:4,59:4,61:4,62:4,65:18,55:17,57:23,64:38};
 const choiceMap12={
  33:{Strict:'Strict','Contextual Flexibility':'Faithful'},
  35:{Earned:'Organic','Lasting Consequences':'Organic',Setbacks:'Setbacks'},
@@ -1696,6 +1725,9 @@ const choiceMap12={
  59:{Minimal:'Minimal description',Selective:'Selective description',Extensive:'Extensive description'},
  61:{Minimal:'Minimal sensory detail',Contextual:'Contextual sensory detail',Rich:'Rich sensory detail'},
  62:{Literal:'Literal language',Subtle:'Subtle imagery',Moderate:'Moderate imagery',Poetic:'Poetic imagery'},
+ 55:{Close:'Internal',Balanced:'Adaptive',Distant:'Objective'},
+ 57:{Player:'Player Focus',Character:'Individual Focus',Ensemble:'Ensemble Cast',Dynamic:'Adaptive'},
+ 64:{Implicit:'Observable Only',Balanced:'Selective Insight',Explicit:'Open Thoughts'},
  65:{Seamless:'Seamless transitions',Cinematic:'Cinematic transitions','Chapter-based':'Chapter breaks'}
 };
 const names12={1:'Character Identity',2:'Canon & Timeline',4:'Prose Style',6:'World Activity',7:'Writing Quality',8:'Character Development',11:'Knowledge & Awareness',14:'Conversation Behavior',18:'Time & Transitions',21:'Emotional Independence',22:'Relationship Progression',38:'Character Insight',47:'Character Psychology',51:'Bond Dimensions',52:'Relationship Dynamics',53:'World Systems',66:'Narrator Reliability'};
@@ -1705,7 +1737,9 @@ rows[2].d='Choose how canon and established events constrain the evolving timeli
 rows[4].d='Choose narrative texture, descriptive detail, imagery and sensory emphasis.';
 rows[11].d='Track how each person learns, interprets, remembers and verifies information.';
 rows[7].d='Reduce mechanical habits in generated prose while protecting intentional character habits.';
-rows[38].d='Control access to NPC inner life and keep private thoughts separate from shared knowledge.';
+rows[38].d='Control how much of an NPC’s inner life and emotion reaches the page. Private thoughts stay separate from shared knowledge.';
+rows[17].d='Choose the narrator’s voice and how close it stands to the characters.';
+rows[23].d='Choose who the scene pays attention to, and preserve existing friendships and independent interests.';
 for(const [a,b] of Object.entries(merged12)){
  rows[b].o=[...new Set([...rows[b].o,...rows[a].o.map(x=>choiceMap12[a]?.[x]||x)])];
 }
@@ -1795,7 +1829,7 @@ function convert12(data){
   if(!Object.hasOwn(data,a))continue;
   const mapped=(Array.isArray(data[a])?data[a]:[]).map(x=>choiceMap12[a]?.[x]||x).filter(x=>rows[b].o.includes(x));
   (data.rvLegacyMerged??={})[a]??=structuredClone(data[a]);if(!Object.hasOwn(data,b)||(['54','70','63'].includes(a)&&mapped.length))data[b]=mapped;
-  else if(!singles.has(b))data[b]=[...new Set([...data[b],...mapped])];
+  else if(!singles.has(b)){data[b]=[...new Set([...data[b],...mapped])];if((+a===55||+a===57)&&data[b].length>1)data[b]=data[b].filter(x=>x!=='Adaptive')}
   delete data[a];
   if(data.rvNotes?.[a]){data.rvNotes[b]=[data.rvNotes[b],data.rvNotes[a]].filter(Boolean).join('\n');delete data.rvNotes[a]}
  }
@@ -1831,7 +1865,22 @@ function migrateFlagCustomizations(){
   if(!Object.keys(old).length)delete s.customOptions[71];
  }
 }
+// Custom choices and prompt edits follow their category when it is merged.
+function migrateMerged25(){
+ for(const a of [55,57,64]){
+  const b=merged12[a],old=s.customOptions?.[a];
+  if(old){for(const [name,note] of Object.entries(old)){((s.customOptions[b]??={})[name])??=note;if(!rows[b].o.includes(name))rows[b].o.push(name)}delete s.customOptions[a]}
+  for(const [key,value] of Object.entries(s.edits||{})){
+   const parts=key.split(':'),at=parts.length-3;if(at<0||parts[at]!==String(a))continue;
+   const choice=parts.at(-1),to=choice==='group'?choice:choiceMap12[a][choice]||choice;
+   if(choice!=='group'&&!rows[b].o.includes(to)){delete s.edits[key];continue}
+   parts[at]=String(b);parts[parts.length-1]=to;const next=parts.join(':');
+   if(!Object.hasOwn(s.edits,next))s.edits[next]=value;delete s.edits[key];
+  }
+ }
+}
 function migrate12(){
+ migrateMerged25();
  const chat=s.layers.Chat??={};
  // 1.1 overwrote old choices; the pre-foundation values cannot be reconstructed.
  // Adopt the active legacy starter as its own inheritance layer and retain manual differences.
@@ -1848,7 +1897,7 @@ function migrate12(){
 const sections12={
  1:[['Identity & canon',[1,47,71,8,10,9]],['Knowledge & capability',[11,48]],['Player agency',[20]]],
  2:[['Speech & turn length',[3,12,13,19,60]],['Conversation & voice',[14,32,37,15,16]]],
- 3:[['Prose & perspective',[4,17,55,56,57,38,64,66]],['Writing quality',[7]]],
+ 3:[['Prose & perspective',[4,17,56,38,66]],['Writing quality',[7]]],
  4:[['Relationship foundations',[5,21,22,23,51,69,74]],['Complex & dark dynamics',[52,72]]],
  5:[['Story foundation & canon',[0,2,24,46,73]],['World activity & causality',[6,53,25,26,40,18]],['Difficulty & continuity',[27,28,36,41]]],
  6:[['Story memory',[29]]]

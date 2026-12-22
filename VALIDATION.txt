@@ -1,4 +1,4 @@
-Reverie 2.4.2-beta prompt integration fix
+Reverie 2.5.0-beta
 
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
@@ -6,6 +6,10 @@ PASS all seven depths and four optional foundations
 PASS old studio selections migrate to merged settings
 PASS legacy character flags migrate to separate relationship conduct
 PASS legacy relationship prompt edits and custom choices migrate with their category
+PASS merged categories carry choices, custom options and prompt edits
+PASS human-scale guidance reaches the prompt at every depth and pacing is always natural
+PASS saved copies of the old block defaults follow the new text; edited ones stay
+PASS chat look is saved per chat or as the default
 PASS backup envelope contains portable Reverie settings only
 PASS model detection reports its evidence without claiming capability testing
 PASS per-character moral, conduct and attachment overrides compile independently
@@ -49,7 +53,7 @@ PASS paired preset slots and English defaults valid
 PASS regexes compile and handle truncated notes and notebooks
 PASS installation diagnostics recognize the paired preset and bundled regex
 PASS installation diagnostics handle disabled anchors and invalid duplicate regexes
-47 regression checks passed
+51 regression checks passed
 PASS prompt hook sends selected dark guidance and one record envelope
 PASS native fields have a single owning record
 PASS unframed V11 exact anchors become paired frames
@@ -80,12 +84,13 @@ PASS mobile paint starts before #chat exists and observes document for later cha
 PASS mobile renders actual saved records as a grouped standalone card in the message body
 PASS mobile repaint rebuilds removed card without duplication
 PASS mobile rebuild retains expanded non-private groups
+PASS unchanged replies keep their card; a changed one is redrawn alone
+PASS streaming text does not trigger repaints
+PASS chip hints never expose notebook contents
 PASS mobile paint follows replacement of entire chat DOM
 PASS coarse pointer uses standalone even with wide landscape viewport
 PASS Off keeps tagged history readable, Bubble stays intentionally inline-hidden, and no records are fabricated
 PASS saved On Demand local data remains readable after Off
 PASS native text tail scanner skips independent Reverie cards
 PASS mobile diagnostics expose tagged reply counts and independent settings without raw content
-Total checks: 83
-
-The integration fixtures execute the exact bundled V11 envelope and turn-note builder functions with the original stock header, the actual paired preset turn text, and the four real panel-generated templates. Dev Mode editable lookup and SillyTavern host/provider are simulated. Mobile checks use a simulated DOM. No live provider or physical mobile test was performed. All existing presets and regex definitions are byte-identical to 2.4.1-beta.
+Total checks: 90

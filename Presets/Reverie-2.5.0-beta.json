@@ -1,0 +1,665 @@
+{
+  "temperature": 1,
+  "frequency_penalty": 0,
+  "presence_penalty": 0,
+  "top_p": 1,
+  "top_k": 0,
+  "top_a": 0,
+  "min_p": 0,
+  "repetition_penalty": 1,
+  "max_context_unlocked": true,
+  "tool_reasoning_mode": "disabled",
+  "openai_max_context": 65536,
+  "openai_max_tokens": 8192,
+  "names_behavior": 0,
+  "send_if_empty": "",
+  "impersonation_prompt": "[Write your next reply from the point of view of {{user}}, using the chat history so far as a guideline for the writing style of {{user}}. Don't write as {{char}} or system. Don't describe actions of {{char}}.]",
+  "new_chat_prompt": "[Start a new Chat]",
+  "new_group_chat_prompt": "[Start a new group chat. Group members: {{group}}]",
+  "new_example_chat_prompt": "[Example Chat]",
+  "continue_nudge_prompt": "[Continue your last message without repeating its original content.]",
+  "bias_preset_selected": "Default (none)",
+  "wi_format": "{0}",
+  "scenario_format": "{{scenario}}",
+  "personality_format": "{{personality}}",
+  "group_nudge_prompt": "[Write the next reply only as {{char}}.]",
+  "stream_openai": true,
+  "prompts": [
+    {
+      "name": "Main Prompt",
+      "system_prompt": true,
+      "role": "system",
+      "content": "<rv10_engine>\n[[prompt1]] [[main]] [[prompt2]]\n[[pronouns]]\n[[control]]\n[[OOC]]\n\n[[prompt3]]\n</rv10_engine>",
+      "identifier": "main",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": true
+    },
+    {
+      "name": "</history>",
+      "system_prompt": true,
+      "role": "user",
+      "content": "</history>",
+      "identifier": "nsfw",
+      "injection_position": 0,
+      "injection_depth": 1,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "dialogueExamples",
+      "name": "Chat Examples",
+      "system_prompt": true,
+      "marker": true
+    },
+    {
+      "name": "Story settings",
+      "system_prompt": true,
+      "role": "system",
+      "content": "<rv10_config>\n[[config]]\n</rv10_config>",
+      "identifier": "jailbreak",
+      "injection_position": 0,
+      "injection_depth": 1,
+      "injection_order": 103,
+      "injection_trigger": [],
+      "forbid_overrides": true
+    },
+    {
+      "identifier": "chatHistory",
+      "name": "Chat History",
+      "system_prompt": true,
+      "marker": true
+    },
+    {
+      "identifier": "worldInfoAfter",
+      "name": "World Info (after)",
+      "system_prompt": true,
+      "marker": true,
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "worldInfoBefore",
+      "name": "World Info (before)",
+      "system_prompt": true,
+      "marker": true,
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "enhanceDefinitions",
+      "role": "assistant",
+      "name": "Prefill only and only for gemini",
+      "content": "[[prefill]]",
+      "system_prompt": true,
+      "marker": false,
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "charDescription",
+      "name": "Char Description",
+      "system_prompt": true,
+      "marker": true,
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "charPersonality",
+      "name": "Char Personality",
+      "system_prompt": true,
+      "marker": true,
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "scenario",
+      "name": "Scenario",
+      "system_prompt": true,
+      "marker": true,
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "personaDescription",
+      "name": "Persona Description",
+      "system_prompt": true,
+      "marker": true,
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "32d2b9b2-8de5-43c1-95db-5c18eda6f163",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "</lore><user_persona>",
+      "role": "system",
+      "content": "</character_sheet>\n<user_persona>\n{{user}}, the character the reader plays:\n",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "b1e50687-f98d-41aa-9785-230879068ad1",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "</user_persona>",
+      "role": "system",
+      "content": "</user_persona>",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "a5a70637-5396-44bf-9af0-484866e75b7e",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "<lore>",
+      "role": "system",
+      "content": "<character_sheet>\nThe lore, and the sheets for {{char}} and the characters around them:",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "78a2405c-7bfb-4599-bad3-4bc53f556557",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "<history>",
+      "role": "user",
+      "content": "<history>\n\n[[long-Memory]]\n\n[[Short-memory]]",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "853f2bc6-6bda-49d8-bf94-896fc25e0f29",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "Story agreement",
+      "role": "user",
+      "content": "I play {{user}}. Use my messages as my contribution to the scene. Distinguish speech from private narration.",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "8fe3941c-a18d-4000-b6f1-695e6fe1136f",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "Main 2",
+      "role": "system",
+      "content": "[[prompt4]]\n\n[[prompt5]]\n\n[[prompt6]]\n[[aiprompt]]\n\n[[notebook]]",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "c77668b9-29be-456c-a9d3-c0a1e0c9d55f",
+      "system_prompt": false,
+      "enabled": false,
+      "marker": false,
+      "name": "Add Your Custom prompt here",
+      "role": "system",
+      "content": "",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "7fce9ff3-e6c3-41ca-af3a-5dcb2ec58146",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "name": "Content rule",
+      "role": "system",
+      "content": "[[content]]",
+      "injection_position": 0,
+      "injection_depth": 1,
+      "injection_order": 102,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "megumin-addon-rules",
+      "name": "Add-on rules",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "role": "system",
+      "content": "[[addon_rules]]\n\n[[storyplan_rules]]\n<rv10_cast/>",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "megumin-banlist",
+      "name": "Ban list",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "role": "system",
+      "content": "[[banned]]",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "megumin-block-rules",
+      "name": "Block rules",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "role": "system",
+      "content": "[[block_rules]]\n\n[[npc_rules]]\n\n[[dice_rules]]\n\n[[img_rules]]",
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "megumin-current-info",
+      "name": "Current info",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "role": "user",
+      "content": "[[infoblockcurrent]]\n\n[[npc list]]\n\n[[storyplan_now]]",
+      "injection_position": 0,
+      "injection_depth": 1,
+      "injection_order": 101,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "megumin-thinking",
+      "name": "Thinking steps (turn off here if you do not want them)",
+      "system_prompt": false,
+      "enabled": false,
+      "marker": false,
+      "role": "user",
+      "content": "[[thinking]]",
+      "injection_position": 0,
+      "injection_depth": 1,
+      "injection_order": 104,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "megumin-this-turn",
+      "name": "This turn",
+      "system_prompt": false,
+      "enabled": true,
+      "marker": false,
+      "role": "user",
+      "content": "<rv10_turn>\n[[this_turn]]\n</rv10_turn>\n<rv10_format>\n[[formatting]]\n</rv10_format>\n[[reminder]]\n[[MVU]]\n<rv10_write/>\nWrite in English only. Keep narration, dialogue and tracker values in English.\nDo not infer consent, reciprocal affection or safety from obsession, jealousy, coercion, danger, dependency or a power imbalance.\nContinue from the last established moment. Resolve attempts by the rules of this world. Leave the next player choice open.\nKeep every reaction the size of what happened. Let this scene move at its own pace, and stop where the moment stops.",
+      "injection_position": 0,
+      "injection_depth": 1,
+      "injection_order": 105,
+      "injection_trigger": [],
+      "forbid_overrides": false
+    },
+    {
+      "identifier": "reverie07-0",
+      "name": "☾ Reverie · Clean output",
+      "role": "system",
+      "content": "Use normal spelling and punctuation, even when older messages contain stray prefixes. Keep required tags intact.",
+      "system_prompt": false,
+      "marker": false,
+      "injection_position": 0,
+      "injection_depth": 4,
+      "injection_order": 100
+    }
+  ],
+  "prompt_order": [
+    {
+      "character_id": 100000,
+      "order": [
+        {
+          "identifier": "main",
+          "enabled": true
+        },
+        {
+          "identifier": "worldInfoBefore",
+          "enabled": true
+        },
+        {
+          "identifier": "charDescription",
+          "enabled": true
+        },
+        {
+          "identifier": "charPersonality",
+          "enabled": true
+        },
+        {
+          "identifier": "scenario",
+          "enabled": true
+        },
+        {
+          "identifier": "enhanceDefinitions",
+          "enabled": false
+        },
+        {
+          "identifier": "nsfw",
+          "enabled": true
+        },
+        {
+          "identifier": "worldInfoAfter",
+          "enabled": true
+        },
+        {
+          "identifier": "dialogueExamples",
+          "enabled": true
+        },
+        {
+          "identifier": "chatHistory",
+          "enabled": true
+        },
+        {
+          "identifier": "jailbreak",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "character_id": 100001,
+      "order": [
+        {
+          "identifier": "main",
+          "enabled": true
+        },
+        {
+          "identifier": "8fe3941c-a18d-4000-b6f1-695e6fe1136f",
+          "enabled": true
+        },
+        {
+          "identifier": "megumin-addon-rules",
+          "enabled": true
+        },
+        {
+          "identifier": "reverie07-0",
+          "enabled": true
+        },
+        {
+          "identifier": "megumin-banlist",
+          "enabled": true
+        },
+        {
+          "identifier": "megumin-block-rules",
+          "enabled": true
+        },
+        {
+          "identifier": "c77668b9-29be-456c-a9d3-c0a1e0c9d55f",
+          "enabled": false
+        },
+        {
+          "identifier": "a5a70637-5396-44bf-9af0-484866e75b7e",
+          "enabled": true
+        },
+        {
+          "identifier": "worldInfoBefore",
+          "enabled": true
+        },
+        {
+          "identifier": "charDescription",
+          "enabled": true
+        },
+        {
+          "identifier": "charPersonality",
+          "enabled": true
+        },
+        {
+          "identifier": "dialogueExamples",
+          "enabled": true
+        },
+        {
+          "identifier": "scenario",
+          "enabled": true
+        },
+        {
+          "identifier": "worldInfoAfter",
+          "enabled": true
+        },
+        {
+          "identifier": "32d2b9b2-8de5-43c1-95db-5c18eda6f163",
+          "enabled": true
+        },
+        {
+          "identifier": "personaDescription",
+          "enabled": true
+        },
+        {
+          "identifier": "b1e50687-f98d-41aa-9785-230879068ad1",
+          "enabled": true
+        },
+        {
+          "identifier": "7fce9ff3-e6c3-41ca-af3a-5dcb2ec58146",
+          "enabled": true
+        },
+        {
+          "identifier": "jailbreak",
+          "enabled": true
+        },
+        {
+          "identifier": "853f2bc6-6bda-49d8-bf94-896fc25e0f29",
+          "enabled": true
+        },
+        {
+          "identifier": "78a2405c-7bfb-4599-bad3-4bc53f556557",
+          "enabled": true
+        },
+        {
+          "identifier": "chatHistory",
+          "enabled": true
+        },
+        {
+          "identifier": "nsfw",
+          "enabled": true
+        },
+        {
+          "identifier": "megumin-current-info",
+          "enabled": true
+        },
+        {
+          "identifier": "megumin-thinking",
+          "enabled": true
+        },
+        {
+          "identifier": "megumin-this-turn",
+          "enabled": true
+        },
+        {
+          "identifier": "enhanceDefinitions",
+          "enabled": false
+        }
+      ]
+    }
+  ],
+  "assistant_prefill": "",
+  "assistant_impersonation": "",
+  "use_sysprompt": false,
+  "squash_system_messages": true,
+  "media_inlining": true,
+  "inline_image_quality": "auto",
+  "continue_prefill": false,
+  "continue_postfix": " ",
+  "function_calling": false,
+  "tool_call_recurse_limit": 5,
+  "show_thoughts": false,
+  "reasoning_effort": "auto",
+  "verbosity": "auto",
+  "enable_web_search": false,
+  "seed": -1,
+  "n": 1,
+  "request_images": false,
+  "request_image_aspect_ratio": "",
+  "request_image_resolution": "",
+  "extensions": {
+    "regex_scripts": [
+      {
+        "id": "6afedf8e-5c5a-5e86-b44c-89db49d5d792",
+        "scriptName": "RV21 · Blocks · display",
+        "findRegex": "/<Blocks\\s*>([\\s\\S]*?)(?:<\\/Blocks\\s*>|$)/gi",
+        "replaceString": "<details class=\"meg-blocks-src\"><summary>Story records</summary>$1</details>",
+        "trimStrings": [],
+        "placement": [
+          2
+        ],
+        "disabled": false,
+        "markdownOnly": true,
+        "promptOnly": false,
+        "runOnEdit": true,
+        "substituteRegex": 0,
+        "minDepth": null,
+        "maxDepth": null
+      },
+      {
+        "id": "94093197-3b66-5579-bad3-bf31fb642975",
+        "scriptName": "RV21 · Thinking · fold",
+        "findRegex": "/<(think(?:ing)?|ksc\\??)\\s*>((?:(?!<\\1\\s*>)[\\s\\S])*?)<\\/\\1\\s*>/gi",
+        "replaceString": "<details class=\"rv9-thought\"><summary>Notes</summary>$2</details>",
+        "trimStrings": [],
+        "placement": [
+          2
+        ],
+        "disabled": false,
+        "markdownOnly": true,
+        "promptOnly": false,
+        "runOnEdit": true,
+        "substituteRegex": 0,
+        "minDepth": null,
+        "maxDepth": null
+      },
+      {
+        "id": "43aa373c-0634-522b-b1c1-11bca6cedae9",
+        "scriptName": "RV21 · Thinking · history",
+        "findRegex": "/<(think(?:ing)?|ksc\\??)\\s*>([\\s\\S]*?)(?:<\\/\\1\\s*>|$)/gi",
+        "replaceString": "",
+        "trimStrings": [],
+        "placement": [
+          2
+        ],
+        "disabled": false,
+        "markdownOnly": false,
+        "promptOnly": true,
+        "runOnEdit": true,
+        "substituteRegex": 0,
+        "minDepth": null,
+        "maxDepth": null
+      },
+      {
+        "id": "8beead85-3c8e-5818-8a89-4682a39119b5",
+        "scriptName": "RV21 · Inline art · history",
+        "findRegex": "/<!--\\s*kazuma-inline-start:([^>]*?)\\s*-->(?:(?!<!--\\s*kazuma-inline-(?:start|end):)[\\s\\S])*?<!--\\s*kazuma-inline-end:\\1\\s*-->/gi",
+        "replaceString": "",
+        "trimStrings": [],
+        "placement": [
+          2
+        ],
+        "disabled": false,
+        "markdownOnly": false,
+        "promptOnly": true,
+        "runOnEdit": true,
+        "substituteRegex": 0,
+        "minDepth": null,
+        "maxDepth": null
+      },
+      {
+        "id": "5eb62c81-c753-57f4-b02d-59e47fbcd91e",
+        "scriptName": "RV21 · Pending art · history",
+        "findRegex": "/<div\\b[^>]*\\bclass=[\"\\x27]kazuma-img-placeholder[\"\\x27][^>]*>[\\s\\S]*?<\\/div\\s*>/gi",
+        "replaceString": "",
+        "trimStrings": [],
+        "placement": [
+          2
+        ],
+        "disabled": false,
+        "markdownOnly": false,
+        "promptOnly": true,
+        "runOnEdit": true,
+        "substituteRegex": 0,
+        "minDepth": null,
+        "maxDepth": null
+      },
+      {
+        "id": "7208cb9e-b44f-5320-86a8-2716ccf888b9",
+        "scriptName": "RV21 · Private notebook · history",
+        "findRegex": "/<RV_(Notebook|Secrets)\\b[^>]*>[\\s\\S]*?(?:<\\/RV_\\1\\s*>|$)/gi",
+        "replaceString": "",
+        "trimStrings": [],
+        "placement": [
+          2
+        ],
+        "disabled": false,
+        "markdownOnly": false,
+        "promptOnly": true,
+        "runOnEdit": true,
+        "substituteRegex": 0,
+        "minDepth": null,
+        "maxDepth": null
+      }
+    ]
+  },
+  "name": "Reverie-2.5.0-beta Universal"
+}
