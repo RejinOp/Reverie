@@ -1,4 +1,4 @@
-Reverie 2.6.0-beta
+Reverie 2.6.1-beta
 
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references

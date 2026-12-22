@@ -167,7 +167,7 @@ export function buildBaseDict(isTokenCount = false) {
     if (localProfile.onomatopoeia && localProfile.onomatopoeia.enabled) {
         let onoRule = `- Narration must utilize onomatopoeia. Use precise, context-specific phonetic representations for physical interactions (e.g., the click of a latch, the thud of a heavy object, the soughing of wind) rather than abstract descriptions of sound.`;
         if (localProfile.onomatopoeia.useStyling) {
-            onoRule += `\nWrap each sound word in one ready-made span whose class matches the sound, e.g. <span class="sfx sfx-spark">fzz-pop</span>. Classes: sfx-spark, sfx-slide, sfx-thud, sfx-click, sfx-hiss, sfx-drip, sfx-boom, sfx-hum, sfx-crack, sfx-ring. The animation is built in: never write CSS, a <style> tag, @keyframes or your own class for a sound.`;
+            onoRule += `\nEvery sound word is coloured and animated, and the colour and motion match what the sound physically is and how strong it is: a repeating rub like "shush-shush" slides, a spark flickers fast, a distant rumble shakes slow and heavy.\nWrite each one as a single span with an inline style, a fresh colour and timing every time: <span class="sfx" style="color:#ff8a3c;text-shadow:0 0 8px #ff5a1f;animation:sfx-flicker .18s ease-in-out infinite">fzz-pop</span>\nMotions you can name in animation: sfx-flicker, sfx-slide, sfx-drop, sfx-bounce, sfx-pop, sfx-fade, sfx-shake, sfx-swing, sfx-pulse, sfx-wave, sfx-rise, sfx-spin, sfx-stretch, sfx-zap, sfx-glow. Always end with infinite. Colour, size, letter-spacing, text-shadow and speed are yours to choose.\nInline style only: no <style> tag, no @keyframes and no CSS outside the span.`;
         }
         onoBuiltin = onoRule;
         dict["[[onomato]]"] = onoRule;

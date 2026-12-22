@@ -1,3 +1,10 @@
+# 2.6.1-beta — living sound words
+
+- Animated sound words loop again. The model chooses colour, size, glow, speed and one of 15 motions inline, so each sound looks different without writing CSS blocks.
+- Replies that carried their own sound CSS animate again, including ones where it had leaked as text. Only text looks and motions are applied, to that reply only.
+- Sound animation is an opt-in setting, so it no longer stops when the system asks for reduced motion.
+- New paired preset Reverie-2.6.1-beta: the display cleanup no longer removes working style tags.
+
 # 2.6.0-beta — one card style, characters that react
 
 - Reverie records now use Megumin's World State design: change strip with Revert and Edit, scene chips, character cards with a mood badge. Tabs wrap instead of scrolling.

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.6.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.6.1-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -298,7 +298,9 @@ ok('leaked sound CSS is removed; other styles and prose stay',()=>{
  const x=preset.extensions.regex_scripts.find(s=>s.scriptName.includes('Sound CSS · display')),k=x.findRegex.lastIndexOf('/'),re=()=>new RegExp(x.findRegex.slice(1,k),x.findRegex.slice(k+1));
  const css='@keyframes spark_flicker {\n0% { opacity: 0.7; transform: scale(0.98); }\n50% { opacity: 1; }\n}\n.sound-spark {\ndisplay: inline-block;\ncolor: #E25822;\n}';
  assert.equal(('It snapped.\n\n'+css+'<span class="sound-spark">fzz-pop</span> went the top.').replace(re(),''),'It snapped.\n\n<span class="sound-spark">fzz-pop</span> went the top.');
- assert.equal(('A <style>'+css+'</style>fzz').replace(re(),''),'A fzz');
+ assert.equal(('A <style>'+css+'</style>fzz').replace(re(),''),'A <style>'+css+'</style>fzz');
+ const api=vm.runInNewContext(between('const soundProps=','let soundSeq=0')+';({soundCss})',{}),out=api.soundCss(css+'.sound-spark{position:fixed;background:url(http://x);animation: spark_flicker .15s infinite}','#s','t1');
+ assert.ok(out.includes('@keyframes t1-spark_flicker'));assert.ok(out.includes('animation:t1-spark_flicker .15s infinite'));assert.ok(!/position|url|http/.test(out));assert.equal(api.soundCss('no css','#s','t2'),'');
  for(const keep of ['<style>body{color:red} '+css+' .card{margin:0}</style><div class="card">x</div>','He said { nothing } at all. It cost .50 { maybe }.'])assert.equal(keep.replace(re(),''),keep);
 });
 console.log('Total checks: '+tests.length)

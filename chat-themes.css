@@ -146,25 +146,34 @@ body[data-rv-chat="anime"] #chat .rv-scene { width: fit-content; max-width: 100%
 
 /* ── Sound words ───────────────────────────────────────────────────────── */
 /* SillyTavern puts "custom-" before class names in messages. */
-#chat .mes_text :is(.sfx, .custom-sfx) { display: inline-block; font-weight: 700; color: #ffb454; }
-#chat .mes_text :is(.sfx-spark, .custom-sfx-spark) { color: #ff8a4c; animation: rv-sfx-flicker .5s steps(3) 6; }
-#chat .mes_text :is(.sfx-slide, .custom-sfx-slide) { color: #a9c98f; animation: rv-sfx-slide 1.1s ease-in-out 4; }
-#chat .mes_text :is(.sfx-thud, .custom-sfx-thud) { color: #d3a27c; animation: rv-sfx-drop .5s ease-out 2; }
-#chat .mes_text :is(.sfx-click, .custom-sfx-click) { color: #cdd6e4; animation: rv-sfx-pop .3s ease-out 2; }
-#chat .mes_text :is(.sfx-hiss, .custom-sfx-hiss) { color: #a5dbe3; font-style: italic; animation: rv-sfx-fade 1.6s ease-in-out 3; }
-#chat .mes_text :is(.sfx-drip, .custom-sfx-drip) { color: #7cc4ff; animation: rv-sfx-drop .9s ease-in 3; }
-#chat .mes_text :is(.sfx-boom, .custom-sfx-boom) { color: #ff7373; font-size: 1.2em; animation: rv-sfx-shake .35s linear 3; }
-#chat .mes_text :is(.sfx-hum, .custom-sfx-hum) { color: #c5b0ff; animation: rv-sfx-shake .18s linear 10; }
-#chat .mes_text :is(.sfx-crack, .custom-sfx-crack) { color: #f2d06b; animation: rv-sfx-shake .25s steps(2) 3; }
-#chat .mes_text :is(.sfx-ring, .custom-sfx-ring) { color: #ffe08a; animation: rv-sfx-swing .7s ease-in-out 4; }
-@keyframes rv-sfx-flicker { 50% { opacity: .45; } }
-@keyframes rv-sfx-slide { 50% { transform: translateX(5px); } }
-@keyframes rv-sfx-drop { from { transform: translateY(-5px); } 60% { transform: translateY(2px); } }
-@keyframes rv-sfx-pop { 50% { transform: scale(1.14); } }
-@keyframes rv-sfx-fade { 50% { opacity: .45; } }
-@keyframes rv-sfx-shake { 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
-@keyframes rv-sfx-swing { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
-@media (prefers-reduced-motion: reduce) { #chat .mes_text [class*="sfx-"] { animation: none; } }
+/* The model picks colour, speed and motion inline; these are the motions. A span
+   that names no motion of its own still moves. */
+#chat .mes_text :is(.sfx, .custom-sfx) { display: inline-block; font-weight: 700; color: #ffb454; animation: sfx-pop .8s ease-in-out infinite; }
+#chat .mes_text :is(.sfx-spark, .custom-sfx-spark) { color: #ff8a4c; animation: sfx-flicker .18s ease-in-out infinite; }
+#chat .mes_text :is(.sfx-slide, .custom-sfx-slide) { color: #a9c98f; animation: sfx-slide 1.1s ease-in-out infinite; }
+#chat .mes_text :is(.sfx-thud, .custom-sfx-thud) { color: #d3a27c; animation: sfx-drop .8s ease-out infinite; }
+#chat .mes_text :is(.sfx-click, .custom-sfx-click) { color: #cdd6e4; animation: sfx-pop .5s ease-out infinite; }
+#chat .mes_text :is(.sfx-hiss, .custom-sfx-hiss) { color: #a5dbe3; font-style: italic; animation: sfx-fade 1.6s ease-in-out infinite; }
+#chat .mes_text :is(.sfx-drip, .custom-sfx-drip) { color: #7cc4ff; animation: sfx-drop 1.1s ease-in infinite; }
+#chat .mes_text :is(.sfx-boom, .custom-sfx-boom) { color: #ff7373; font-size: 1.2em; animation: sfx-shake .35s linear infinite; }
+#chat .mes_text :is(.sfx-hum, .custom-sfx-hum) { color: #c5b0ff; animation: sfx-shake .16s linear infinite; }
+#chat .mes_text :is(.sfx-crack, .custom-sfx-crack) { color: #f2d06b; animation: sfx-zap .6s linear infinite; }
+#chat .mes_text :is(.sfx-ring, .custom-sfx-ring) { color: #ffe08a; animation: sfx-swing .7s ease-in-out infinite; }
+@keyframes sfx-flicker { 0%, 100% { opacity: .65; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes sfx-slide { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+@keyframes sfx-drop { 0% { transform: translateY(-6px); } 45%, 100% { transform: translateY(0); } 55% { transform: translateY(2px) scaleY(.92); } }
+@keyframes sfx-bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+@keyframes sfx-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.14); } }
+@keyframes sfx-fade { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes sfx-shake { 0%, 100% { transform: translate(0); } 25% { transform: translate(-2px, 1px); } 75% { transform: translate(2px, -1px); } }
+@keyframes sfx-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes sfx-pulse { 0%, 100% { transform: scale(.96); opacity: .8; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes sfx-wave { 0%, 100% { transform: translateY(0) skewX(0); } 25% { transform: translateY(-3px) skewX(-6deg); } 75% { transform: translateY(3px) skewX(6deg); } }
+@keyframes sfx-rise { 0% { transform: translateY(4px); opacity: .25; } 50% { opacity: 1; } 100% { transform: translateY(-6px); opacity: .25; } }
+@keyframes sfx-spin { 0% { transform: rotate(-12deg); } 50% { transform: rotate(12deg) scale(1.05); } 100% { transform: rotate(-12deg); } }
+@keyframes sfx-stretch { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.16); } }
+@keyframes sfx-zap { 0%, 60%, 100% { transform: translate(0); opacity: 1; } 65% { transform: translate(-3px, 1px) skewX(12deg); opacity: .5; } 75% { transform: translate(3px, -1px) skewX(-12deg); opacity: 1; } }
+@keyframes sfx-glow { 0%, 100% { filter: brightness(.85); } 50% { filter: brightness(1.5); } }
 
 /* ── Small pieces ──────────────────────────────────────────────────────── */
 #chat .rv-read { padding: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }

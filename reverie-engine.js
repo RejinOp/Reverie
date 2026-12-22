@@ -1,4 +1,4 @@
-// Reverie 2.6.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.6.1-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -39,7 +39,7 @@ function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='str
 function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}showPanel(false);dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');showPanel(true);fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.6.0-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.6.1-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -208,11 +208,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+recordMerge.tags.length+' records verified · '+(recordMerge.mode==='shared'?'shared Megumin envelope':'standalone envelope'):'Records paused · '+(recordMerge?.reason||'Record assembly unavailable')
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.6.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.6.1-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.6.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.6.1-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -480,7 +480,7 @@ function shouldRepaint(change){
 function blockDisplayInfo(){
  const c=ctx(),chat=Array.isArray(c.chat)?c.chat:[],rows=document.querySelectorAll('#chat .mes[mesid]'),modes=displayPreferences(c);
  const rawCount=d=>chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,d.tag)||legacyText(m,d))).length;
- return {version:'2.6.0-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
+ return {version:'2.6.1-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
   rows:rows.length,cards:document.querySelectorAll('#chat .rv-card,#chat [data-rv-standalone],#chat [data-rv-merged],#chat .meg-blocks [data-rv].meg-blocks-tab').length,
   raw: modes.map(d=>({label:d.label,mode:d.mode,place:d.place,count:rawCount(d),saved:d.record})),status
  }
@@ -558,7 +558,7 @@ function paint(){
 }
 
 Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);for(const row of document.querySelectorAll('#chat .mes'))row.rvPaint=null;paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
-const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.6.0-beta',import.meta.url).href;document.head.append(themeSheet)
+const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.6.1-beta',import.meta.url).href;document.head.append(themeSheet)
 const chatLooks=['Reverie','Novel','Messages','RPG','Anime','Off']
 // Display only: a name on <body> that chat-themes.css reads.
 function applyTheme(){
@@ -992,6 +992,38 @@ function cleanRVDisplay(){
  }
  }
 }
+// Sound words a reply styled with CSS of its own. SillyTavern drops that CSS when
+// the model forgets the <style> tag, so the harmless part is applied from here,
+// to that reply only: named motions and text looks, never addresses or layout.
+const soundMotions=new Set('flicker slide drop bounce pop fade shake swing pulse wave rise spin stretch zap glow'.split(' ').map(x=>'sfx-'+x))
+const soundProps=/^(?:color|opacity|transform|transform-origin|filter|letter-spacing|text-shadow|font-(?:weight|style|size)|animation(?:-[a-z-]+)?)$/
+function safeDeclarations(body,rename=x=>x){
+ return body.split(';').map(x=>{const i=x.indexOf(':');return i<0?null:[x.slice(0,i).trim().toLowerCase(),x.slice(i+1).trim()]}).filter(x=>x&&soundProps.test(x[0])&&x[1].length<200&&!/url|expression|import|[\\<>{}@]/i.test(x[1])).map(([k,v])=>k+':'+(k.startsWith('animation')?rename(v):v)).join(';')
+}
+function soundCss(raw,scope,tag){
+ const text=String(raw||''),names=new Map(),frames=[],rules=[]
+ for(const m of text.matchAll(/@(?:-webkit-)?keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/gi)){
+  if(names.has(m[1]))continue;const steps=[...m[2].matchAll(/((?:from|to|[\d.]+%)(?:\s*,\s*(?:from|to|[\d.]+%))*)\s*\{([^{}]*)\}/gi)].map(s=>s[1]+'{'+safeDeclarations(s[2])+'}').join('')
+  if(steps){names.set(m[1],tag+'-'+m[1]);frames.push('@keyframes '+tag+'-'+m[1]+'{'+steps+'}')}
+ }
+ if(!names.size)return ''
+ const rename=v=>v.replace(/[\w-]+/g,w=>names.get(w)||w),rest=text.replace(/@(?:-webkit-)?keyframes\s+[\w-]+\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/gi,'')
+ for(const m of rest.matchAll(/\.([A-Za-z][\w-]*)\s*\{([^{}]*)\}/g)){const body=safeDeclarations(m[2],rename);if(/animation/.test(body)){const c=m[1].replace(/^custom-/,'');rules.push(scope+' :is(.'+c+',.custom-'+c+'){display:inline-block;'+body+'}')}}
+ return rules.length?frames.concat(rules).join('\n'):''
+}
+let soundSeq=0;const soundSheets=new Map()
+function reviveSounds(){
+ for(const [el,sheet] of soundSheets)if(!el.isConnected){sheet.remove();soundSheets.delete(el)}
+ for(const row of document.querySelectorAll('#chat .mes[mesid]')){
+  const el=row.querySelector('.mes_text'),m=ctx().chat?.[Number(row.getAttribute('mesid'))];if(!el||!m||m.is_user)continue
+  for(const x of el.querySelectorAll('[style*="animation"]')){const n=String(x.style.animationName||'').trim();if(n.startsWith('sfx-')&&!soundMotions.has(n)&&!String(m.mes).includes('@keyframes '+n))x.style.animationName='sfx-pop'}
+  const raw=String(m.mes||'');if(soundSheets.get(el)?.rvRaw===raw)continue
+  soundSheets.get(el)?.remove();soundSheets.delete(el);if(!raw.includes('@keyframes'))continue
+  const tag=el.dataset.rvSound||='rvs'+(++soundSeq),css=soundCss(raw,'#chat [data-rv-sound="'+tag+'"]',tag);if(!css)continue
+  const sheet=document.createElement('style');sheet.rvRaw=raw;sheet.textContent=css;document.head.append(sheet);soundSheets.set(el,sheet)
+ }
+}
+for(const name of ['APP_READY','CHAT_CHANGED','CHARACTER_MESSAGE_RENDERED','GENERATION_ENDED','MESSAGE_SWIPED','MESSAGE_EDITED','MESSAGE_UPDATED','MORE_MESSAGES_LOADED'])if(E[name])bus.on(E[name],()=>setTimeout(reviveSounds,160))
 for(const name of ['APP_READY','CHAT_CHANGED','CHARACTER_MESSAGE_RENDERED','GENERATION_ENDED','MESSAGE_SWIPED'])if(E[name])bus.on(E[name],()=>setTimeout(cleanRVDisplay,120))
 panel.addEventListener('load',cleanRVDisplay)
 const apiHub=window.ReverieHost;

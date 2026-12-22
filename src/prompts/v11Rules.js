@@ -250,9 +250,10 @@ The narration uses sound words for physical things, exact to what makes each one
 
     onomatoStyled: `<sound>
 The narration uses sound words for physical things, exact to what makes each one: the click of a latch, the thud of something heavy, the hiss of wind.
-Wrap each sound word in one ready-made span and pick the class that matches what the sound physically is: <span class="sfx sfx-spark">fzz-pop</span>
-Classes: sfx-spark (sparks, fire), sfx-slide (rubbing, dragging), sfx-thud (heavy impact), sfx-click (small, sharp), sfx-hiss (air, steam), sfx-drip (water), sfx-boom (blast), sfx-hum (engine, buzz), sfx-crack (breaking), sfx-ring (bells, metal).
-The animation is already built in. Never write CSS, a <style> tag, @keyframes or a class of your own for a sound.
+Every sound word is coloured and animated, and the colour and motion match what the sound physically is and how strong it is: a repeating rub like "shush-shush" slides, a spark flickers fast, a distant rumble shakes slow and heavy.
+Write each one as a single span with an inline style, a fresh colour and timing every time: <span class="sfx" style="color:#ff8a3c;text-shadow:0 0 8px #ff5a1f;animation:sfx-flicker .18s ease-in-out infinite">fzz-pop</span>
+Motions you can name in animation: sfx-flicker, sfx-slide, sfx-drop, sfx-bounce, sfx-pop, sfx-fade, sfx-shake, sfx-swing, sfx-pulse, sfx-wave, sfx-rise, sfx-spin, sfx-stretch, sfx-zap, sfx-glow. Always end with infinite. Colour, size, letter-spacing, text-shadow and speed are yours to choose.
+Inline style only: no <style> tag, no @keyframes and no CSS outside the span.
 </sound>`,
 };
 
