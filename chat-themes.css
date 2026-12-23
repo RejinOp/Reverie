@@ -139,6 +139,13 @@ body[data-rv-chat="anime"] #chat .rv-scene { width: fit-content; max-width: 100%
 #chat .rv-none { margin: 0; font-size: .755rem; color: var(--text-muted, #9aa0a6); }
 #chat .rv-pane progress { width: 100%; height: 7px; accent-color: #f59e0b; }
 
+/* Bonds: sentences after the meters get a full line; the label never breaks. */
+#chat .meg-stat-label { flex: none; }
+#chat .meg-stat:not(.meg-stat-plain) ~ .meg-stat-plain { grid-column: 1 / -1; }
+#chat .meg-stat:not(.meg-stat-plain) ~ .meg-stat-plain .meg-stat-top { justify-content: flex-start; gap: 12px; }
+#chat .meg-stat:not(.meg-stat-plain) ~ .meg-stat-plain .meg-stat-label { width: 3.6em; }
+#chat .meg-stat:not(.meg-stat-plain) ~ .meg-stat-plain .meg-stat-value { font-weight: 500; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+
 /* All tabs in view, and no bright scrollbar where a browser still draws one. */
 #chat .meg-blocks-tabs { flex-wrap: wrap; overflow-x: visible; }
 #chat .meg-blocks-tab { flex: 0 1 auto; }

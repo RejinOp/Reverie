@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.7.0-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.8.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -33,15 +33,18 @@ ok('merged categories carry choices, custom options and prompt edits',()=>{
  s.customOptions={57:{'My focus':'Watch the dog.'}};s.edits={'Universal:64:2:Implicit':{text:'mine'}};s.layers={Chat:{57:['My focus']}};migrate12();
  assert.equal(s.customOptions[23]['My focus'],'Watch the dog.');assert.deepEqual(Array.from(s.layers.Chat[23]),['My focus']);assert.equal(s.edits['Universal:38:2:Observable Only'].text,'mine');s.customOptions={};s.edits={};s.layers={Chat:{}};
 });
-ok('reactions defer to event, character and story at every depth',()=>{
- for(const level of levels){s.layers={Chat:{42:[level]}};const p=compile('','');assert.ok(p.text.includes('Let the event, the character and the story decide'));assert.ok(!/may stay calm|move slowly|stay calm/.test(p.text))}s.layers={Chat:{}};
+ok('feelings move by degrees at every depth, as in Megumin',()=>{
+ for(const level of levels){s.layers={Chat:{42:[level]}};const p=compile('','');assert.ok(/one apology or one kind act does not reset it/.test(p.text));assert.ok(!/forgives in a minute/.test(p.text));assert.ok(!/may stay calm|move slowly|stay calm/.test(p.text))}s.layers={Chat:{}};
 });
-ok('source stories keep the plot moving; others do not get that text',()=>{
- for(const [x,words] of [['Canon Timeline','keep their order and outcome'],['Minor Divergence','smaller outcomes shift'],['Open Timeline','work out the new outcome']])for(const level of levels){
-  s.layers={Chat:{0:['Character Driven'],2:[x],42:[level]}};const p=compile('','');assert.ok(p.turn.includes('running plot'));assert.ok(p.turn.includes(words));assert.ok(!/No obligation to introduce|may stay calm|quiet scene be complete|stay calm and end/.test(p.text),x+level);
- }
- for(const data of [{},{2:['Alternate Universe']}]){s.layers={Chat:data};const p=compile('','');assert.ok(!p.text.includes('running plot'))}
+ok('timeline choices carry no extra rule about source events, for or against',()=>{
+ for(const x of ['Canon Timeline','Minor Divergence','Open Timeline'])for(const level of levels){s.layers={Chat:{0:['Character Driven'],2:[x],42:[level]}};const p=compile('','');assert.ok(!/running plot|Keep the next source events|Do not invent source events/.test(p.text))}
  s.layers={Chat:{}};
+});
+ok('merged blocks replace only the groups they cover, and only while they are on',()=>{
+ s.layers={Chat:{}};s.blockPrefs={};for(const k of ['Cast','World','Continuity','Notebook'])s.blockPrefs[k]={mode:'Integrated'};
+ const on=(...x)=>{host={merged:k=>x.includes(k)};const t=slots();host=null;return ['Cast','World','Continuity','Notebook'].filter(k=>t.includes('<RV_'+k+'>')).join()};
+ assert.equal(on(),'Cast,World,Continuity,Notebook');assert.equal(on('World','Continuity'),'Cast,Notebook');assert.equal(on('Cast'),'World,Continuity,Notebook');assert.equal(on('Cast','World','Continuity'),'Notebook');
+ assert.ok(mergeCard().includes('Bonds'));assert.equal(mergeWanted(),true);hostInfo={chat:true};s.blockPrefs.merge=false;assert.equal(mergeWanted(),false);s.blockPrefs={};hostInfo=null;
 });
 ok('saved copies of the old block defaults follow the new text; edited ones stay',()=>{
  s.blockPrefs={Cast:{mode:'Integrated',instruction:'My own rule',fields:[{name:'Mood',type:'Text'}]}};migrateBlockPrefs();assert.equal(s.blockPrefs.Cast.instruction,'My own rule');assert.equal(s.blockPrefs.Cast.fields.length,1);s.blockPrefs={};
@@ -55,12 +58,12 @@ ok('priority removes only the losing side of a real disagreement',()=>{
  p=run('Megumin');assert.deepEqual(Array.from(p.cuts),[]);assert.ok(!p.text.includes('Event frequency —'));assert.ok(!p.text.includes('Narrator —'));assert.ok(p.text.includes('Prose Style — Natural'));assert.ok(p.text.includes('the engine rule wins'));
  assert.deepEqual(Array.from(s.layers.Chat[26]),['Quiet'],'saved choice is untouched');
  p=run('Megumin',{rvOwners:{26:'Reverie'}});assert.deepEqual(Array.from(p.cuts),['curve']);
- p=run('Reverie',{10:['Established Only'],2:['Minor Divergence']});assert.ok(!p.cuts.includes('invent'),'source stories keep world building');
+ p=run('Reverie',{10:['Established Only']});assert.ok(p.cuts.includes('invent'));
  assert.ok(priorityCard().includes('disagreement'));s.layers={Chat:{}};s.blockPrefs={};
 });
-ok('story changes, growth and time skips are sent; the player can put the card first',()=>{
- s.layers={Chat:{}};s.blockPrefs={};let p=compile('','');assert.ok(p.text.includes('What happened in this chat comes first'));assert.ok(p.text.includes('time skip'));
- hostInfo={chat:true};setPriority('rvChanges','Card');p=compile('','');assert.ok(p.text.includes('keep the card’s personality'));assert.ok(p.text.includes('time skip'));
+ok('the card is the hard rule by default; growth is sent; the player can put the story first',()=>{
+ s.layers={Chat:{}};s.blockPrefs={};let p=compile('','');assert.ok(p.text.includes('The character sheet is a hard rule'));assert.ok(p.text.includes('time skip'));
+ hostInfo={chat:true};setPriority('rvLead','Story');p=compile('','');assert.ok(p.text.includes('What happened in this chat comes first'));assert.ok(p.text.includes('time skip'));
  setPriority('rvOwnership','Megumin',true);assert.equal(ownership(),'Megumin');assert.equal(s.blockPrefs.rvOwnership,undefined);s.blockPrefs={};delete s.ownershipDefault;hostInfo=null;
 });
 ok('backup envelope contains portable Reverie settings only',()=>{
@@ -161,7 +164,7 @@ ok('depth comparison and continuity review produce separate panels',()=>{
 `,sandbox);
 
 function between(a,b){return index.slice(index.indexOf(a),index.indexOf(b,index.indexOf(a)))}
-const statePrefix=`let c={chat:[],chatMetadata:{reverieV2:{aliases:{},identityDecisions:{}}}},ctx=()=>c,generated=new WeakMap(),stateBridge=null;function knownWorldCast(){return {}};`;
+const statePrefix=`let c={chat:[],chatMetadata:{reverieV2:{aliases:{},identityDecisions:{}}}},ctx=()=>c,generated=new WeakMap(),stateBridge=null,merged=()=>false;function knownWorldCast(){return {}};`;
 const stateSource=between('const legacyGroups=','function result(k)')+between('const signature=','function subjectNames(raw)')+between('function normalizeRecordValue','function saveLocal')+between('function memory(prefs','function cleanRVWords')+between('function auditContinuity','function inspectPresetData');
 vm.runInNewContext(statePrefix+stateSource+String.raw`
 let d={key:'Cast',tag:'RV_Cast',mode:'Integrated',frequency:'Changes Only'},m1={mes:'<RV_Cast>Roman Petrov | Mood=Calm | Goal=Work</RV_Cast>'},m2={mes:'The next scene.'};
@@ -201,7 +204,7 @@ const hookSource=between('const frameTurn=','bus.on(E.MESSAGE_RECEIVED')+between
 const hookContext={console,assert,ok,hookPlan,window:{}};
 vm.runInNewContext(hookSource+`
 let nativeRegistry=null,kind='normal',cache='["card","chat"]',connected=true,seq=1,pending=null,auditText='',guide10='',captureId='',context={};
-const estimateText=t=>Math.ceil(String(t||'').length/3.8),snapshotText=arr=>arr.map(x=>x.content).join(' ');const ctx=()=>context,key=()=>cache,megOn=()=>true,app={isActiveRV:()=>true,allowOtherPresets:()=>true,compile:(config)=>({...hookPlan,config,once:'{}',timer:'{}'}),slots:()=>'<RV_Cast>[record]</RV_Cast>',protocol:()=> 'Use canonical names.',keepContext(){}},ui=()=>app,liveBlocks=()=>[{key:'Cast',mode:'Integrated'}],memory=()=>'[["Cast","Roman",{"Goal":"Work"}]]',reconcile10=t=>t.replace(/<rv10_engine>([\\s\\S]*?)<\\/rv10_engine>/g,'$1'),cleanRVWords=t=>t,keep10=()=>{},update=()=>{};
+const estimateText=t=>Math.ceil(String(t||'').length/3.8),snapshotText=arr=>arr.map(x=>x.content).join(' ');const ctx=()=>context,key=()=>cache,megOn=()=>true,app={isActiveRV:()=>true,allowOtherPresets:()=>true,compile:(config)=>({...hookPlan,config,once:'{}',timer:'{}'}),slots:()=>'<RV_Cast>[record]</RV_Cast>',protocol:()=> 'Use canonical names.',keepContext(){}},ui=()=>app,liveBlocks=()=>[{key:'Cast',mode:'Integrated'}],memory=()=>'[["Cast","Roman",{"Goal":"Work"}]]',priorRecords=memory,merged=()=>false,reconcile10=t=>t.replace(/<rv10_engine>([\\s\\S]*?)<\\/rv10_engine>/g,'$1'),cleanRVWords=t=>t,keep10=()=>{},update=()=>{};
 const fixture=()=>[{role:'system',content:'<rv10_engine>Base engine</rv10_engine> <rv10_cast/>'},{role:'system',content:'<rv10_config><config>length</config></rv10_config>'},{role:'assistant',content:'Previous prose <RV_Notebook>private</RV_Notebook>'},{role:'user',content:'<rv10_turn><turn_notes><Blocks><World_State>native</World_State></Blocks></turn_notes></rv10_turn><rv10_format>format</rv10_format><rv10_write/> Write in English only. Keep narration, dialogue and tracker values in English.'}];
 ok('prompt hook sends selected dark guidance and one record envelope',()=>{const m=fixture();apply({messages:m},'normal');const t=m.map(x=>x.content).join(' ');assert.ok(t.includes('Dark Fiction & Themes — Dead Dove'));assert.ok(t.includes('Obsession'));assert.ok(t.includes('<RV_Cast>[record]</RV_Cast>'));assert.ok(t.includes('<World_State>native</World_State>'));assert.ok(!t.includes('<rv10_write/>'));assert.ok(!t.includes('private</RV_Notebook>'));assert.equal((t.match(/<Blocks>/g)||[]).length,1)});
 ok('native fields have a single owning record',()=>{let t=nativeRecordOwnership('<World_State>state</World_State><Bonds>bond</Bonds>');assert.ok(t.includes('World State owns'));assert.ok(t.includes('Bonds owns'));assert.ok(t.includes('do not duplicate numeric scores'))});
@@ -227,7 +230,7 @@ let nativeRegistry=null,kind='normal',cache='["card","chat"]',seq=1,pending=null
 const estimateText=t=>Math.ceil(String(t||'').length/3.8),snapshotText=arr=>arr.map(x=>x.content).join(' ');
 const ctx=()=>context,key=()=>cache,megOn=()=>true,app={isActiveRV:()=>true,allowOtherPresets:()=>true,compile:config=>({...hookPlan,config,once:'{}',timer:'{}'}),slots:()=>selectedSlots,protocol:()=> 'Use canonical names.',keepContext(){}},ui=()=>app;
 const liveBlocks=()=>[{key:'Cast',mode:'Integrated'},{key:'World',mode:'Integrated'},{key:'Continuity',mode:'Integrated'},{key:'Notebook',mode:'Integrated'}];
-const memory=()=>'',reconcile10=t=>t,cleanRVWords=t=>t,keep10=()=>{},update=t=>{lastStatus=t};
+const priorRecords=()=>'',merged=()=>false,memory=()=>'',reconcile10=t=>t,cleanRVWords=t=>t,keep10=()=>{},update=t=>{lastStatus=t};
 const actualTags=['RV_Cast','RV_World','RV_Continuity','RV_Notebook'];
 const nativeParts=['<Scene>\nPresent: Roman\n</Scene>','<World_State>\nLocation: Garden\n</World_State>','<Bonds>\nRoman: neutral\n</Bonds>','<Character_Sheet>\nRoman: healthy\n</Character_Sheet>','<Story_Tracker>\nCurrent goal: travel\n</Story_Tracker>','<Notebook>\nPrivate native record\n</Notebook>'];
 const nativeNotes=thisTurnSection({blocks:blocksSkeletonSplit({splitParts:nativeParts})});
@@ -318,7 +321,7 @@ ok('saved On Demand local data remains readable after Off',()=>{const m={mes:'Pr
 ok('native text tail scanner skips independent Reverie cards',()=>{const render=fs.readFileSync(path.join(root,'src/blocks/render.js'),'utf8');assert.ok(render.includes('node.classList.contains("rv-card")'));});
 ok('mobile diagnostics expose tagged reply counts and independent settings without raw content',()=>{assert.ok(index.includes('count:rawCount(d),saved:d.record'));assert.ok(html.includes('Rebuild chat cards'));assert.ok(html.includes('No saved records. Set the groups you want to Integrated'));});
 ok('leaked sound CSS is removed; other styles and prose stay',()=>{
- const x=preset.extensions.regex_scripts.find(s=>s.scriptName.includes('Sound CSS · display')),k=x.findRegex.lastIndexOf('/'),re=()=>new RegExp(x.findRegex.slice(1,k),x.findRegex.slice(k+1));
+ const x=preset.extensions.regex_scripts.find(s=>s.scriptName.includes('Leaked CSS · display')),k=x.findRegex.lastIndexOf('/'),re=()=>new RegExp(x.findRegex.slice(1,k),x.findRegex.slice(k+1));
  const css='@keyframes spark_flicker {\n0% { opacity: 0.7; transform: scale(0.98); }\n50% { opacity: 1; }\n}\n.sound-spark {\ndisplay: inline-block;\ncolor: #E25822;\n}';
  assert.equal(('It snapped.\n\n'+css+'<span class="sound-spark">fzz-pop</span> went the top.').replace(re(),''),'It snapped.\n\n<span class="sound-spark">fzz-pop</span> went the top.');
  assert.equal(('A <style>'+css+'</style>fzz').replace(re(),''),'A <style>'+css+'</style>fzz');
@@ -332,5 +335,11 @@ ok('Megumin engine text is never removed or swapped',()=>{
  const line='Keep subtext. Characters rarely state intent and never announce what they are hiding. Intent comes out, or a question that is not a real question. Stay.',log=[];assert.equal(f('<rv10_engine>'+line+'</rv10_engine>',['subtext'],log),'Stay.');assert.equal(log.length,0);f('<rv10_engine>My own engine</rv10_engine>',['skip'],log);assert.equal(log.length,1);
  const own=JSON.parse(fs.readFileSync(path.join(root,'Presets/Megumin Suite V11 Universal.json'))),text=preset.prompts.map(p=>p.content||'').join('\n');
  assert.ok(text.includes(own.prompts.find(p=>p.name==='USER').content.trim()));assert.ok(text.includes('answer inside the story'));
+});
+ok('sound and ban texts are Megumin’s own, and preset numbers match',()=>{
+ const own=JSON.parse(fs.readFileSync(path.join(root,'Presets/Megumin Suite V11 Universal.json')));
+ for(const k of ['temperature','top_p','openai_max_context','openai_max_tokens','reasoning_effort','show_thoughts'])assert.equal(preset[k],own[k],k);
+ assert.equal(preset.prompt_order.find(x=>x.character_id===100001).order.find(x=>x.identifier==='megumin-thinking').enabled,true);
+ assert.ok(fs.readFileSync(path.join(root,'src/prompts/v11Rules.js'),'utf8').includes('coloured and animated with HTML and CSS'));
 });
 console.log('Total checks: '+tests.length)

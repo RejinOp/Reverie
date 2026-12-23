@@ -52,16 +52,6 @@ async function editBuiltInList() {
     else toastr.success(original ? "Built-in list set back to the original." : "Built-in list saved.");
 }
 
-// One rule per line. A reply on a single line (an edited, comma-style prompt)
-// is split on commas. Hyphens inside a rule are kept.
-export function parseBanRules(raw) {
-    const lines = String(raw || "").split(/\r?\n/).map(t => t.trim()).filter(Boolean);
-    const parts = lines.length > 1 ? lines : (lines[0] || "").split(",");
-    return [...new Set(parts
-        .map(t => t.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").replace(/["\[\]]/g, "").replace(/[.\s]+$/, "").trim())
-        .filter(t => t.length > 3))];
-}
-
 export function renderBanList(c) {
     c.empty();
     if (!localProfile.banList) localProfile.banList = [];
@@ -243,7 +233,7 @@ export function renderBanList(c) {
         $(this).prop("disabled", true).html(`<i class="fa-solid fa-spinner fa-spin"></i> Analyzing...`);
         let rawResponse = await runWithChomusuke("banList", () => analyzeSlopDirectly(chatText));
         if (rawResponse) {
-            const newPhrases = parseBanRules(rawResponse);
+            const newPhrases = rawResponse.split(/[,*\n-]/).map(t => t.trim().replace(/['"\[\]\.]/g, '')).filter(t => t.length > 3);
             let addedCount = 0;
             newPhrases.forEach(p => { if (!localProfile.banList.includes(p)) { localProfile.banList.push(p); addedCount++; } });
             if (addedCount > 0) { saveProfileToMemory(); renderTags(); toastr.success(`Caught and banned ${addedCount} repetitive phrases!`); } else { toastr.info("No new repetitive phrases found."); }

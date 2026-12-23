@@ -12,7 +12,7 @@
 
 import { localProfile } from "../../core/state.js";
 import { getSidePanelSettings } from "../../sidepanel/panel.js";
-import { worldBlockRequest, blockViaChomusuke, notebookBlockRequest, sceneBlockRequest, customBlockDueNow, worldUpdateMode, notebookCurrentPhase } from "../../state/index.js";
+import { worldBlockRequest, bondsOneRecord, blockViaChomusuke, notebookBlockRequest, sceneBlockRequest, customBlockDueNow, worldUpdateMode, notebookCurrentPhase } from "../../state/index.js";
 import { normalizeCustomBlock, customBlockTags } from "../../state/modules/custom/model.js";
 import { customInfoTag, customFieldNotes, customBlockRules } from "../../state/modules/custom/render.js";
 import { CUSTOM_CHANGES_LINE, CUSTOM_FRESH_FIELDS_LINE } from "../../prompts/customBlocks.js";
@@ -462,6 +462,21 @@ export function meguminStatFields(blockId) {
     return Array.isArray(cfg.fields) ? cfg.fields.filter(f => f && f.label) : [];
 }
 
+// Merged records (Reverie): Bonds also says why someone feels that way and how
+// they treat the player. Added to the user's own fields, never saved into them;
+// a field of the same name wins.
+const BONDS_MERGED_FIELDS = [
+    { id: "rvFeels", label: "Feels", type: "text", hint: "what they honestly feel toward {{user}} now, and the event that last moved it" },
+    { id: "rvTone", label: "Tone", type: "text", hint: "how they now talk to and treat {{user}}" }
+];
+const BONDS_MERGED_RULES = "Feelings move by degrees: a mood continues until something in the story changes it, and one apology or one kind act does not reset it. Tone follows how they feel. Write Feels and Tone every time, a few plain words each; copy them when nothing moved them, and bring them up to date after a time skip.";
+export function meguminBondsFields() {
+    const own = meguminStatFields("bonds");
+    if (!own.length || !bondsOneRecord()) return own;
+    const taken = new Set(own.map(f => String(f.label).trim().toLowerCase()));
+    return [...own, ...BONDS_MERGED_FIELDS.filter(f => !taken.has(f.label.toLowerCase()))];
+}
+
 // Every stat block's declared fields, keyed by block id, for the renderers.
 //
 // The card treatments live in `src/blocks/`, which is below this file and must
@@ -476,7 +491,7 @@ export function meguminStatFields(blockId) {
 export function meguminStatFieldMap() {
     const out = {};
     Object.keys((localProfile && localProfile.statBlocks) || {}).forEach(id => {
-        out[id] = meguminStatFields(id);
+        out[id] = id === "bonds" ? meguminBondsFields() : meguminStatFields(id);
     });
     // Plan 023: custom field blocks, under their own id.
     ((localProfile && localProfile.blockStack && localProfile.blockStack.custom) || []).forEach(b => {
@@ -535,7 +550,7 @@ function editedStatRules(key, fields) {
 
 // The Bonds template: one line per NPC, generated from the field list.
 export function meguminBuildBondsTemplate() {
-    const fields = meguminStatFields("bonds");
+    const fields = meguminBondsFields();
     if (!fields.length) return "";
     const line = fields.map(meguminStatFieldSpec).join(" | ");
     const edited = editedStatRules("bondsRules", fields);
@@ -543,6 +558,7 @@ export function meguminBuildBondsTemplate() {
     return [
         "[One line per named NPC in <Scene>, Here or Remote, plus any NPC whose numbers changed this scene. Nobody else.",
         meguminStatRules(fields, "Bonds", { perSubject: true, notesTag: "Bonds_Now" }),
+        ...(bondsOneRecord() ? [`- ${BONDS_MERGED_RULES}`] : []),
         "- These are feelings, not bodies. Do not describe clothing, posture or location here.]",
         "",
         `[NPC Name]: ${line}`
@@ -552,11 +568,11 @@ export function meguminBuildBondsTemplate() {
 // The same block split for the V11 preset (plan 018): the rules go up top, the
 // skeleton keeps only the line to fill in.
 export function meguminBuildBondsSplit() {
-    const fields = meguminStatFields("bonds");
+    const fields = meguminBondsFields();
     if (!fields.length) return null;
     const edited = editedStatRules("bondsRules", fields);
     return {
-        rules: `## Bonds\n${traced("bondsRules", edited || bondsRulesText(fields))}`,
+        rules: `## Bonds\n${traced("bondsRules", edited || bondsRulesText(fields))}${bondsOneRecord() ? `\n${BONDS_MERGED_RULES}` : ""}`,
         body: `[NPC Name]: ${fields.map(meguminStatFieldSpec).join(" | ")}`
     };
 }

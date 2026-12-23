@@ -30,7 +30,31 @@ export function currentWorldLimits() {
 }
 
 export const PC_FIELDS = ["outfit", "position", "condition", "carrying"];
-export const NPC_FIELDS = ["outfit", "position", "mood", "agenda", "secret"];
+export const NPC_FIELDS = ["outfit", "position", "mood", "agenda", "knows", "age", "secret"];
+
+// Merged records (Reverie): World State also keeps what World & Timeline and
+// Knowledge tracked apart. Feelings stay in Bonds. Added after the texts above, so an edited rule
+// text still gets it. The parser keeps any field it is given.
+let oneRecordNow = false;
+export function setWorldOneRecord(on) { oneRecordNow = on === true; }
+const ONE_RECORD_FIELDS = [
+    ["Knows", "what they found out, or wrongly believe, that will matter later, and how they learned it"],
+    ["Age", "their age now"],
+];
+function withOneRecord(mode, ins) {
+    if (!oneRecordNow) return ins;
+    const rules = [
+        ins.rules,
+        "- Everyone except {{user}} also has these fields, written the same way:",
+        ...ONE_RECORD_FIELDS.map(([name, what]) => `  <Name>.${name}: ${what}`),
+        "- After a time skip, bring Age, Outfit and Agenda up to date for everyone in <Scene>.",
+        "- A promise, a debt or an unanswered question goes in Threads."
+    ].join("\n");
+    const lines = ONE_RECORD_FIELDS.map(([name, what]) => `[NPC Name].${name}: [${what}]`).join("\n");
+    const mark = "(repeat these fields for each character in <Scene>)";
+    const template = mode === "bootstrap" && ins.template.includes(mark) ? ins.template.replace(mark, () => `${lines}\n${mark}`) : ins.template;
+    return { rules, template };
+}
 
 // The slow fields. "Scene only" injection leaves them out, and the prompts
 // frame them as deep currents so the model rarely rewrites them.
@@ -254,7 +278,7 @@ export function worldPromptDefault(mode, part) {
 function worldInstructions(mode) {
     const base = builtinWorldInstructions(mode, limitsNow);
     const keys = WORLD_PROMPT_KEYS[mode === "bootstrap" ? "bootstrap" : "update"];
-    return { rules: editable(keys.rules, base.rules, limitsNow), template: editable(keys.template, base.template, limitsNow) };
+    return withOneRecord(mode, { rules: editable(keys.rules, base.rules, limitsNow), template: editable(keys.template, base.template, limitsNow) });
 }
 
 function builtinWorldInstructions(mode, lim) {

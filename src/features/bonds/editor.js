@@ -12,7 +12,7 @@
 import { Popup, POPUP_TYPE, getContext, substituteParams } from "../../st.js";
 import { statsState, statsEdit, statBlockOn } from "../../state/index.js";
 import { parseStatValue, statKey } from "../../state/modules/stats/parse.js";
-import { meguminStatFields } from "../blocks/registry.js";
+import { meguminStatFields, meguminBondsFields } from "../blocks/registry.js";
 import { meguminScheduleBlocksRefresh } from "../blocks/chat.js";
 import { confirmPopup } from "../../ui/controls.js";
 
@@ -22,7 +22,7 @@ const sub = t => { try { return substituteParams(t); } catch (e) { return t; } }
 
 // The configured fields first (in their order), then any the model added.
 function fieldList(onFile, blockId) {
-    const cfg = meguminStatFields(blockId).map(f => ({ key: statKey(f.label), label: f.label, cfg: f }));
+    const cfg = (blockId === "bonds" ? meguminBondsFields() : meguminStatFields(blockId)).map(f => ({ key: statKey(f.label), label: f.label, cfg: f }));
     const extra = Object.entries(onFile || {})
         .filter(([k]) => !cfg.some(c => c.key === k))
         .map(([k, f]) => ({ key: k, label: f.label, cfg: null }));
@@ -152,7 +152,7 @@ export async function openStatsEditor({ view = "bonds" } = {}) {
             const name = String($(this).val() || "").trim();
             if (!name) return;
             // Starts at the configured starting values.
-            const fields = meguminStatFields("bonds")
+            const fields = meguminBondsFields()
                 .filter(f => f.type === "meter" || f.type === "number")
                 .map(f => {
                     const start = f.start !== undefined ? f.start : 0;

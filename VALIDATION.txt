@@ -1,4 +1,4 @@
-Reverie 2.7.0-beta
+Reverie 2.8.2-beta
 
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
@@ -7,12 +7,13 @@ PASS old studio selections migrate to merged settings
 PASS legacy character flags migrate to separate relationship conduct
 PASS legacy relationship prompt edits and custom choices migrate with their category
 PASS merged categories carry choices, custom options and prompt edits
-PASS reactions defer to event, character and story at every depth
-PASS source stories keep the plot moving; others do not get that text
+PASS feelings move by degrees at every depth, as in Megumin
+PASS timeline choices carry no extra rule about source events, for or against
+PASS merged blocks replace only the groups they cover, and only while they are on
 PASS saved copies of the old block defaults follow the new text; edited ones stay
 PASS chat look is saved per chat or as the default
 PASS priority removes only the losing side of a real disagreement
-PASS story changes, growth and time skips are sent; the player can put the card first
+PASS the card is the hard rule by default; growth is sent; the player can put the story first
 PASS backup envelope contains portable Reverie settings only
 PASS model detection reports its evidence without claiming capability testing
 PASS per-character moral, conduct and attachment overrides compile independently
@@ -56,7 +57,7 @@ PASS paired preset slots and English defaults valid
 PASS regexes compile and handle truncated notes and notebooks
 PASS installation diagnostics recognize the paired preset and bundled regex
 PASS installation diagnostics handle disabled anchors and invalid duplicate regexes
-54 regression checks passed
+55 regression checks passed
 PASS prompt hook sends selected dark guidance and one record envelope
 PASS native fields have a single owning record
 PASS unframed V11 exact anchors become paired frames
@@ -99,4 +100,5 @@ PASS native text tail scanner skips independent Reverie cards
 PASS mobile diagnostics expose tagged reply counts and independent settings without raw content
 PASS leaked sound CSS is removed; other styles and prose stay
 PASS Megumin engine text is never removed or swapped
-Total checks: 96
+PASS sound and ban texts are Megumin’s own, and preset numbers match
+Total checks: 98

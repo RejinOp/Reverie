@@ -265,7 +265,7 @@ export function npcReactionRule() {
     const lines = [];
     if (now.length) {
         lines.push(`${now.join(" and ")} must follow the story. After each scene, look at what {{user}} did or said that this character saw, heard about, or was helped or hurt by. If it moved how they feel, in either direction, write ~ ${now.join(" and ~ ")} with the new state and the event that caused it. This covers new dislike, hurt, distrust and fear as much as new trust, fondness and love.`);
-        lines.push("How far and how fast it moves depends on the event, their history and who they are: some people turn on a single act, others barely move. Mixed feelings are allowed. When nothing moved them, write nothing.");
+        lines.push("Feelings change by degrees. A mood continues until something in the story changes it, and one apology or one kind act does not reset it. Mixed feelings are allowed. When nothing moved them, write nothing.");
     }
     if (label("voice")) lines.push(`${label("voice")} changes only when the character now speaks differently in a lasting way, such as going cold, dropping formality, picking up a word, or losing their temper more easily. Then write one ~ ${label("voice")} line with the whole card on that line, keeping every part that is still true.`);
     if (lines.length) lines.push("Write the next replies from the newest version on file.");

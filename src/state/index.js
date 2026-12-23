@@ -46,7 +46,7 @@ import {
     renderWorldForPrompt, renderWorldInstructions, renderWorldCard, findReturning, isEmptyWorld, describeWorldChange,
     renderWorldExtractPrompt
 } from "./modules/world/render.js";
-import { setWorldLimits } from "./modules/world/render.js";
+import { setWorldLimits, setWorldOneRecord } from "./modules/world/render.js";
 
 // Settings only: the state itself lives in the chat file, never in settings.json.
 export const WORLD_SETTINGS_DEFAULTS = {
@@ -67,6 +67,7 @@ export const WORLD_SETTINGS_DEFAULTS = {
 export function worldSettings() {
     // The prompts read the limits from here, so they are set before any render.
     setWorldLimits(worldLimits());
+    setWorldOneRecord(worldOneRecord());
     return { ...WORLD_SETTINGS_DEFAULTS, ...((localProfile && localProfile.worldState) || {}) };
 }
 
@@ -157,6 +158,23 @@ function knownNamesForReader() {
 export function worldWritesFull() {
     return worldSettings().writeMode === "full";
 }
+
+const mergeWanted = () => typeof window !== "undefined" && window.ReverieHost?.mergeWanted?.() === true;
+/**
+ * Merged records (Reverie): two blocks instead of four that overlap.
+ * World State also carries World & Timeline and Knowledge, while it is on and
+ * written automatically.
+ */
+export function worldOneRecord() {
+    return worldEnabled()
+        && !(localProfile.worldState && localProfile.worldState.updateMode === "manual")
+        && mergeWanted();
+}
+/** Bonds also carries Cast & Relationships, while Bonds is on. */
+export function bondsOneRecord() {
+    return Boolean(localProfile && localProfile.blockStack && (localProfile.blockStack.order || []).includes("bonds")) && mergeWanted();
+}
+if (typeof window !== "undefined") window.ReverieMerged = () => ({ world: worldOneRecord(), bonds: bondsOneRecord() });
 
 /** The World State block is switched on in the block stack. */
 export function worldEnabled() {

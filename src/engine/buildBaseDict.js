@@ -167,7 +167,7 @@ export function buildBaseDict(isTokenCount = false) {
     if (localProfile.onomatopoeia && localProfile.onomatopoeia.enabled) {
         let onoRule = `- Narration must utilize onomatopoeia. Use precise, context-specific phonetic representations for physical interactions (e.g., the click of a latch, the thud of a heavy object, the soughing of wind) rather than abstract descriptions of sound.`;
         if (localProfile.onomatopoeia.useStyling) {
-            onoRule += `\nEvery sound word is coloured and animated, and the colour and motion match what the sound physically is and how strong it is: a repeating rub like "shush-shush" slides, a spark flickers fast, a distant rumble shakes slow and heavy.\nWrite each one as a single span with an inline style, a fresh colour and timing every time: <span class="sfx" style="color:#ff8a3c;text-shadow:0 0 8px #ff5a1f;animation:sfx-flicker .18s ease-in-out infinite">fzz-pop</span>\nMotions you can name in animation: sfx-flicker, sfx-slide, sfx-drop, sfx-bounce, sfx-pop, sfx-fade, sfx-shake, sfx-swing, sfx-pulse, sfx-wave, sfx-rise, sfx-spin, sfx-stretch, sfx-zap, sfx-glow. Always end with infinite. Colour, size, letter-spacing, text-shadow and speed are yours to choose.\nInline style only: no <style> tag, no @keyframes and no CSS outside the span.`;
+            onoRule += `\nAll onomatopoeic words must animated and colored using HTML and CSS. The selected style tag and color must objectively correspond to the physical nature or movement of the sound produced; for example, a repetitive friction sound such as "shush-shush" must utilize a sliding animation tag to represent the physical action.`;
         }
         onoBuiltin = onoRule;
         dict["[[onomato]]"] = onoRule;

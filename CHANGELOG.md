@@ -1,3 +1,26 @@
+# 2.8.2-beta — two blocks
+
+- The single record is now two blocks. World State keeps the world and what World & Timeline and Knowledge tracked (ages, what each person knows). Bonds keeps feelings: its own numbers, plus Feels and Tone in place of Cast & Relationships.
+- Each side merges only while its Megumin block is on, so nothing is lost when one is off. Private Notebook is no longer part of the merge.
+- Sentences in the Bonds card get a full line.
+- The 2.8.0-beta preset is unchanged.
+
+# 2.8.1-beta
+
+- Remove the added line that told the model not to invent source events. The 2.8.0-beta preset is unchanged, so it does not need importing again.
+
+# 2.8.0-beta — closer to Megumin, one record
+
+- Paired preset: every number and the thinking steps now match Megumin V11 (temperature 0.9, top P 0.95, context 2,000,000, response 20,000, reasoning effort high, thinking shown).
+- Feelings follow Megumin's rule: a mood lasts until the story changes it, and one apology or one kind act does not reset it. Change is by degrees, in the core text, the NPC Bank and the records.
+- The character sheet is the hard rule by default. Story first is still a choice in Priority.
+- Removed the source-story instructions from 2.6.2. Events come from the card, the lorebook and the chat.
+- One record: World State also keeps Bond, Tone, Knows and Age. Bonds, Cast, World & Timeline and Knowledge are no longer asked for while it is on. Earlier Bonds and records are handed over on the first reply. Blocks has a switch back to separate records, and they are used by themselves when World State is off or manual.
+- Sound words and the ban list use Megumin's own text again. The scene bar reads World State.
+- The leaked CSS scripts now only touch CSS that arrived without a style tag, which is the one case where SillyTavern shows it as text. Working sounds are left alone, in the display and in the history.
+
+Tested in SillyTavern 1.20.1 with a scripted local model: startup, preset import, prompt, World State updates, cards and sounds, next to an unmodified Megumin install. Not tested with a real model or on a physical phone.
+
 # 2.7.0-beta — priority, change and growth
 
 - Overview has a Priority card. Keep both removes nothing. Reverie first removes the Megumin rule your choice disagrees with. Megumin first keeps the rule and does not send that choice. It covers nine named disagreements, lists the ones active now, can differ per setting, and saves per chat or for all chats. Saved choices are never deleted.
