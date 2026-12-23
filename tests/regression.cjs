@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.6.1-beta.json')));
+const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.join(root,'panel.html'),'utf8'),index=fs.readFileSync(path.join(root,'reverie-engine.js'),'utf8'),preset=JSON.parse(fs.readFileSync(path.join(root,'Presets/Reverie-2.7.0-beta.json')));
 const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
 const fake=new Proxy(function(){},{get:(t,k)=>k==='value'?'':k==='querySelectorAll'?()=>[]:k==='then'?undefined:fake,apply:()=>fake});
 const tests=[];
@@ -33,13 +33,36 @@ ok('merged categories carry choices, custom options and prompt edits',()=>{
  s.customOptions={57:{'My focus':'Watch the dog.'}};s.edits={'Universal:64:2:Implicit':{text:'mine'}};s.layers={Chat:{57:['My focus']}};migrate12();
  assert.equal(s.customOptions[23]['My focus'],'Watch the dog.');assert.deepEqual(Array.from(s.layers.Chat[23]),['My focus']);assert.equal(s.edits['Universal:38:2:Observable Only'].text,'mine');s.customOptions={};s.edits={};s.layers={Chat:{}};
 });
-ok('human-scale guidance reaches the prompt at every depth and pacing is always natural',()=>{
- for(const level of levels){s.layers={Chat:{42:[level]}};const p=compile('','');assert.ok(p.text.includes('people, not performances'));assert.equal(p.flags.natural,true)}s.layers={Chat:{}};
+ok('reactions defer to event, character and story at every depth',()=>{
+ for(const level of levels){s.layers={Chat:{42:[level]}};const p=compile('','');assert.ok(p.text.includes('Let the event, the character and the story decide'));assert.ok(!/may stay calm|move slowly|stay calm/.test(p.text))}s.layers={Chat:{}};
+});
+ok('source stories keep the plot moving; others do not get that text',()=>{
+ for(const [x,words] of [['Canon Timeline','keep their order and outcome'],['Minor Divergence','smaller outcomes shift'],['Open Timeline','work out the new outcome']])for(const level of levels){
+  s.layers={Chat:{0:['Character Driven'],2:[x],42:[level]}};const p=compile('','');assert.ok(p.turn.includes('running plot'));assert.ok(p.turn.includes(words));assert.ok(!/No obligation to introduce|may stay calm|quiet scene be complete|stay calm and end/.test(p.text),x+level);
+ }
+ for(const data of [{},{2:['Alternate Universe']}]){s.layers={Chat:data};const p=compile('','');assert.ok(!p.text.includes('running plot'))}
+ s.layers={Chat:{}};
 });
 ok('saved copies of the old block defaults follow the new text; edited ones stay',()=>{
  s.blockPrefs={Cast:{mode:'Integrated',instruction:'My own rule',fields:[{name:'Mood',type:'Text'}]}};migrateBlockPrefs();assert.equal(s.blockPrefs.Cast.instruction,'My own rule');assert.equal(s.blockPrefs.Cast.fields.length,1);s.blockPrefs={};
 });
 ok('chat look is saved per chat or as the default',()=>{hostInfo={chat:true};s.blockPrefs={};setChatTheme('Novel');assert.equal(s.blockPrefs.chatTheme,'Novel');setChatTheme('RPG',true);assert.equal(themeNow(),'RPG');assert.equal(s.blockPrefs.chatTheme,undefined);setChatTheme('nope');assert.equal(themeNow(),'RPG');hostInfo=null;delete s.chatThemeDefault});
+ok('priority removes only the losing side of a real disagreement',()=>{
+ const base={26:['Quiet'],17:['Objective'],12:['Short'],4:['Natural']};
+ const run=(owner,extra={})=>{s.layers={Chat:{...structuredClone(base),...extra}};s.blockPrefs={rvOwnership:owner};return compile('','')};
+ let p=run('Auto');assert.deepEqual(Array.from(p.cuts),[]);assert.ok(p.text.includes('Event frequency'));assert.ok(p.decisions.some(x=>x.includes('no priority set')));
+ p=run('Reverie');assert.deepEqual(Array.from(p.cuts),['curve','commentary']);assert.ok(p.text.includes('Event frequency — Quiet'));
+ p=run('Megumin');assert.deepEqual(Array.from(p.cuts),[]);assert.ok(!p.text.includes('Event frequency —'));assert.ok(!p.text.includes('Narrator —'));assert.ok(p.text.includes('Prose Style — Natural'));assert.ok(p.text.includes('the engine rule wins'));
+ assert.deepEqual(Array.from(s.layers.Chat[26]),['Quiet'],'saved choice is untouched');
+ p=run('Megumin',{rvOwners:{26:'Reverie'}});assert.deepEqual(Array.from(p.cuts),['curve']);
+ p=run('Reverie',{10:['Established Only'],2:['Minor Divergence']});assert.ok(!p.cuts.includes('invent'),'source stories keep world building');
+ assert.ok(priorityCard().includes('disagreement'));s.layers={Chat:{}};s.blockPrefs={};
+});
+ok('story changes, growth and time skips are sent; the player can put the card first',()=>{
+ s.layers={Chat:{}};s.blockPrefs={};let p=compile('','');assert.ok(p.text.includes('What happened in this chat comes first'));assert.ok(p.text.includes('time skip'));
+ hostInfo={chat:true};setPriority('rvChanges','Card');p=compile('','');assert.ok(p.text.includes('keep the card’s personality'));assert.ok(p.text.includes('time skip'));
+ setPriority('rvOwnership','Megumin',true);assert.equal(ownership(),'Megumin');assert.equal(s.blockPrefs.rvOwnership,undefined);s.blockPrefs={};delete s.ownershipDefault;hostInfo=null;
+});
 ok('backup envelope contains portable Reverie settings only',()=>{
  s.layers={Global:{1:['Faithful']},Chat:{74:['Red flag']}};s.profiles=[{name:'Test',data:{1:['Faithful']}}];
  const backup=backupObject();assert.equal(backup.format,'reverie-suite-backup');assert.equal(backup.schema,1);assert.ok(backup.settings.layers.Chat);assert.ok(!Object.hasOwn(backup.settings,'bg'));
@@ -302,5 +325,12 @@ ok('leaked sound CSS is removed; other styles and prose stay',()=>{
  const api=vm.runInNewContext(between('const soundProps=','let soundSeq=0')+';({soundCss})',{}),out=api.soundCss(css+'.sound-spark{position:fixed;background:url(http://x);animation: spark_flicker .15s infinite}','#s','t1');
  assert.ok(out.includes('@keyframes t1-spark_flicker'));assert.ok(out.includes('animation:t1-spark_flicker .15s infinite'));assert.ok(!/position|url|http/.test(out));assert.equal(api.soundCss('no css','#s','t2'),'');
  for(const keep of ['<style>body{color:red} '+css+' .card{margin:0}</style><div class="card">x</div>','He said { nothing } at all. It cost .50 { maybe }.'])assert.equal(keep.replace(re(),''),keep);
+});
+ok('Megumin engine text is never removed or swapped',()=>{
+ const f=vm.runInNewContext(between('const engineCuts=','\n\n\ncss.textContent')+';reconcile10',{}),dir=path.join(root,'data/modes');
+ for(const file of ['v11.js','v11taina.js']){const src=fs.readFileSync(path.join(dir,file),'utf8');assert.equal(f('<rv10_engine>\n'+src.trim()+'\n</rv10_engine>'),src.trim())}
+ const line='Keep subtext. Characters rarely state intent and never announce what they are hiding. Intent comes out, or a question that is not a real question. Stay.',log=[];assert.equal(f('<rv10_engine>'+line+'</rv10_engine>',['subtext'],log),'Stay.');assert.equal(log.length,0);f('<rv10_engine>My own engine</rv10_engine>',['skip'],log);assert.equal(log.length,1);
+ const own=JSON.parse(fs.readFileSync(path.join(root,'Presets/Megumin Suite V11 Universal.json'))),text=preset.prompts.map(p=>p.content||'').join('\n');
+ assert.ok(text.includes(own.prompts.find(p=>p.name==='USER').content.trim()));assert.ok(text.includes('answer inside the story'));
 });
 console.log('Total checks: '+tests.length)

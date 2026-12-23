@@ -1,4 +1,4 @@
-Reverie 2.6.1-beta
+Reverie 2.7.0-beta
 
 PASS 805 internal import references
 PASS single native bridge, English source and runtime file references
@@ -7,9 +7,12 @@ PASS old studio selections migrate to merged settings
 PASS legacy character flags migrate to separate relationship conduct
 PASS legacy relationship prompt edits and custom choices migrate with their category
 PASS merged categories carry choices, custom options and prompt edits
-PASS human-scale guidance reaches the prompt at every depth and pacing is always natural
+PASS reactions defer to event, character and story at every depth
+PASS source stories keep the plot moving; others do not get that text
 PASS saved copies of the old block defaults follow the new text; edited ones stay
 PASS chat look is saved per chat or as the default
+PASS priority removes only the losing side of a real disagreement
+PASS story changes, growth and time skips are sent; the player can put the card first
 PASS backup envelope contains portable Reverie settings only
 PASS model detection reports its evidence without claiming capability testing
 PASS per-character moral, conduct and attachment overrides compile independently
@@ -53,7 +56,7 @@ PASS paired preset slots and English defaults valid
 PASS regexes compile and handle truncated notes and notebooks
 PASS installation diagnostics recognize the paired preset and bundled regex
 PASS installation diagnostics handle disabled anchors and invalid duplicate regexes
-51 regression checks passed
+54 regression checks passed
 PASS prompt hook sends selected dark guidance and one record envelope
 PASS native fields have a single owning record
 PASS unframed V11 exact anchors become paired frames
@@ -95,4 +98,5 @@ PASS saved On Demand local data remains readable after Off
 PASS native text tail scanner skips independent Reverie cards
 PASS mobile diagnostics expose tagged reply counts and independent settings without raw content
 PASS leaked sound CSS is removed; other styles and prose stay
-Total checks: 92
+PASS Megumin engine text is never removed or swapped
+Total checks: 96

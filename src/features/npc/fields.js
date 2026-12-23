@@ -90,7 +90,7 @@ export const NPC_DEFAULT_FIELDS = [
         id: "age", label: "Age", type: "text", system: "vitals",
         icon: "fa-cake-candles", color: "#e5e7eb",
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         placeholder: "#"
     },
     {
@@ -119,7 +119,7 @@ export const NPC_DEFAULT_FIELDS = [
         id: "whereToFind", label: "Where to Find Them", type: "text",
         icon: "fa-map-location-dot", color: "#34d399",
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         // Reworded away from the old "NEVER use temporary scene locations like
         // the PC's bed" phrasing. Naming the failure made it available; asking
         // for an ordinary future weekday makes the current scene structurally
@@ -131,14 +131,14 @@ export const NPC_DEFAULT_FIELDS = [
         id: "appearance", label: "Appearance", type: "longtext",
         icon: "fa-eye", color: "#a78bfa",
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         placeholder: "2–3 sentences a reader can picture: build, face, hair, distinguishing marks, how they carry themselves"
     },
     {
         id: "imageTags", label: "Image Tags", type: "text", system: "imageTags",
         icon: "fa-tags", color: "#f472b6",
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         placeholder: "Booru-style appearance tags — see image_tag_rule. Body and face only.",
         hint: "Sent to ComfyUI, withheld from the model's text so it does not copy the tag syntax into prose."
     },
@@ -164,7 +164,7 @@ export const NPC_DEFAULT_FIELDS = [
         icon: "fa-people-group", color: "#fbbf24",
         ownLine: true,
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         itemFormat: "[Name] — [Relationship] | [Age, status, current dynamic in one line]",
         placeholder: "2–5 people. At least one must be off-screen and unknown to the story — a mother, an ex, a childhood friend, a rival. These are plot seeds, not flavour."
     },
@@ -173,7 +173,7 @@ export const NPC_DEFAULT_FIELDS = [
         icon: "fa-masks-theater", color: "#f472b6",
         ownLine: true,
         fixed: true,
-        persistent: true, updatable: false,
+        persistent: true, updatable: true,
         itemFormat: "Defining traits: [2–3 contradictions shown as behaviour, not labels]",
         placeholder: "One line each for defining traits, core flaw (the thing that gets them in trouble), core fear (what they protect against), and tell (a physical or verbal sign when lying, nervous or attracted)."
     },
@@ -265,11 +265,21 @@ export function npcReactionRule() {
     const lines = [];
     if (now.length) {
         lines.push(`${now.join(" and ")} must follow the story. After each scene, look at what {{user}} did or said that this character saw, heard about, or was helped or hurt by. If it moved how they feel, in either direction, write ~ ${now.join(" and ~ ")} with the new state and the event that caused it. This covers new dislike, hurt, distrust and fear as much as new trust, fondness and love.`);
-        lines.push("Keep the change the size of the event: a small kindness or insult moves things a little, a betrayal or a rescue can move them a lot. Old feelings do not vanish, and mixed feelings are allowed. When nothing moved them, write nothing.");
+        lines.push("How far and how fast it moves depends on the event, their history and who they are: some people turn on a single act, others barely move. Mixed feelings are allowed. When nothing moved them, write nothing.");
     }
     if (label("voice")) lines.push(`${label("voice")} changes only when the character now speaks differently in a lasting way, such as going cold, dropping formality, picking up a word, or losing their temper more easily. Then write one ~ ${label("voice")} line with the whole card on that line, keeping every part that is still true.`);
     if (lines.length) lines.push("Write the next replies from the newest version on file.");
     return lines.join("\n");
+}
+
+// Fields that move with time and lasting events.
+export const NPC_GROWTH_FIELDS = ["age", "role", "whereToFind", "appearance", "imageTags", "voice", "innerCircle", "personality"];
+
+/** The rule that ages a dossier with the story, or "". */
+export function npcGrowthRule() {
+    const names = npcUpdatableFields().filter(f => NPC_GROWTH_FIELDS.includes(f.id)).map(f => f.label);
+    if (!names.length) return "";
+    return `${names.join(", ")} move with time and with lasting events. After a time skip, a birthday, a new school year or a long stretch of story time, and after an event that leaves a mark (an injury, a haircut, a move, a new job or rank, a loss, a real change of character), write the new value of every one of them that is no longer true, for each character in the scene who has a dossier. Someone who was away gets this when they next appear. Leave alone whatever time or the event did not touch.`;
 }
 
 // Which operations make sense on a field, derived from its type rather than
@@ -282,7 +292,7 @@ export function npcReactionRule() {
 // edit here.
 export function npcFieldOps(f) {
     if (!f || !f.updatable) return [];
-    if (f.id === "voice") return ["~"]; // one card, rewritten whole
+    if (["voice", "appearance"].includes(f.id)) return ["~"]; // one text, rewritten whole
     return (f.type === "list" || f.type === "longtext") ? ["+", "-", "~"] : ["~"];
 }
 
@@ -471,6 +481,8 @@ export function npcBuildUpdateRules() {
     }
     const reaction = npcReactionRule();
     if (reaction) lines.push("", "  reactions_to_the_pc: >", ...reaction.split("\n").map(l => "    " + l));
+    const growth = npcGrowthRule();
+    if (growth) lines.push("", "  time_and_growth: >", "    " + growth);
     if (locked.length) {
         lines.push("", "  locked_fields: >", `    Never touch ${locked.map(f => f.label).join(", ")}. Those are written once and fixed.`);
     }
@@ -502,6 +514,6 @@ export function npcBuildUpdatePromptSplit() {
         multi: updatable.filter(f => npcFieldOps(f).length > 1).map(label),
         locked: npcBodyFields().filter(f => !f.updatable && f.system !== "imageTags").map(label),
         template: npcBuildUpdateTemplate(),
-        reaction: npcReactionRule(),
+        reaction: [npcReactionRule(), npcGrowthRule()].filter(Boolean).join("\n"),
     });
 }

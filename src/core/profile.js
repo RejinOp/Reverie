@@ -493,6 +493,13 @@ export function initProfile() {
             localProfile.npcBank.reactiveFields = true;
         }
 
+        // 2.7: people grow. Also done once, for the same reason.
+        if (!localProfile.npcBank.growthFields) {
+            const growing = new Set(NPC_DEFAULT_FIELDS.filter(f => f.updatable).map(f => f.id));
+            localProfile.npcBank.fields.forEach(f => { if (f && growing.has(f.id)) f.updatable = true; });
+            localProfile.npcBank.growthFields = true;
+        }
+
         const npcDefaultById = new Map(NPC_DEFAULT_FIELDS.map(f => [f.id, f]));
         localProfile.npcBank.fields.forEach(f => {
             const def = npcDefaultById.get(f && f.id);

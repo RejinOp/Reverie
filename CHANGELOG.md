@@ -1,3 +1,26 @@
+# 2.7.0-beta — priority, change and growth
+
+- Overview has a Priority card. Keep both removes nothing. Reverie first removes the Megumin rule your choice disagrees with. Megumin first keeps the rule and does not send that choice. It covers nine named disagreements, lists the ones active now, can differ per setting, and saves per chat or for all chats. Saved choices are never deleted.
+- When the story changes someone: Story first (default) or Card first.
+- Time passing moves everyone on: age, body, skills, voice, rank, relationships.
+- NPC Bank: Age, Where to Find Them, Appearance, Image Tags, Inner Circle and Personality can now be updated after time skips and lasting events. Background, Canon Lock, Sex and Orientation stay locked. Applied once to saved field lists.
+- Cast & Relationships has an Age field and refreshes outdated fields after a time skip.
+- New paired preset Reverie-2.7.0-beta (same prompts as 2.6.3).
+
+# 2.6.3-beta — Megumin untouched, reactions that fit
+
+- Megumin's engine text always reaches the model word for word. Reverie choices no longer remove or swap its lines; a chosen preference states that it wins where the two differ.
+- Restore Megumin's opening message and closing line in the paired preset.
+- Remove the quiet-pace and slow-feelings rules. The event, the character and the story now decide how fast, how strong and how open a reaction is. The original core text is back.
+- New paired preset Reverie-2.6.3-beta.
+
+# 2.6.2-beta — source stories move, thinking as before
+
+- With Canon Timeline, Minor Divergence or Open Timeline (both Anime profiles), an existing manga, anime, novel or game is the running plot: its events arrive on time without being asked for, ages and abilities match the point in the timeline, and the player's actions change what they touch.
+- Those stories no longer get the lines that told the model to leave scenes quiet, and keep Megumin's own tension curve. Its world-building rule now starts from the source.
+- Thinking steps are off again with their original text, and the response limit is back to 4096.
+- New paired preset Reverie-2.6.2-beta.
+
 # 2.6.1-beta — living sound words
 
 - Animated sound words loop again. The model chooses colour, size, glow, speed and one of 15 motions inline, so each sound looks different without writing CSS blocks.

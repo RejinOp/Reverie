@@ -1,4 +1,4 @@
-# Reverie Suite 2.6.1-beta
+# Reverie Suite 2.7.0-beta
 
 A single SillyTavern extension combining Reverie's preference and record system with the actual Megumin Suite 11.5 engine. The upstream runtime modules are bundled locally; no separate Megumin installation is required. This is an integration beta, not a production-tested release.
 
@@ -7,14 +7,14 @@ A single SillyTavern extension combining Reverie's preference and record system 
 1. Back up your SillyTavern user data, extension settings, presets, and chats. Export custom profiles if desired.
 2. **Disable both standalone Megumin Suite and standalone Reverie before installing this build.** Do not delete their data or presets while testing. Refresh after disabling. Loading both engines could otherwise register duplicate prompt hooks or background workers.
 3. Install this repository as a third-party SillyTavern extension (Extensions → Install Extension, using your own repo URL). To use the Chat ZIP locally, extract the `Reverie-Suite/` folder into the same third-party extension directory where your previous extensions are installed. Put it alongside other extensions, not inside Megumin's folder. On a phone accessing a remote ST server, install on the server, not on the phone.
-4. Import `Presets/Reverie-2.6.1-beta.json` from **AI Response Configuration → Import Preset**. Select it from the Chat Completion preset menu. Check Extensions → Regex for the bundled scripts, and avoid enabling duplicate scripts from old Reverie or Megumin presets for this preset.
+4. Import `Presets/Reverie-2.7.0-beta.json` from **AI Response Configuration → Import Preset**. Select it from the Chat Completion preset menu. Check Extensions → Regex for the bundled scripts, and avoid enabling duplicate scripts from old Reverie or Megumin presets for this preset.
 5. Reload SillyTavern. Open the moon button. Profiles is the second entry. Enable the story-record groups that you want in Blocks; choose the Integrated mode for model-written records. A group set to Display Only does not ask the model to produce new data. On Demand is a separate confirmed request.
 6. In Overview → Engine tools, use Engine & story config to configure the original Megumin engine, and Model loadouts to open its actual model setup. Do not confuse the native loadout (which can configure engine knobs) with the Reverie family guide (which changes writing guidance only).
 7. Continue an existing chat or test a new chat. Check Prompt Inspector after a response for the assembled text and status. Verify a reply has the requested records and that the state editor is readable.
 
-### Updating to 2.6.1-beta
+### Updating to 2.7.0-beta
 
-Back up first. Replace the extension folder, import `Presets/Reverie-2.6.1-beta.json`, select it, and reload. The new preset is required for the thinking steps and pacing line. Pick a look in Overview → Chat look. See CHANGELOG.md for everything that changed.
+Back up first. Replace the extension folder, import `Presets/Reverie-2.7.0-beta.json`, select it, and reload. The new preset is required for the thinking steps and pacing line. Pick a look in Overview → Chat look. See CHANGELOG.md for everything that changed.
 
 ### 2.4.2-beta: Prompt integration fix
 

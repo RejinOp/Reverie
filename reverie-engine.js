@@ -1,4 +1,4 @@
-// Reverie 2.6.1-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.7.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -39,7 +39,7 @@ function history(){return ctx().chat.filter(m=>!m.is_system&&typeof m.mes==='str
 function closePanel(){if(nativeOpen){apiHub.beforeNavigate();return}showPanel(false);dot.style.setProperty('display','block','important');dot.style.visibility='visible';dot.style.opacity='1'}
 window.ReverieHost={load,save,history,closePanel};
 dot.onclick=()=>{dot.style.setProperty('display','none','important');showPanel(true);fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.6.1-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.7.0-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -168,7 +168,7 @@ function apply(data,type){
  const beforeTokens=estimateText(snapshotText(chat))
  const working=new Map()
  const get=m=>working.get(m)??m.content
- for(const m of system)if(m.content.includes('<rv10_engine>'))working.set(m,reconcile10(m.content,plan.flags,plan.decisions))
+ for(const m of system)if(m.content.includes('<rv10_engine>'))working.set(m,reconcile10(m.content,plan.cuts,plan.decisions))
  if(cfg)working.set(cfg,get(cfg).replace(frameSettings,()=>plan.config))
  if(cast)working.set(cast,get(cast).replace('<rv10_cast/>',()=>plan.cast))
  const match=turn.content.match(frameTurn)
@@ -208,11 +208,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+recordMerge.tags.length+' records verified · '+(recordMerge.mode==='shared'?'shared Megumin envelope':'standalone envelope'):'Records paused · '+(recordMerge?.reason||'Record assembly unavailable')
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.6.1-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.7.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.6.1-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.7.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -276,7 +276,7 @@ function rawTag(m,tag){return [...String(m?.mes||'').matchAll(new RegExp('<'+tag
 function legacyText(m,d){return (legacyGroups[d.key]||[]).map(k=>{const edit=m.extra?.rvLocal?.[signature(m)]?.[k];return edit?.skip?'':edit?.text??rawTag(m,'RV_'+k)}).filter(Boolean).join('\n')}
 
 const displayFields={
- Cast:'Present,Current mood,Goal,Obstacle,Perception,Relationship notes,Tone with player,Change,Evidence,Status',
+ Cast:'Present,Age,Current mood,Goal,Obstacle,Perception,Relationship notes,Tone with player,Change,Evidence,Status',
  World:'Location,Time,Weather,Present,Positions,Condition,Objects,Event,Consequence,Off-screen activity',
  Continuity:'Fact,Source,Known by,Confidence,Misconception,Open thread,Promise or debt,Deadline,Status',
  Notebook:'Secret,Known by,Source,Exposure,Last disclosure'
@@ -480,7 +480,7 @@ function shouldRepaint(change){
 function blockDisplayInfo(){
  const c=ctx(),chat=Array.isArray(c.chat)?c.chat:[],rows=document.querySelectorAll('#chat .mes[mesid]'),modes=displayPreferences(c);
  const rawCount=d=>chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,d.tag)||legacyText(m,d))).length;
- return {version:'2.6.1-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
+ return {version:'2.7.0-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
   rows:rows.length,cards:document.querySelectorAll('#chat .rv-card,#chat [data-rv-standalone],#chat [data-rv-merged],#chat .meg-blocks [data-rv].meg-blocks-tab').length,
   raw: modes.map(d=>({label:d.label,mode:d.mode,place:d.place,count:rawCount(d),saved:d.record})),status
  }
@@ -558,7 +558,7 @@ function paint(){
 }
 
 Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);for(const row of document.querySelectorAll('#chat .mes'))row.rvPaint=null;paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
-const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.6.1-beta',import.meta.url).href;document.head.append(themeSheet)
+const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.7.0-beta',import.meta.url).href;document.head.append(themeSheet)
 const chatLooks=['Reverie','Novel','Messages','RPG','Anime','Off']
 // Display only: a name on <body> that chat-themes.css reads.
 function applyTheme(){
@@ -1142,73 +1142,24 @@ function keep10(plan,chat,rules,slots,inserted,beforeTokens,prior){
  if(show){capturedText='CHAT_COMPLETION_PROMPT_READY · text only\n'+t;captureId=''}
  watch={seq,id:key(ctx()),parts,cast:plan.cast,show,expectedRecords:inserted?recordSlotTags(slots)||[]:[]}
 }
-const stock10=[
-  [
-    "Keep the story from becoming predictable with the tension curve: Simmer, Build, Build, Peak, Breather. If the last three turns in the history each raised the tension, the next turn is a breather or a turn in a different direction. The curve never interrupts a scene in progress. If a fight, a sex scene, or a confrontation is still going, the next turn continues it from where it stopped, and the breather comes after the scene has ended.",
-    "natural",
-    "Let each scene keep its own pace. Pressure rises or eases only because of existing events, and a calm stretch needs no reason to exist. A scene in progress continues from where it stopped."
-  ],
-  [
-    "Skip time in which nothing happens. After a time skip, show what changed during it.",
-    "pause",
-    "Stay within the chosen interval."
-  ],
-  [
-    "Give characters no composed lines: no punchline, no polished simile, no rhetorical question built to sting, no exactly right word on the first try. Wit belongs to your narration.",
-    "voice",
-    "Give characters no composed lines: no punchline, no polished simile, no exactly right word on the first try. Only a speaker the sheet makes witty or eloquent gets to be, and even they miss sometimes."
-  ],
-  [
-    "Give characters no composed lines: no punchline, no polished simile, no rhetorical question built to sting, no exactly right word on the first try. Wit belongs to the narration.",
-    "voice",
-    "Give characters no composed lines: no punchline, no polished simile, no exactly right word on the first try. Only a speaker the sheet makes witty or eloquent gets to be, and even they miss sometimes."
-  ],
-  [
-    "Use narratorial commentary. Judge the situation, the characters' plans, and their chances, with irony and understatement where they fit. Use gnomic statements: general remarks about people and the world that place the moment in a larger pattern. Never explain a character's motive or name the feeling behind an action. The reader infers those.",
-    "quiet",
-    "Let concrete choices convey the tone."
-  ],
-  [
-    "Use figurative language to say what a moment means. Prefer one simile or personification to a list of sensory details.",
-    "quiet",
-    "Use direct observations."
-  ],
-  [
-    "Invent the world. The sheet and the lore are the starting point. Add places, people, and history wherever the story needs them, and build on what earlier turns added. Everything invented must agree with the sheet, the lore, and the history. Once something is established in the history, it stays true.",
-    "canon",
-    "Respect established lore. Keep invented details within the selected canon limits."
-  ],
-  [
-    "Narrate in retrospect, as if you already know how this story ends. Give your narration an idiom: its diction and rhythm are those of a person talking, fitted to the setting and genre of the story.",
-    "quiet",
-    "Keep narration close to the present situation."
-  ],
-  [
-    "Narrate in retrospect, as a teller who already knows this story. Give the narration an idiom: its diction and rhythm are those of a person talking, fitted to the setting and genre of the story.",
-    "quiet",
-    "Keep narration close to the present situation."
-  ],
-  [
-    "Do not let the story become predictable. Follow the tension curve Simmer, Build, Build, Peak, Breather. If the last three turns in the history each raised the tension, the next turn must be a breather or a turn in a different direction.",
-    "natural",
-    "Let each scene keep its own pace. Pressure rises or eases only because of existing events, and a calm stretch needs no reason to exist. A scene in progress continues from where it stopped."
-  ]
-]
-function reconcile10(t,flags,changes){
- return t.replace(/<rv10_engine>([\s\S]*?)<\/rv10_engine>/g,(_,body)=>body.split('\n').map(line=>{
-  if(flags?.outsider){
-  const names=[ctx().name1,'{{user}}'].filter(Boolean)
-  const matches=["Describe what reaches {{user}} in full, and stop there. Your narration may judge what {{user}} did. It never states what {{user}} thinks or feels.", "Your narration never follows {{user}}: it shows only what reaches them. The reader may write {{user}}'s turns in first, second, or third person. The pov setting decides how the story itself is told.", "The world and its characters can act on {{user}}'s body. Describe what reaches {{user}} in full, and stop there. What {{user}} says, thinks, feels, or does in response belongs to the reader. The narration may judge what {{user}} did. It never states what {{user}} thinks or feels."].some(v=>names.some(n=>v.replaceAll('{{user}}',()=>n)===line.trim()))
-  if(matches){changes.push('Stock V11 · viewpoint → adapted');return 'Keep each viewpoint local. Allow only requested shifts. Preserve the player’s control of their own thoughts, words and decisions.'}
- }
- const ref=stock10.find(([old,k])=>flags?.[k]&&line.trim()===old)
-  if(!ref){
-   if((flags?.quiet&&line.trim().startsWith('Use narratorial commentary.'))||(flags?.natural&&line.trim().startsWith('Keep the story from becoming predictable with the tension curve')))changes.push('Custom Megumin line kept · check tone and pacing')
-   return line
-  }
-  changes.push('Stock V11 · '+ref[1]+' → '+ref[2])
-  return ref[2]
- }).join('\n').trim())
+// Megumin's engine text goes through word for word. A sentence is left out only
+// when the player gave Reverie priority over exactly that rule.
+const engineCuts={
+ curve:[/^(?:Keep the story from becoming predictable with|Do not let the story become predictable\. Follow) the tension curve:? Simmer, Build, Build, Peak, Breather\. If the last three turns in the history each raised the tension, the next turn (?:is|must be) a breather or a turn in a different direction\.[ \t]*/gm,/\bThe curve never interrupts a scene in progress\.[ \t]*/g,/,? ?(?:and the|The) breather comes after the scene has ended\.?/g],
+ skip:[/^Skip time in which nothing happens\. After a time skip, show what changed during it\.[ \t]*$/gm],
+ commentary:[/Use narratorial commentary\. Judge the situation, the characters' plans, and their chances, with irony and understatement where they fit\.[ \t]*/g,/Use gnomic statements: general remarks about people and the world that place the moment in a larger pattern\.[ \t]*/g,/Narrate in retrospect, as (?:if you already know how this story ends|a teller who already knows this story)\.[ \t]*/g],
+ motive:[/Never explain a character's motive or name the feeling behind an action\. The reader infers those\.[ \t]*/g],
+ figurative:[/^Use figurative language to say what a moment means\. Prefer one simile or personification to a list of sensory details\.[ \t]*$/gm],
+ inventory:[/,? and do not inventory the setting(?=\.)|[ \t]*Do not inventory the setting\./g,/(?:Your narration|Narration) never stops the story to list [\s\S]*?and it gets one clause\.[ \t]*/g,/(?:This limit is for the setting only|This limit applies to the setting\. It does not apply to what happens)\.[ \t]*/g],
+ subtext:[/Keep subtext\. Characters rarely state intent[\s\S]*?a question that is not a real question\.[ \t]*/g,/Characters do not explain their own motives or history\.[\s\S]*?and it still sounds spoken\.[ \t]*/g],
+ invent:[/^Invent the world\.[ \t]*/gm,/Add places, people, and history wherever the story needs them, and build on what earlier turns added\.[ \t]*/g],
+ viewpoint:[/Your narration never follows [^:\n]{1,80}: it shows only what reaches them\.[ \t]*/g]
+}
+function reconcile10(t,cuts=[],notes=[]){
+ return t.replace(/<rv10_engine>([\s\S]*?)<\/rv10_engine>/g,(_,body)=>{
+  for(const key of cuts){const before=body;for(const re of engineCuts[key]||[])body=body.replace(re,'');if(key==='curve')body=body.replace(/(continues it from where it stopped)(?=\s*$)/gm,'$1.');if(body===before)notes.push('Megumin rule not found in this engine · '+key)}
+  return (cuts.length?body.replace(/\n{3,}/g,'\n\n'):body).trim()
+ })
 }
 
 
