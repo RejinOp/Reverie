@@ -1,6 +1,6 @@
-Reverie 2.8.2-beta
+Reverie 2.9.0-beta
 
-PASS 805 internal import references
+PASS 806 internal import references
 PASS single native bridge, English source and runtime file references
 PASS all seven depths and four optional foundations
 PASS old studio selections migrate to merged settings
@@ -101,4 +101,9 @@ PASS mobile diagnostics expose tagged reply counts and independent settings with
 PASS leaked sound CSS is removed; other styles and prose stay
 PASS Megumin engine text is never removed or swapped
 PASS sound and ban texts are Megumin’s own, and preset numbers match
-Total checks: 98
+PASS heavy lorebooks is off until the player turns it on
+PASS lore that fits the budget is left exactly as it is
+PASS over budget, people in the scene are sent first and stay inside the budget
+PASS own small books stay whole and timed entries stay with SillyTavern
+PASS later events can be kept, and a short entry is never cut
+Total checks: 103

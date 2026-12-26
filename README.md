@@ -1,4 +1,4 @@
-# Reverie Suite 2.8.2-beta
+# Reverie Suite 2.9.0-beta
 
 A single SillyTavern extension combining Reverie's preference and record system with the actual Megumin Suite 11.5 engine. The upstream runtime modules are bundled locally; no separate Megumin installation is required. This is an integration beta, not a production-tested release.
 
@@ -11,6 +11,10 @@ A single SillyTavern extension combining Reverie's preference and record system 
 5. Reload SillyTavern. Open the moon button. Profiles is the second entry. Enable the story-record groups that you want in Blocks; choose the Integrated mode for model-written records. A group set to Display Only does not ask the model to produce new data. On Demand is a separate confirmed request.
 6. In Overview → Engine tools, use Engine & story config to configure the original Megumin engine, and Model loadouts to open its actual model setup. Do not confuse the native loadout (which can configure engine knobs) with the Reverie family guide (which changes writing guidance only).
 7. Continue an existing chat or test a new chat. Check Prompt Inspector after a response for the assembled text and status. Verify a reply has the requested records and that the state editor is readable.
+
+### Heavy lorebooks (2.9.0-beta)
+
+If SillyTavern says "World info budget reached", part of what matched was not sent. Open Overview → Heavy lorebooks and choose **People in the scene first**. It is off until you choose it, it is saved for that chat, and your lorebook files are not changed.
 
 ### Updating to 2.8.0-beta
 

@@ -1,3 +1,15 @@
+# 2.9.0-beta — heavy lorebooks, off by default
+
+- New card in Overview: Heavy lorebooks. It is off. While it is off nothing is read, changed or added, and the prompt is the same as in 2.8.2.
+- Turned on, it acts only when the matched entries are larger than your World Info budget. It sends the people in the scene first, then who was named recently, your own small books and the entries that are always on. Very long entries are shortened to who the person is, how they look, what they can do and how they speak.
+- The same person in two books is sent once, and so is anything already written in your persona.
+- Parts about later events are left out of shortened entries. Keep them is the other choice.
+- The card shows how much matched, how much was sent, and the name of every entry in the last request.
+- Saved per chat, with Use for all chats. Lorebook files are never written. Entries with their own timing or activation rules are left to SillyTavern.
+- The 2.8.0-beta preset is unchanged, so it does not need importing again.
+
+Tested in SillyTavern 1.20.1 with a scripted local model and a book of 1,662 entries. Not tested with a real model. Someone who first appears in the same reply cannot be known beforehand.
+
 # 2.8.2-beta — two blocks
 
 - The single record is now two blocks. World State keeps the world and what World & Timeline and Knowledge tracked (ages, what each person knows). Bonds keeps feelings: its own numbers, plus Feels and Tone in place of Cast & Relationships.

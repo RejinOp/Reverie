@@ -342,4 +342,38 @@ ok('sound and ban texts are Megumin’s own, and preset numbers match',()=>{
  assert.equal(preset.prompt_order.find(x=>x.character_id===100001).order.find(x=>x.identifier==='megumin-thinking').enabled,true);
  assert.ok(fs.readFileSync(path.join(root,'src/prompts/v11Rules.js'),'utf8').includes('coloured and animated with HTML and CSS'));
 });
+// ---- Heavy lorebooks
+const lore=vm.runInNewContext(fs.readFileSync(path.join(root,'src/features/lore/smartLore.js'),'utf8').replace(/^export /gm,'')+';({planLore,applyLore,shorten,sceneCast})',{});
+const page=(name,extra='')=>name+' is a student of Class One. '+'They walk the same road home every day and say little. '.repeat(12)+'\nPersonality\n'+(name+' is stubborn and careful with strangers. ').repeat(20)+'\nHistory\n'+'A long account of one battle after another. '.repeat(700)+extra;
+const loreBooks=(n=60)=>{const chatLore=[];for(let i=0;i<n;i++)chatLore.push({uid:i,world:'Big',comment:'Aaron Filler'+String.fromCharCode(65+i%26)+i,key:['school'],keysecondary:[],content:page('Aaron Filler'+i),order:10});
+ chatLore.push({uid:900,world:'Big',comment:'Zoe Winter',key:['zoe'],keysecondary:[],content:page('Zoe Winter').replace('They walk','Years later she becomes a famous captain. They walk'),order:10});
+ chatLore.push({uid:901,world:'Big',comment:'Karl Winter',key:['winter'],keysecondary:[],content:page('Karl Winter').slice(0,9000),order:10});
+ return {chatLore,personaLore:[{uid:1,world:'Mine',comment:'The locket',key:['school'],keysecondary:[],content:'The locket was a gift. '.repeat(60),order:100}],characterLore:[{uid:2,world:'Other',comment:'Zoë Winter',key:['zoe winter'],keysecondary:[],content:page('Zoe Winter'),order:10},{uid:3,world:'Other',comment:'Bell',key:['school'],keysecondary:[],content:'The bell rings.',sticky:3,order:10},{uid:4,world:'Other',comment:'Harbour',key:['harbour'],keysecondary:[],content:page('Harbour'),order:10}],globalLore:[]}};
+const loreChat=[{name:'Narrator',is_user:false,mes:'The school gate is open.\n<Blocks>\n<Scene>\nHere: Zoe Winter, Sam\nRemote:\n</Scene>\n</Blocks>'},{name:'Sam',is_user:true,mes:'I wave at Winter near the school.'}];
+const loreOpts={chat:loreChat,budget:20000,user:'Sam',char:'Narrator',depth:6};
+ok('heavy lorebooks is off until the player turns it on',()=>{
+ assert.ok(index.includes("(meta?.blockPrefs?.rvLore??db?.loreDefault)==='On'")&&index.includes('if(!loreOn())return;'));
+ assert.equal(vm.runInContext("s.blockPrefs={};delete s.loreDefault;loreMode()",sandbox),'Off');assert.equal(vm.runInContext("s.blockPrefs={};s.loreDefault='junk';loreMode()",sandbox),'Off');
+ assert.equal(vm.runInContext("hostInfo={chat:true};s.blockPrefs={};delete s.loreDefault;setPriority('rvLore','On');[loreMode(),s.loreDefault,loreCard().includes('Heavy lorebooks')].join()",sandbox),'On,,true');
+ assert.equal(vm.runInContext("setPriority('rvLore','Off');const off=loreMode();hostInfo=null;s.blockPrefs={};off",sandbox),'Off');
+});
+ok('lore that fits the budget is left exactly as it is',()=>{
+ const books=loreBooks(0),before=JSON.stringify(books),plan=lore.planLore(books,{...loreOpts,budget:200000});assert.equal(plan.changes,null);assert.equal(plan.status.acted,false);assert.equal(JSON.stringify(books),before);
+ assert.equal(lore.planLore(books,{...loreOpts,budget:0}).changes,null);
+});
+ok('over budget, people in the scene are sent first and stay inside the budget',()=>{
+ const books=loreBooks(),before=JSON.stringify(books),plan=lore.planLore(books,loreOpts);assert.equal(JSON.stringify(books),before);assert.equal(plan.status.acted,true);assert.ok(plan.status.sentTokens<=12000);
+ lore.applyLore(plan.changes);const zoe=books.chatLore.find(e=>e.uid===900),karl=books.chatLore.find(e=>e.uid===901);
+ assert.ok(zoe.constant&&!zoe.disable&&zoe.content.length<5000);assert.ok(zoe.content.includes('stubborn')&&!zoe.content.includes('one battle after another'));assert.ok(!zoe.content.includes('famous captain'));
+ assert.ok(!karl.constant);assert.ok(books.chatLore.filter(e=>!e.disable).every(e=>e.constant));assert.ok(books.characterLore[0].disable,'same person, second spelling');
+});
+ok('own small books stay whole and timed entries stay with SillyTavern',()=>{
+ const books=loreBooks(),mine=books.personaLore[0].content,bell=JSON.stringify(books.characterLore[1]);lore.applyLore(lore.planLore(books,loreOpts).changes);
+ assert.equal(books.personaLore[0].content,mine);assert.ok(!books.personaLore[0].disable);assert.equal(JSON.stringify(books.characterLore[1]),bell);
+ const twice=loreBooks(),plan=lore.planLore(twice,{...loreOpts,persona:'About me. '+mine});assert.ok(plan.status.duplicates>0);lore.applyLore(plan.changes);assert.ok(twice.personaLore[0].disable);
+});
+ok('later events can be kept, and a short entry is never cut',()=>{
+ const long=page('Zoe Winter').replace('They walk','Years later she becomes a famous captain. They walk');assert.ok(lore.shorten(long,900,{skipLater:false}).includes('famous captain'));assert.ok(!lore.shorten(long,900).includes('famous captain'));
+ assert.equal(lore.shorten('Years later she returns.',900),'Years later she returns.');assert.deepEqual(Array.from(lore.sceneCast(loreChat[0].mes)),['Zoe Winter','Sam']);
+});
 console.log('Total checks: '+tests.length)
