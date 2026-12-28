@@ -22,7 +22,7 @@ import { bondsModule, sheetModule, chatterModule, trackerModule, cyoaModule } fr
 import { renderWorkerNotes, cleanWorkerAnswer, blockTextIn } from "./modules/stats/worker.js";
 import { pickBondsFor, unsentBondKeys, movedBondNames, bondNamesFromCast } from "./modules/stats/model.js";
 import { meguminCleanChatHistoryText } from "../engine/chatText.js";
-import { renderBondsNotes, renderSheetNotes } from "./modules/stats/render.js";
+import { renderBondsNotes, renderSheetNotes, bondsCardText } from "./modules/stats/render.js";
 import { presentCast, remoteCast, findCast, castDisplayName, STALE_AFTER_DEFAULT, LIST_LIMITS, OFFSCREEN_LIMIT } from "./modules/world/model.js";
 import { parseScene, sceneBlockOf } from "./scene.js";
 import { SCENE_RULES, SCENE_TEMPLATE, KNOWN_NAMES_LEAD, KNOWN_NAMES_TASK } from "../prompts/scene.js";
@@ -1188,6 +1188,17 @@ function statsOnChatLoaded() {
         }
     }
     if (imported.length) console.log(`[Megumin-Suite] Picked up from this chat's existing messages: ${imported.join(", ")}.`);
+}
+
+/**
+ * A reply's Bonds block as its card shows it: the numbers on file right after it.
+ * @param {number} msgIndex
+ * @param {string} body  the block as the model wrote it
+ */
+export function bondsCardTextAt(msgIndex, body) {
+    const seq = adapter.getChat()[msgIndex]?.extra?.megumin_seq;
+    if (typeof seq !== "number" || !adapter.getMeta() || !stateStore.hasState("bonds")) return body;
+    return bondsCardText(body, stateStore.getStateAt("bonds", seq));
 }
 
 // Whose bonds the story is handed right now (record keys).

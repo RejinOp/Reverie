@@ -1,3 +1,12 @@
+# 2.9.1-beta — relationship meters that hold
+
+- Bonds: a reply that writes a made-up number beside "no change", such as 52/100 (=) for someone saved at 99, no longer replaces the saved number. The change it writes is applied to the number on file.
+- Changes in square brackets, and reasons that contain brackets, are read correctly. They used to add the whole number to the meter.
+- The Bonds card shows the saved number. The words, moods and reasons stay as the model wrote them.
+- Earlier replies are read again once when a chat opens, so meters that were already lost come back. A number you set yourself is kept.
+- Amounts such as "45 coins" in the Character Sheet are kept as written.
+- No prompt text changed. The 2.8.0-beta preset is unchanged, so it does not need importing again.
+
 # 2.9.0-beta — heavy lorebooks, off by default
 
 - New card in Overview: Heavy lorebooks. It is off. While it is off nothing is read, changed or added, and the prompt is the same as in 2.8.2.

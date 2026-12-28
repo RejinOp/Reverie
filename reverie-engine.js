@@ -1,4 +1,4 @@
-// Reverie 2.9.0-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
+// Reverie 2.9.1-beta. Optional confirmed requests through Connection Manager. Keep the panel isolated from Tavern styles.
 const ctx=()=>globalThis.SillyTavern.getContext();
 const {eventSource:bus,eventTypes:E}=ctx();
 const panel=document.createElement('iframe'),dot=document.createElement('button');
@@ -45,7 +45,7 @@ window.ReverieHost={load,save,history,closePanel,
 };
 const merged=key=>window.ReverieHost?.merged?.(key)===true
 dot.onclick=()=>{dot.style.setProperty('display','none','important');showPanel(true);fitPanelViewport();ui()?.refresh();ui()?.openModel()};
-panel.src=new URL('panel.html?v=2.9.0-beta',import.meta.url).href;document.body.append(dot,panel);
+panel.src=new URL('panel.html?v=2.9.1-beta',import.meta.url).href;document.body.append(dot,panel);
 function update(t){status=t;dot.title='Reverie · '+status;ui()?.status(t)}
 bus.on(E.CHAT_CHANGED,()=>{document.querySelectorAll('.rv-identity-dialog,.rv-block-editor-dialog').forEach(d=>{if(d.open)d.close();else d.remove()});clear10();promptStats10=null;dismissedIdentityPairs.clear();guide10='';activeModel='';provider10='';auditText='';pending=null;kind='';seq++;status='Ready · waiting for V11';ui()?.refresh()});
 bus.on(E.GENERATION_STARTED,(type,params,dry)=>{if(dry)return;watch=null;if(!['quiet','impersonate'].includes(type)){guide10='';auditText=''}kind=type||'normal';pending=null;seq++});
@@ -58,7 +58,7 @@ window.ReverieHost.loreStatus=()=>loreStatus
 if(E.WORLDINFO_ENTRIES_LOADED)bus.on(E.WORLDINFO_ENTRIES_LOADED,async lists=>{
  if(!loreOn())return;
  try{
-  const [lore,main,wi,power]=await Promise.all([import('./src/features/lore/smartLore.js?v=2.9.0-beta'),import('../../../../script.js'),import('../../../world-info.js'),import('../../../power-user.js')]);
+  const [lore,main,wi,power]=await Promise.all([import('./src/features/lore/smartLore.js?v=2.9.1-beta'),import('../../../../script.js'),import('../../../world-info.js'),import('../../../power-user.js')]);
   const c=ctx(),room=Number((main.getMaxPromptTokens||main.getMaxContextSize)?.())||0,cap=Number(wi.world_info_budget_cap)||0;
   let budget=Math.round(Number(wi.world_info_budget)*room/100)||0;if(cap>0&&budget>cap)budget=cap;
   // On a swipe the reply being replaced is still last in the chat.
@@ -232,11 +232,11 @@ function apply(data,type){
  if(!active){guide10='';captureId='';update(app&&!app.isActiveRV?.()?'Paused · Megumin only':'No Reverie panel for this chat');return}
  const blockStatus=!slots?'No integrated records':inserted?'Integrated · '+recordMerge.tags.length+' records verified · '+(recordMerge.mode==='shared'?'shared Megumin envelope':'standalone envelope'):'Records paused · '+(recordMerge?.reason||'Record assembly unavailable')
  const stats=[plan.cast,plan.turn,rules,inserted?slots:''].join('').length
- auditText=['Reverie 2.9.0-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
+ auditText=['Reverie 2.9.1-beta · '+kind+' · at prompt hook',plan.count+' settings · '+stats+' added guidance / record characters',cast?'Cast → system slot':'Cast → turn fallback',cfg?'Story Config frame recognized':'Story Config frame missing',blockStatus,...(inserted?['Verified output tags: '+recordMerge.tags.join(', ')]:[]),'Previous records · '+prior.length+' characters',cleaned!==format?'Removed the standard Megumin caret directive. Disable the caret add-on in Megumin too.':'No standard caret directive in formatting.',...plan.decisions,'No raw chat or record text included.'].join('\n')
  keep10(plan,chat,rules,slots,inserted,beforeTokens,prior)
  app.keepContext(original,auditText)
  pending={id:cache,seq,once:plan.once,timer:plan.timer,kind}
- update('Reverie 2.9.0-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
+ update('Reverie 2.9.1-beta · '+plan.count+' settings · '+blockStatus+(cleaned!==format?' · caret instruction removed':''))
  }catch(e){update('Integration error · check the extension version');console.warn('Reverie could not complete this turn',e)}
 }
 // Frames are created only around exact Megumin preset anchors, never around prose.
@@ -511,7 +511,7 @@ function shouldRepaint(change){
 function blockDisplayInfo(){
  const c=ctx(),chat=Array.isArray(c.chat)?c.chat:[],rows=document.querySelectorAll('#chat .mes[mesid]'),modes=displayPreferences(c);
  const rawCount=d=>chat.filter(m=>m&&!m.is_user&&!m.is_system&&typeof m.mes==='string'&&(rawTag(m,d.tag)||legacyText(m,d))).length;
- return {version:'2.9.0-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
+ return {version:'2.9.1-beta',mobile:mobileCards(),ready:!!ui()&&cache===key(c),active:!!JSON.parse(key(c))[1],enabled:c.chatMetadata?.reverieV2?.enabled??c.extensionSettings?.reverieV2?.ui?.on??true,
   rows:rows.length,cards:document.querySelectorAll('#chat .rv-card,#chat [data-rv-standalone],#chat [data-rv-merged],#chat .meg-blocks [data-rv].meg-blocks-tab').length,
   raw: modes.map(d=>({label:d.label,mode:d.mode,place:d.place,count:rawCount(d),saved:d.record})),status
  }
@@ -589,7 +589,7 @@ function paint(){
 }
 
 Object.assign(window.ReverieHost,{blockInfo,ask,result,syncBlocks,connect,blockDisplayInfo,rebuildCards(){clearTimeout(paintTimer);for(const row of document.querySelectorAll('#chat .mes'))row.rvPaint=null;paint();return blockDisplayInfo()},reviewIdentities:reviewDuplicateNames,editLatest(k){const d=historyPreferences().find(x=>x.key===k),m=latest();if(!d||!m)return;const entry=ledger([d]).by.get(m)?.parts.get(k)||{records:new Map(),raw:'',delta:[]};openBlockEditor(m,d,entry)}})
-const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.9.0-beta',import.meta.url).href;document.head.append(themeSheet)
+const themeSheet=document.createElement('link');themeSheet.rel='stylesheet';themeSheet.href=new URL('chat-themes.css?v=2.9.1-beta',import.meta.url).href;document.head.append(themeSheet)
 const chatLooks=['Reverie','Novel','Messages','RPG','Anime','Off']
 // Display only: a name on <body> that chat-themes.css reads.
 function applyTheme(){

@@ -1,4 +1,4 @@
-# Reverie Suite 2.9.0-beta
+# Reverie Suite 2.9.1-beta
 
 A single SillyTavern extension combining Reverie's preference and record system with the actual Megumin Suite 11.5 engine. The upstream runtime modules are bundled locally; no separate Megumin installation is required. This is an integration beta, not a production-tested release.
 

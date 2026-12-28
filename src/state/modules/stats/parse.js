@@ -81,18 +81,25 @@ export function parseStatValue(raw) {
     let s = String(raw || "").trim();
     if (!s || /^\[.*\]$/.test(s) || SENTINEL.test(s)) return null;
     let delta, reason;
-    const tail = s.match(/\(\s*(=|[+-−]\s*\d+(?:\.\d+)?)\s*([^)]*)\)\s*$/);
+    // After a number the note is everything to the end, so a reason with its own
+    // brackets stays whole. Square brackets are read like round ones, as the card does.
+    const NUM = "-?\\d+(?:\\.\\d+)?(?:\\s*\\/\\s*\\d+(?:\\.\\d+)?)?", CHANGE = "(=|[+\\-−]\\s*\\d+(?:\\.\\d+)?)";
+    const whole = s.match(new RegExp(`^(${NUM})\\s*[(\\[]+\\s*${CHANGE}\\s*(.*?)\\s*[)\\]]+\\s*$`));
+    const tail = whole ? Object.assign([whole[0], whole[2], whole[3]], { index: whole[1].length })
+        : s.match(/[(\[]+\s*(=|[+\-−]\s*\d+(?:\.\d+)?)\s*([^)\]]*)[)\]]+\s*$/);
     if (tail) {
-        if (tail[1] !== "=") delta = Number(tail[1].replace(/\s+/g, "").replace("−", "-"));
+        // "(=)" is a change of nothing, so it can be checked like any other change.
+        delta = tail[1] === "=" ? 0 : Number(tail[1].replace(/\s+/g, "").replace("−", "-"));
         reason = tail[2].trim() || undefined;
         s = s.slice(0, tail.index).trim();
     }
-    const meter = s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    // A note with no change in it ("50/100 (after the fight)") leaves the value as written.
+    const meter = s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)(?:\s*[(\[].*[)\]])?$/);
     if (meter) return { text: `${meter[1]}/${meter[2]}`, value: Number(meter[1]), max: Number(meter[2]), ...(delta !== undefined ? { delta } : {}), ...(reason ? { reason } : {}) };
     const num = s.match(/^(-?\d+(?:\.\d+)?)$/);
     if (num) return { text: num[1], value: Number(num[1]), ...(delta !== undefined ? { delta } : {}), ...(reason ? { reason } : {}) };
     // A bare change with no value ("+5 kind words") moves the old value.
-    const bare = s.match(/^([+-−]\s*\d+(?:\.\d+)?)\s*(.*)$/);
+    const bare = s.match(/^([+\-−]\s*\d+(?:\.\d+)?)\s*(.*)$/);
     if (bare && !s.includes(",")) return { text: "", delta: Number(bare[1].replace(/\s+/g, "").replace("−", "-")), ...(bare[2] ? { reason: bare[2] } : {}) };
     if (!s || /^\[.*\]$/.test(s) || SENTINEL.test(s)) return null;
     return { text: s };

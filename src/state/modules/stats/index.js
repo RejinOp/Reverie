@@ -6,7 +6,8 @@
 import { parseBonds, parseSheet, parseLatest } from "./parse.js";
 import { emptyBonds, emptySheet, emptyLatest, applyBonds, applySheet, applyLatest } from "./model.js";
 
-export const bondsModule = { id: "bonds", version: 1, empty: emptyBonds, parse: parseBonds, apply: applyBonds };
+// Version 2: the change beside a value is kept, so earlier replies are read again once.
+export const bondsModule = { id: "bonds", version: 2, empty: emptyBonds, parse: parseBonds, apply: applyBonds };
 export const sheetModule = { id: "sheet", version: 1, empty: emptySheet, parse: parseSheet, apply: applySheet };
 export const chatterModule = { id: "chatter", version: 1, empty: emptyLatest, parse: t => parseLatest(t, "NPC_Inner_Chatter"), apply: applyLatest };
 export const trackerModule = { id: "tracker", version: 1, empty: emptyLatest, parse: t => parseLatest(t, "Story_Tracker"), apply: applyLatest };

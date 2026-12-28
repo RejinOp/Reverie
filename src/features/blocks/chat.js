@@ -15,7 +15,7 @@ import { meguminRenderRegistry, meguminBlocksTakenByPanel, meguminStatFieldMap }
 // nothing under features/npc/ imports the block card.
 import { npcDecorateUpdatePane } from "../npc/updateCard.js";
 import { npcDecorateNewPane } from "../npc/newCard.js";
-import { worldCardTextAt, worldExtractMessage, blocksCardTextAt, notebookCardTextAt } from "../../state/index.js";
+import { worldCardTextAt, worldExtractMessage, blocksCardTextAt, notebookCardTextAt, bondsCardTextAt } from "../../state/index.js";
 import { blocksReadForReply } from "./worker.js";
 import { bondsDecoratePane, sheetDecoratePane } from "../bonds/overview.js";
 import { customDecoratePane } from "./customEditor.js";
@@ -159,6 +159,7 @@ export function meguminDecorateMessageBody(bodyEl, mesText, msgIndex) {
         applyBlocksToMessage(bodyEl, mesText, [...meguminRenderRegistry(), ...NOTEBOOK_CARD_DEFS, SCENE_CARD_DEF], {
             msgIndex,
             worldStateText: wsText,
+            bondsText: typeof msgIndex === "number" ? body => bondsCardTextAt(msgIndex, body) : null,
             storeBlocks,
             // Drawn from the store, so a Revert changes the card without the text.
             extraStamp: typeof msgIndex === "number" ? notebookCardStamp(msgIndex) : "",

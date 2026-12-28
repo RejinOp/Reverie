@@ -1,6 +1,6 @@
-Reverie 2.9.0-beta
+Reverie 2.9.1-beta
 
-PASS 806 internal import references
+PASS 808 internal import references
 PASS single native bridge, English source and runtime file references
 PASS all seven depths and four optional foundations
 PASS old studio selections migrate to merged settings
@@ -106,4 +106,13 @@ PASS lore that fits the budget is left exactly as it is
 PASS over budget, people in the scene are sent first and stay inside the budget
 PASS own small books stay whole and timed entries stay with SillyTavern
 PASS later events can be kept, and a short entry is never cut
-Total checks: 103
+PASS a made-up number beside "no change" does not replace the saved one
+PASS square brackets and brackets inside a reason are read as the change they are
+PASS the card shows the saved number and leaves the words alone
+PASS earlier replies are read again once, so a chat already hit gets its numbers back
+Total checks: 107
+
+2.9.1 relationship meters:
+In 45 real Bonds blocks and 47 character sheets the new reader gives the same values as the old one.
+SillyTavern 1.20.1: a chat saved by 2.9.0 with a lost meter (52 instead of 99) opens with 99 in the card, in the saved state and in what the model is sent. The reply text is unchanged.
+Not tested with a real model or on a phone.

@@ -50,6 +50,19 @@ function applyField(target, f) {
     return b === next.text ? null : { label: next.label, before: b, after: next.text };
 }
 
+// Bonds carry their change next to the value: "45/100 (+5 she liked it)", "(=)".
+// When the two disagree the change is kept and the value is worked out from the
+// one on file: a model that lost sight of the real number writes a made-up one
+// with "(=)" beside it. A value with no change beside it still wins as written.
+function settleValue(before, f) {
+    if (f.value === undefined || f.delta === undefined || !before || before.value === undefined) return f;
+    if (f.max !== undefined && before.max !== undefined && f.max !== before.max) return f;
+    const max = f.max !== undefined ? f.max : before.max;
+    let v = before.value + f.delta;
+    if (max !== undefined) v = Math.max(0, Math.min(max, v));
+    return v === f.value ? f : { ...f, value: v };
+}
+
 /** Finds the record for a name (state/names.js: exact, then the one character it fits). */
 export function findPersonKey(people, name, opts) {
     const k = statKey(name);
@@ -172,7 +185,7 @@ export function applyBonds(prev, parsed, ctx = {}) {
         if (name.length > rec.name.length && statKey(name).startsWith(statKey(rec.name)) && !/[(\[]/.test(name.slice(rec.name.length))) rec.name = name;
         rec.seq = typeof ctx.seq === "number" ? ctx.seq : rec.seq || 0;
         for (const f of p.fields) {
-            const ch = applyField(rec.fields, f);
+            const ch = applyField(rec.fields, settleValue(rec.fields[f.key], f));
             if (ch) applied.push({ ...ch, label: `${rec.name}: ${ch.label}` });
         }
     }

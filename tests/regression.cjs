@@ -376,4 +376,32 @@ ok('later events can be kept, and a short entry is never cut',()=>{
  const long=page('Zoe Winter').replace('They walk','Years later she becomes a famous captain. They walk');assert.ok(lore.shorten(long,900,{skipLater:false}).includes('famous captain'));assert.ok(!lore.shorten(long,900).includes('famous captain'));
  assert.equal(lore.shorten('Years later she returns.',900),'Years later she returns.');assert.deepEqual(Array.from(lore.sceneCast(loreChat[0].mes)),['Zoe Winter','Sam']);
 });
+// The relationship meters are plain modules, so these checks run them as they are.
+const meters=(name,code)=>ok(name,()=>{
+ const url=f=>JSON.stringify(require('node:url').pathToFileURL(path.join(root,'src/state',f)).href);
+ const head=`import assert from 'node:assert/strict';const {parseBonds,parseSheet,parseStatValue}=await import(${url('modules/stats/parse.js')});const {applyBonds,emptyBonds}=await import(${url('modules/stats/model.js')});const {bondsCardText}=await import(${url('modules/stats/render.js')});const {bondsModule}=await import(${url('modules/stats/index.js')});const {createStateStore}=await import(${url('store.js')});`
+  +"const line=(v,n)=>`<Bonds>\\nMira Vale: Mood: warm | Affection: ${v}/100 ${n} | Trust: 96/100 (=)\\n</Bonds>`;const from=v=>applyBonds(emptyBonds(),parseBonds(line(v,'(=)')),{seq:1}).state;const saved=s=>s.people['mira vale'].fields.affection.text;const next=(v,n)=>saved(applyBonds(from(99),parseBonds(line(v,n)),{seq:2}).state);";
+ require('node:child_process').execFileSync(process.execPath,['--input-type=module','-e',head+code],{stdio:'pipe'});
+});
+meters('a made-up number beside "no change" does not replace the saved one',String.raw`
+ assert.equal(next(52,'(=)'),'99/100');assert.equal(next(40,'(-6 felt ignored)'),'93/100');assert.equal(next(52,'(+2 shared lunch)'),'100/100');assert.equal(next(98,'(-1 tired)'),'98/100');
+ assert.equal(next(60,''),'60/100');assert.equal(next(60,'(after a year apart)'),'60/100');
+ const fresh=applyBonds(emptyBonds(),parseBonds(line(20,'(+20 first meeting)')),{seq:1}).state;assert.equal(saved(fresh),'20/100');
+`);
+meters('square brackets and brackets inside a reason are read as the change they are',String.raw`
+ assert.equal(next(99,'[=]'),'99/100');assert.equal(next(99,'[(=)]'),'99/100');assert.equal(next(97,'(-2 she (finally) sulked)'),'97/100');
+ assert.equal(parseStatValue('45 coins').delta,undefined);assert.equal(parseStatValue('45 coins').text,'45 coins');assert.equal(parseStatValue('+5 kind words').delta,5);
+ assert.equal(parseStatValue('50/100 (after the fight)').value,50);assert.equal(parseSheet('<Character_Sheet>\nGold: 120 (+20 reward)\n</Character_Sheet>').fields[0].value,120);
+`);
+meters('the card shows the saved number and leaves the words alone',String.raw`
+ const body='Mira Vale: Mood: warm, 2 days on | Affection: 52/100 (=) | Trust: 96/100 (=) | Feels: glad\nSomeone New: Affection: 20/100 (=)';
+ const card=bondsCardText(body,from(99));assert.equal(card,body.replace('52/100','99/100'));assert.equal(bondsCardText(body,{people:{}}),body);
+`);
+meters('earlier replies are read again once, so a chat already hit gets its numbers back',String.raw`
+ const msg=(mes,i)=>({is_user:false,mes,extra:{megumin_uid:'m'+i,megumin_seq:i}}),chat=[msg(line(97,'(=)'),1),msg(line(99,'(+2 kind)'),2),msg(line(52,'(=)'),3)],meta={};chat[2].is_system=true;
+ const make=version=>createStateStore({adapter:{getChat:()=>chat,getMeta:()=>meta,saveMeta(){}},modules:{bonds:{...bondsModule,version,apply:version===1?(s,p,c)=>applyBonds(s,{...p,people:p.people.map(x=>({...x,fields:x.fields.map(({delta,...f})=>f)}))},c):bondsModule.apply}}});
+ const old=make(1);for(let i=0;i<3;i++)old.recordMessage(i,{moduleIds:['bonds']});assert.equal(saved(old.getState('bonds')),'52/100');
+ for(const e of meta.megumin_state.journal)for(const p of e.parsed.people)for(const f of p.fields)delete f.delta;
+ const now=make(bondsModule.version);assert.equal(saved(now.getState('bonds')),'52/100');assert.equal(now.reparseStale('bonds'),3);assert.equal(saved(now.getState('bonds')),'99/100');assert.equal(now.reparseStale('bonds'),0);
+`);
 console.log('Total checks: '+tests.length)
